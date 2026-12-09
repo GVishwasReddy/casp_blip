@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#000"/>
+  <text x="80" y="300" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="150" font-weight="700" letter-spacing="-4" fill="#f5f5f7">Clasp</text>
+  <text x="84" y="370" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="40" font-weight="500" fill="#a1a1a6">The smart buddy for your keys.</text>
+  <text x="84" y="420" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="26" fill="#FF6B57">Pre-order from Rs 4,999</text>
+  <g transform="translate(850 135)">
+    <rect x="0" y="0" width="240" height="360" rx="54" fill="#FF6B57"/>
+    <rect x="22" y="22" width="196" height="316" rx="40" fill="#111113"/>
+    <circle cx="90" cy="150" r="14" fill="#FF6B57"/>
+    <circle cx="150" cy="150" r="14" fill="#FF6B57"/>
+    <path d="M100 210 Q120 232 140 210" stroke="#FF6B57" stroke-width="8" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

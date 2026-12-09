@@ -1,0 +1,11 @@
+node_modules/
+dist/
+videos/out/
+videos/node_modules/
+tests/shots/
+.claude/
+.impeccable/
+.DS_Store
+*.log
+.env*
+.videos-git-backup/

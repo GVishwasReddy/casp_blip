@@ -1,0 +1,12 @@
+#footer{background:var(--bg);border-top:1px solid var(--line);padding:calc(56px*var(--u)) var(--gut) calc(40px*var(--u) + env(safe-area-inset-bottom));font-size:calc(13px*var(--u));line-height:1.5;color:var(--fg2);transition:background .4s var(--ease),border-color .4s var(--ease),color .4s var(--ease)}
+.footer__cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(32px*var(--u))}
+.footer__head{margin:0 0 12px;font-size:calc(12px*var(--u));font-weight:600;letter-spacing:0;color:var(--fg)}
+.footer__cols ul{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.footer__cols li{margin:0}
+.footer__cols a{display:inline-block;min-height:calc(32px*var(--u));padding:calc(6px*var(--u)) 0;color:var(--fg2);text-decoration:none;overflow-wrap:anywhere;background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 2px no-repeat;transition:color .3s var(--ease),background-size .4s var(--ease)}
+.footer__cols a:hover{color:var(--fg);background-size:100% 2px}
+@media (pointer:coarse){.footer__cols a{min-height:44px;padding:12px 0}}
+.footer__rule{height:1px;background:var(--line);margin:calc(40px*var(--u)) 0 calc(20px*var(--u))}
+.footer__note,.footer__copy{margin:0}
+.footer__copy{margin-top:8px}
+@media (max-width:480px){.footer__cols{grid-template-columns:1fr 1fr;gap:28px 20px}.footer__cols>div:last-child{grid-column:1/-1}}

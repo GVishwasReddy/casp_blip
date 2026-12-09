@@ -1,0 +1,79 @@
+/* Pinned chapter: tall track, sticky 100svh panel. Copy sits in the left 45% of the .wrap width.
+   No transform, filter, will-change or contain on #explode or the sticky panel, so the fixed labels stay anchored to the 3D parts. */
+#explode{padding:0;height:320vh}
+.explode-sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;padding:0 var(--gut)}
+.explode-wrap{position:relative;width:100%;max-width:var(--max);margin:0 auto}
+.explode-copy{width:min(45%,520px);display:flex;flex-direction:column;gap:clamp(16px,3vh,32px)}
+#explode h2{font-size:clamp(34px,4.6vw,56px);line-height:1.08;letter-spacing:-.03em;font-weight:650;margin:0}
+.explode-title .w{color:var(--fg2);transition:color .4s var(--ease)}
+.explode-title .w.is-lit{color:var(--fg)}
+
+/* Steps and specs share one grid cell; the spec table replaces the steps at p > 0.8. */
+.explode-swap{display:grid}
+.explode-swap>*{grid-area:1/1}
+.explode-steps{list-style:none;padding:0;margin:0;display:grid;gap:4px;transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s linear 0s}
+.explode-steps li{position:relative;display:flex;align-items:baseline;gap:14px;padding:6px 0 6px 18px;font-size:clamp(16px,1.6vw,19px);color:var(--fg2);transition:color .5s var(--ease)}
+.explode-steps li::before{content:"";position:absolute;left:0;top:50%;width:2px;height:0;background:var(--accent);transform:translateY(-50%);transition:height .5s var(--ease)}
+.explode-steps li.is-active{color:var(--fg)}
+.explode-steps li.is-active::before{height:70%}
+.explode-num{font-variant-numeric:tabular-nums;min-width:1.2em;color:var(--fg2)}
+.explode-steps li.is-active .explode-num{color:var(--fg)}
+.explode-swap.is-specs .explode-steps{opacity:0;transform:translateY(-12px);visibility:hidden;transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s linear .5s}
+
+.explode-specs{opacity:0;transform:translateY(12px);visibility:hidden;transition:opacity .6s var(--ease),transform .6s var(--ease),visibility 0s linear .6s}
+.explode-swap.is-specs .explode-specs{opacity:1;transform:none;visibility:visible;transition:opacity .6s var(--ease),transform .6s var(--ease),visibility 0s linear 0s}
+.explode-specs dl{display:grid;grid-template-columns:1fr;margin:0;border-top:1px solid var(--line)}
+.explode-specs dl>div{display:grid;grid-template-columns:minmax(90px,.4fr) 1fr;gap:16px;padding:clamp(5px,1vh,9px) 0;border-bottom:1px solid var(--line)}
+.explode-specs dt{color:var(--fg2);font-size:15px}
+.explode-specs dd{font-size:15px;color:var(--fg);margin:0}
+.explode-note{margin:10px 0 0;font-size:13px;color:var(--fg2)}
+
+/* Three stat figures, count up once on first reveal. */
+.explode-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);padding-top:clamp(14px,2.4vh,22px);opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.explode-stats.is-on{opacity:1;transform:none}
+.explode-figure{display:block;font-size:clamp(30px,4vw,56px);font-weight:650;letter-spacing:-.03em;line-height:1;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.explode-figure>span{display:inline-block;min-width:2ch}
+.explode-cap{display:block;margin-top:8px;font-size:13px;color:var(--fg2)}
+
+/* Leader labels: one per part, positioned from the scene's --part-* px vars. Shown only while pinned and the vars exist. */
+.explode-label{position:fixed;left:var(--part-glass-x,60vw);top:var(--part-glass-y,30vh);transform:translateY(-50%);display:flex;align-items:center;pointer-events:none;opacity:0;transition:opacity .15s var(--ease);z-index:2;white-space:nowrap}
+.explode-label[data-part=screen]{left:var(--part-screen-x,70vw);top:var(--part-screen-y,50vh)}
+.explode-label[data-part=pcb]{left:var(--part-pcb-x,64vw);top:var(--part-pcb-y,62vh)}
+.explode-label[data-part=battery]{left:var(--part-battery-x,72vw);top:var(--part-battery-y,74vh)}
+.explode-label[data-part=shell]{left:var(--part-shell-x,58vw);top:var(--part-shell-y,84vh)}
+.explode-label::before{content:"";position:absolute;left:-3px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--fg)}
+.explode-label::after{content:"";position:absolute;left:0;top:50%;width:var(--lead,48px);height:1px;background:var(--fg2)}
+.explode-t{margin-left:calc(var(--lead,48px) + 12px);font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+#explode.is-pinned.has-parts .explode-label.is-active{opacity:1;transition:opacity .3s var(--ease) .15s}
+
+/* Fallback static list when the scene vars are missing. */
+.explode-fallback{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(40%,340px);opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+.explode-fallback ol{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.explode-fallback li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--fg2);transition:color .4s var(--ease)}
+.explode-fallback li.is-active{color:var(--fg)}
+#explode.is-pinned:not(.has-parts) .explode-fallback{opacity:1}
+
+@media (max-width:899px){
+  .explode-copy{width:100%}
+  .explode-label,.explode-fallback{display:none}
+}
+@media (max-height:700px){
+  #explode h2{font-size:clamp(28px,7vw,40px)}
+  .explode-copy{gap:12px}
+  .explode-steps li{padding:3px 0 3px 18px}
+  .explode-specs dl>div{padding:4px 0}
+}
+@media (max-width:600px){
+  .explode-figure{font-size:clamp(26px,8vw,40px)}
+}
+
+/* Reduced motion (set by JS as .is-static): no sticky, everything visible, no fill or count-up. */
+#explode.is-static{height:auto}
+#explode.is-static .explode-sticky{position:static;height:auto;padding:clamp(72px,12vw,160px) var(--gut)}
+#explode.is-static .explode-swap{display:flex;flex-direction:column;gap:24px}
+#explode.is-static .explode-steps,
+#explode.is-static .explode-specs,
+#explode.is-static .explode-stats{opacity:1;transform:none;visibility:visible;transition:none}
+#explode.is-static .explode-title .w{color:var(--fg)}
+#explode.is-static .explode-steps li,#explode.is-static .explode-steps li::before,#explode.is-static .explode-title .w{transition:none}
+#explode.is-static .explode-label,#explode.is-static .explode-fallback{display:none}

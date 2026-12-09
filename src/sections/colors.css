@@ -1,0 +1,94 @@
+/* Colors. Wide (aspect >= 1.2): copy in the left half, device on the right 45%.
+   Narrow: device parked in the top 38svh, copy starts below it.
+   --tint is set on :root by colors.js when a colourway is chosen. */
+@property --tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a2a2d;
+}
+:root { transition: --tint .6s var(--ease); }
+
+#colors {
+  --t-body: clamp(17px, calc(13px + .3vw), 26px);
+  --t-small: clamp(14px, calc(11px + .2vw), 20px);
+  --sx: clamp(0px, calc((100vw - var(--max)) / 2 - var(--gut)), 8vw);
+}
+#colors h2 { font-size: min(128px, max(var(--fs-h2), 3vw)); }
+
+.colors-wrap { display: flex; margin: 0; max-width: none; padding-top: calc(38svh + 16px); }
+.colors-copy { width: 100%; max-width: 70ch; display: grid; gap: clamp(24px, 3vw, 48px); font-size: var(--t-body); }
+
+@media (min-aspect-ratio: 6/5) {
+  #colors { min-height: 100svh; display: grid; align-content: center; }
+  .colors-wrap { padding-top: 0; margin-left: var(--sx); }
+  .colors-copy { width: min(100%, calc(50vw - var(--sx) - var(--gut))); }
+}
+
+.colors-eyebrow {
+  font-size: var(--t-small); font-weight: 600; color: var(--fg2);
+  letter-spacing: .02em; text-transform: uppercase;
+}
+
+.swatches { display: flex; gap: clamp(16px, 2.5vw, 28px); flex-wrap: wrap; }
+.swatch {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; color: var(--fg2);
+  display: grid; justify-items: center; gap: 10px; min-width: 44px; min-height: 44px;
+  border-radius: var(--r);
+}
+.swatch:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+.swatch-dot {
+  width: clamp(56px, 4.5vw, 96px); height: clamp(56px, 4.5vw, 96px); border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px var(--line); /* hairline: cream reads on light bg */
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.swatch:hover .swatch-dot { transform: scale(1.06); }
+.swatch:active .swatch-dot { transform: scale(.97); }
+.swatch[aria-checked="true"] .swatch-dot {
+  box-shadow: inset 0 0 0 1px var(--line), 0 0 0 3px var(--bg), 0 0 0 6px var(--c-yellow, #FFC83D);
+}
+.swatch-label { font-size: var(--t-small); font-weight: 500; transition: color .3s var(--ease); }
+.swatch[aria-checked="true"] .swatch-label { color: var(--fg); font-weight: 600; }
+
+.colorway-name {
+  font-size: clamp(40px, calc(3vw + 12px), 128px); font-weight: 700;
+  letter-spacing: -.03em; line-height: 1.05; color: var(--fg);
+}
+.colorway-desc { margin-top: 8px; font-size: clamp(19px, calc(12px + .5vw), 34px); color: var(--fg2); }
+
+.buy { display: grid; gap: 4px; }
+.price-amount {
+  font-size: clamp(32px, calc(2vw + 12px), 96px); font-weight: 600;
+  letter-spacing: -.02em; line-height: 1.1; color: var(--fg); justify-self: start;
+  /* price accent: a yellow highlight under the figure; text stays ink (AA both themes) */
+  box-shadow: inset 0 -.22em 0 var(--c-yellow, #FFC83D);
+}
+.price-note { font-size: var(--t-small); color: var(--fg2); }
+
+.buy-actions { margin-top: 20px; display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+.cta {
+  min-height: 48px; padding: 12px 26px; border: 0; border-radius: 999px; max-width: 100%;
+  background: var(--accent); color: var(--on-accent, #1d1d1f);
+  font: inherit; font-size: var(--t-body); font-weight: 600; cursor: pointer;
+  transition: transform .35s var(--ease);
+}
+.cta:hover { transform: scale(1.03); }
+.cta:active { transform: scale(.97); }
+.cta:focus-visible, .ghost:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+.ghost {
+  position: relative; min-height: 44px; display: inline-flex; align-items: center;
+  color: var(--fg); text-decoration: none; font-size: var(--t-body);
+}
+.ghost::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 9px; height: 1px;
+  background: currentColor; transform: scaleX(0); transform-origin: left;
+  transition: transform .45s var(--ease);
+}
+.ghost:hover::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root, .swatch-dot, .swatch-label, .cta, .ghost::after { transition: none; }
+  .swatch:hover .swatch-dot, .swatch:active .swatch-dot, .cta:hover, .cta:active { transform: none; }
+}

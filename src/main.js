@@ -1,0 +1,33 @@
+import './styles/tokens.css';
+import './styles/base.css';
+import { get, set, subscribe } from './state.js';
+import { initFx } from './lib/fx.js';
+import { initSfx } from './lib/sfx.js';
+import introPip from './lib/intro-pip.js';
+// Intro choice: ?intro=count (0-100 count, default) or ?intro=pip (Blip wakes up). Remembered in localStorage.
+let intro = new URLSearchParams(location.search).get('intro');
+try { if (intro) localStorage.setItem('clasp-intro', intro); else intro = localStorage.getItem('clasp-intro'); } catch {}
+if (intro === 'pip') window.__claspIntro = introPip;
+initFx();
+initSfx();
+
+subscribe((k, v) => { if (k === 'theme') { document.documentElement.dataset.theme = v; try { localStorage.setItem('clasp-theme', v); } catch {} } });
+
+const parts = {
+  nav: () => import('./sections/nav.js'), footer: () => import('./sections/footer.js'),
+  hero: () => import('./sections/hero.js'), marquee: () => import('./sections/marquee.js'), pip: () => import('./sections/pip.js'),
+  music: () => import('./sections/music.js'),
+  film: () => import('./sections/film.js'),
+  explode: () => import('./sections/explode.js'), colors: () => import('./sections/colors.js'),
+  preorder: () => import('./sections/preorder.js'), faq: () => import('./sections/faq.js'),
+};
+for (const [id, load] of Object.entries(parts)) {
+  load().then((m) => m.default(document.getElementById(id))).catch((e) => console.error('[clasp]', id, e));
+}
+import('./scene/index.js').then((m) => m.default(document.getElementById('stage'))).catch((e) => { console.warn('[clasp] 3D off', e); document.body.classList.add('no-3d'); });
+
+const onScroll = () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  document.documentElement.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : '0');
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();

@@ -1,0 +1,69 @@
+/* FAQ: no device behind this section. Single column, line length capped at ~70ch. */
+#faq {
+  --t-body: clamp(17px, calc(13px + .3vw), 26px);
+  --t-q: clamp(19px, calc(12px + .6vw), 44px);
+}
+#faq .wrap { max-width: clamp(1120px, 60vw, 2000px); }
+#faq h2 { font-size: min(128px, max(var(--fs-h2), 3vw)); margin-bottom: clamp(40px, 6vw, 72px); }
+
+.faq-list { border-top: 1px solid var(--line); max-width: 70ch; font-size: var(--t-body); }
+
+.faq-item { border-bottom: 1px solid var(--line); }
+
+.faq-item summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 44px;
+  padding: 24px 40px 24px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--t-q);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+  color: var(--fg);
+  transition: box-shadow .3s var(--ease);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:focus-visible { outline-offset: 4px; border-radius: 4px; }
+/* open rows get a yellow edge: the open marker (AA safe, decorative) */
+.faq-item[open] summary { box-shadow: inset 4px 0 0 var(--c-yellow, #FFC83D); padding-left: 16px; }
+
+/* plus/minus icon from two absolutely placed bars; the vertical bar collapses when open */
+.faq-item summary::before,
+.faq-item summary::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 16px;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--fg2);
+  border-radius: 1px;
+  transition: transform .5s var(--ease);
+}
+.faq-item summary::after { transform: rotate(90deg); }
+.faq-item[open] summary::after { transform: rotate(0deg) scaleX(0); }
+
+.faq-a { overflow: hidden; }
+.faq-item[open] .faq-a { animation: faq-open .5s var(--ease); }
+.faq-a p {
+  padding: 0 40px 28px 0;
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--fg2);
+  max-width: 70ch;
+}
+.faq-item[open] .faq-a p { padding-left: 16px; }
+
+@keyframes faq-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-item[open] .faq-a { animation: none; }
+}

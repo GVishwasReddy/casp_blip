@@ -1,0 +1,362 @@
+import './preorder.css';
+import { get, set, subscribe } from '../state.js';
+import * as api from '../lib/api.js';
+
+const COLORWAYS = [
+  { id: 'charcoal', name: 'Charcoal', hex: '#2a2a2d' },
+  { id: 'cream', name: 'Cream', hex: '#efe6d6' },
+  { id: 'coral', name: 'Coral', hex: '#ff6b57' },
+];
+const cwName = (id) => COLORWAYS.find((c) => c.id === id)?.name ?? id;
+const STEPS = ['Account', 'Your Clasp', 'Review'];
+const STEP_OF = { auth: 1, order: 2, review: 3, done: 4 };
+const fmt = (n) => `Rs ${n.toLocaleString('en-IN')}`;
+const NOTE = 'Reservation only. No payment is taken.';
+const X_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const CHECK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex="0"]';
+
+// Tiny DOM builder: text kids are inserted as text nodes (no innerHTML, so names cannot inject markup).
+function h(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  node.append(...kids.filter((x) => x !== undefined && x !== null && x !== false));
+  return node;
+}
+
+// ---- module state (one section, one drawer) ----
+let drawer, sheet, body, stepsEl, cta, mineEl;
+let isOpen = false;
+let opener = null;
+let view = 'auth';
+let draft = { qty: 1, city: '', pincode: '' };
+
+// ---- form helpers ----
+const field = (key, label, { hint, ...attrs } = {}) =>
+  h('div', { class: 'po-field' },
+    h('label', { for: `po-${key}` }, label),
+    h('input', { id: `po-${key}`, name: key, 'aria-describedby': hint ? `po-hint-${key}` : null, ...attrs }),
+    hint ? h('p', { class: 'po-hint', id: `po-hint-${key}` }, hint) : null,
+    h('p', { class: 'po-err', id: `po-err-${key}`, 'aria-live': 'polite' }));
+
+const clearErr = (form, key) => {
+  form.querySelectorAll(key ? `#po-err-${key}` : '.po-err').forEach((p) => { p.textContent = ''; });
+  form.querySelectorAll(key ? `[name="${key}"]` : '[aria-invalid]').forEach((n) => {
+    n.removeAttribute('aria-invalid');
+    n.setAttribute('aria-describedby', n.getAttribute('aria-describedby')?.split(' ').filter((id) => !id.startsWith('po-err-')).join(' ') || '');
+    if (!n.getAttribute('aria-describedby')) n.removeAttribute('aria-describedby');
+  });
+};
+
+// Inline error under the field (or the form-level slot), mark invalid, move focus to the field.
+function showErr(form, key, message) {
+  clearErr(form);
+  const slot = (key && form.querySelector(`#po-err-${key}`)) || form.querySelector('#po-err-form');
+  slot.textContent = message;
+  const target = key ? form.querySelector(`[name="${key}"]`) : null;
+  if (!target) return;
+  target.setAttribute('aria-invalid', 'true');
+  target.setAttribute('aria-describedby', [target.getAttribute('aria-describedby'), slot.id].filter(Boolean).join(' '));
+  target.focus();
+}
+
+// Scrollable content + pinned footer inside one <form>.
+function formView(id, title, scroll, foot, onsubmit) {
+  const form = h('form', { id, class: 'po-form', novalidate: true, onsubmit, oninput: (e) => e.target.name && clearErr(form, e.target.name) },
+    h('div', { class: 'po-scroll' }, h('h3', { class: 'po-h3', id: 'po-step-title', tabindex: '-1' }, title), ...scroll),
+    h('div', { class: 'po-foot' }, h('p', { class: 'po-err', id: 'po-err-form', 'aria-live': 'polite' }), ...foot));
+  return form;
+}
+
+const who = () => h('p', { class: 'po-who' }, `Signed in as ${get('user').name}. `,
+  h('button', { type: 'button', class: 'po-link', onclick: signOutNow }, 'Sign out'));
+
+const summary = (o) => h('dl', { class: 'po-summary' },
+  h('dt', {}, 'Colorway'), h('dd', {}, cwName(o.colorway)),
+  h('dt', {}, 'Quantity'), h('dd', {}, String(o.qty)),
+  h('dt', {}, 'Price each'), h('dd', {}, `${fmt(api.PRICE)} incl. GST`),
+  h('dt', {}, 'Total'), h('dd', { class: 'po-strong' }, `${fmt(o.qty * api.PRICE)} incl. GST`),
+  h('dt', {}, 'Ship to'), h('dd', {}, `${o.city}, ${o.pincode}`));
+
+// ---- views ----
+function render(name, order) {
+  view = name;
+  const node = { auth: authView, order: () => orderView(order), review: reviewView, done: () => doneView(order) }[name]();
+  body.replaceChildren(node);
+  const cur = STEP_OF[name];
+  [...stepsEl.children].forEach((li, i) => {
+    const state = i + 1 < cur ? 'done' : i + 1 === cur ? 'current' : 'todo';
+    li.dataset.state = state;
+    state === 'current' ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
+    const dot = li.firstChild;
+    state === 'done' ? (dot.innerHTML = CHECK_ICON) : (dot.textContent = String(i + 1));
+    li.lastChild.textContent = state === 'done' ? ' (completed)' : '';
+  });
+  body.querySelector('#po-step-title')?.focus({ preventScroll: true });
+}
+
+// Picks the first useful stage for the current session and order.
+async function startView() {
+  if (!get('user')) return render('auth');
+  const { order } = await api.getOrder();
+  order ? render('done', order) : render('order');
+}
+
+function authView(mode = 'signin', email = '') {
+  const signup = mode === 'signup';
+  const tab = (m, label) => h('button', {
+    type: 'button', role: 'tab', id: `po-tab-${m}`, class: 'po-tab',
+    'aria-selected': String(mode === m), 'aria-controls': 'po-auth',
+    tabindex: mode === m ? '0' : '-1',
+    onclick: () => swap(m),
+    onkeydown: (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); swap(m === 'signin' ? 'signup' : 'signin'); } },
+  }, label);
+  const swap = (m) => {
+    const keep = body.querySelector('#po-email')?.value ?? '';
+    body.replaceChildren(authView(m, keep));
+    body.querySelector(`#po-tab-${m}`).focus();
+  };
+
+  const form = formView('po-auth', signup ? 'Create your account' : 'Sign in to reserve',
+    [
+      h('div', { class: 'po-tabs', role: 'tablist', 'aria-label': 'Account' }, tab('signin', 'Sign in'), tab('signup', 'Create account')),
+      signup ? field('name', 'Name', { type: 'text', autocomplete: 'name', required: true }) : null,
+      field('email', 'Email', { type: 'email', autocomplete: 'email', required: true, value: email }),
+      field('password', 'Password', {
+        type: 'password', autocomplete: signup ? 'new-password' : 'current-password', required: true,
+        hint: signup ? 'At least 8 characters.' : null,
+      }),
+    ],
+    [h('button', { type: 'submit', class: 'po-btn' }, signup ? 'Create account' : 'Sign in'), h('p', { class: 'po-fine' }, NOTE)],
+    async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const v = Object.fromEntries(new FormData(f));
+      const btn = f.querySelector('button[type=submit]');
+      btn.disabled = true;
+      const r = signup ? await api.signUp(v.name, v.email, v.password) : await api.signIn(v.email, v.password);
+      btn.disabled = false;
+      if (!r.ok) return showErr(f, r.field, r.error);
+      await startView();
+    });
+  form.setAttribute('role', 'tabpanel');
+  form.setAttribute('aria-labelledby', `po-tab-${mode}`);
+  return form;
+}
+
+function orderView(prev) {
+  if (prev) { draft = { qty: prev.qty, city: prev.city, pincode: prev.pincode }; set('colorway', prev.colorway); }
+  const total = h('p', { id: 'po-total', class: 'po-total', 'aria-live': 'polite' });
+  const qty = h('input', {
+    id: 'po-qty', name: 'qty', type: 'number', min: '1', max: String(api.MAX_QTY), step: '1',
+    inputmode: 'numeric', value: String(draft.qty), 'aria-describedby': 'po-total',
+    oninput: () => recalc(),
+  });
+  const recalc = () => {
+    const r = api.validateQty(qty.value);
+    total.textContent = r.ok ? `Total ${fmt(r.value * api.PRICE)} incl. GST` : '';
+  };
+  const bump = (d) => () => {
+    qty.value = String(Math.min(api.MAX_QTY, Math.max(1, (parseInt(qty.value, 10) || 1) + d)));
+    clearErr(qty.form, 'qty');
+    recalc();
+  };
+  recalc();
+
+  return formView('po-order', 'Your Clasp',
+    [
+      who(),
+      h('fieldset', { class: 'po-field' },
+        h('legend', {}, 'Colorway'),
+        h('div', { class: 'po-swatches' }, ...COLORWAYS.map((c) => h('label', { class: 'po-swatch' },
+          h('input', { type: 'radio', name: 'colorway', value: c.id, checked: get('colorway') === c.id, onchange: () => set('colorway', c.id) }),
+          h('i', { class: 'po-dot', style: `background:${c.hex}`, 'aria-hidden': 'true' }),
+          h('span', {}, c.name))))),
+      h('div', { class: 'po-field' },
+        h('label', { for: 'po-qty' }, 'Quantity'),
+        h('div', { class: 'po-qty' },
+          h('button', { type: 'button', 'aria-label': 'Decrease quantity', onclick: bump(-1) }, '−'),
+          qty,
+          h('button', { type: 'button', 'aria-label': 'Increase quantity', onclick: bump(1) }, '+')),
+        h('p', { class: 'po-hint' }, `${fmt(api.PRICE)} each incl. GST (pre-order price)`),
+        total,
+        h('p', { class: 'po-err', id: 'po-err-qty', 'aria-live': 'polite' })),
+      field('city', 'Shipping city', { type: 'text', autocomplete: 'address-level2', required: true, value: draft.city }),
+      field('pincode', 'Pincode', { type: 'text', inputmode: 'numeric', autocomplete: 'postal-code', maxlength: '6', required: true, value: draft.pincode }),
+    ],
+    [h('button', { type: 'submit', class: 'po-btn' }, 'Continue to review'), h('p', { class: 'po-fine' }, NOTE)],
+    (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const v = Object.fromEntries(new FormData(f));
+      const bad = [api.validateQty(v.qty), api.validateCity(v.city), api.validatePincode(v.pincode)].find((r) => !r.ok);
+      if (bad) return showErr(f, bad.field, bad.error);
+      draft = { qty: Number(v.qty), city: api.validateCity(v.city).value, pincode: v.pincode.trim() };
+      render('review');
+    });
+}
+
+function reviewView() {
+  const order = { colorway: get('colorway'), ...draft };
+  return formView('po-review', 'Review and reserve',
+    [
+      who(),
+      summary(order),
+      h('label', { class: 'po-check' },
+        h('input', { type: 'checkbox', name: 'ack', id: 'po-ack' }),
+        h('span', {}, 'I understand this is a reservation and shipping dates are estimates')),
+      h('p', { class: 'po-err', id: 'po-err-ack', 'aria-live': 'polite' }),
+    ],
+    [
+      h('button', { type: 'submit', class: 'po-btn' }, 'Reserve now'),
+      h('button', { type: 'button', class: 'po-btn po-btn--ghost', onclick: () => render('order') }, 'Back to details'),
+      h('p', { class: 'po-fine' }, NOTE),
+    ],
+    async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      if (!f.elements.ack.checked) return showErr(f, 'ack', 'Tick the box to confirm you understand.');
+      const btn = f.querySelector('button[type=submit]');
+      btn.disabled = true;
+      const r = await api.saveOrder(order);
+      btn.disabled = false;
+      if (!r.ok) return showErr(f, r.field === 'colorway' ? null : r.field, r.error);
+      render('done', r.order);
+      refreshMine();
+    });
+}
+
+function doneView(order) {
+  return h('div', { class: 'po-form' },
+    h('div', { class: 'po-scroll' },
+      h('p', { class: 'po-who' }, `Thanks, ${get('user').name}.`),
+      h('h3', { class: 'po-h3', id: 'po-step-title', tabindex: '-1' }, 'Reservation received.'),
+      h('p', { class: 'po-refl' }, 'Reference'),
+      h('p', { class: 'po-ref' }, order.ref),
+      summary(order),
+      h('p', { class: 'po-fine' }, `${NOTE} Shipping dates are estimates.`)),
+    h('div', { class: 'po-foot' },
+      h('button', { type: 'button', class: 'po-btn', onclick: () => render('order', order) }, 'Edit reservation'),
+      h('button', { type: 'button', class: 'po-btn po-btn--ghost', onclick: signOutNow }, 'Sign out')));
+}
+
+async function signOutNow() {
+  await api.signOut();
+  draft = { qty: 1, city: '', pincode: '' };
+  render('auth');
+  refreshMine();
+}
+
+// ---- drawer behaviour ----
+const root = document.documentElement;
+const inertTargets = () => ['#nav', 'main', '#footer', '#stage'].map((s) => document.querySelector(s)).filter(Boolean);
+
+async function openDrawer() {
+  if (isOpen) return;
+  isOpen = true;
+  opener = document.activeElement;
+  await startView();
+  if (!isOpen) return; // closed while loading
+  root.style.setProperty('--po-sbw', `${innerWidth - root.clientWidth}px`);
+  root.classList.add('po-lock');
+  inertTargets().forEach((n) => { n.inert = true; });
+  fitKeyboard();
+  drawer.classList.add('is-open');
+  body.querySelector('#po-step-title')?.focus({ preventScroll: true });
+}
+
+// On-screen keyboard: lift the sheet by the hidden part of the visual viewport, and keep the focused field in view.
+const vv = window.visualViewport;
+function fitKeyboard() {
+  if (!drawer) return;
+  const kb = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+  drawer.style.setProperty('--po-kb', `${kb}px`);
+  drawer.style.setProperty('--po-vh', `${vv ? vv.height : innerHeight}px`);
+}
+vv?.addEventListener('resize', fitKeyboard);
+vv?.addEventListener('scroll', fitKeyboard);
+document.addEventListener('focusin', (e) => {
+  if (!isOpen || !sheet?.contains(e.target) || !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  fitKeyboard();
+  setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+});
+
+function closeDrawer() {
+  if (!isOpen) return;
+  isOpen = false;
+  drawer.classList.remove('is-open');
+  root.classList.remove('po-lock');
+  inertTargets().forEach((n) => { n.inert = false; });
+  (opener?.isConnected && opener !== document.body ? opener : cta).focus({ preventScroll: true });
+}
+
+function onKey(e) { // document-level so Esc and Tab work even when focus has fallen back to <body>
+  if (!isOpen) return;
+  if (e.key === 'Escape') return set('drawer', false);
+  if (e.key !== 'Tab') return;
+  const items = [...sheet.querySelectorAll(FOCUSABLE)].filter((n) => n.tabIndex >= 0 && n.getClientRects().length);
+  const first = items[0];
+  const last = items.at(-1);
+  if (!sheet.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && (document.activeElement === first || document.activeElement.id === 'po-step-title')) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+// ---- section ----
+async function refreshMine() {
+  const user = get('user');
+  const { order } = user ? await api.getOrder() : {};
+  mineEl.replaceChildren();
+  if (!order) return;
+  mineEl.append(
+    h('p', { class: 'po-mine-title' }, 'Your reservation'),
+    h('p', { class: 'po-mine-ref' }, order.ref),
+    h('p', { class: 'po-fine' }, `${order.qty} × ${cwName(order.colorway)}, ${fmt(order.total ?? order.qty * api.PRICE)} incl. GST`),
+    h('button', { type: 'button', class: 'po-link', onclick: () => set('drawer', true) }, 'View or edit reservation'));
+}
+
+export default function mount(el) {
+  cta = h('button', { type: 'button', class: 'po-btn', onclick: () => set('drawer', true) }, 'Reserve your Clasp');
+  mineEl = h('div', { class: 'po-mine' });
+  el.append(h('div', { class: 'wrap po-wrap' },
+    h('div', { class: 'po-offer' },
+      h('h2', {}, 'Reserve yours.'),
+      h('p', { class: 'po-price' },
+        h('span', { class: 'po-amt' }, fmt(api.PRICE)),
+        h('span', { class: 'po-amt-note' }, 'incl. GST. Pre-order price, may change.')),
+      cta,
+      h('p', { class: 'po-fine' }, NOTE),
+      mineEl),
+    h('div', { class: 'po-incl' },
+      h('h3', {}, 'What is included'),
+      h('ul', {},
+        h('li', {}, 'Clasp, the smart buddy for your keys'),
+        h('li', {}, 'Built-in 500 mAh battery'),
+        h('li', {}, 'Accessories to be confirmed'),
+        h('li', {}, 'Your choice of Charcoal, Cream or Coral')))));
+
+  stepsEl = h('ol', { class: 'po-steps', 'aria-label': 'Progress' },
+    ...STEPS.map((t) => h('li', {}, h('span', { class: 'po-num', 'aria-hidden': 'true' }), h('span', { class: 'po-steplbl' }, t), h('span', { class: 'po-sr' }))));
+  body = h('div', { class: 'po-body' });
+  const close = h('button', { type: 'button', class: 'po-close', 'aria-label': 'Close', onclick: () => set('drawer', false) });
+  close.innerHTML = X_ICON;
+  sheet = h('div', { class: 'po-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'po-title' },
+    h('div', { class: 'po-head' }, h('h2', { id: 'po-title' }, 'Reserve your Clasp'), close),
+    stepsEl, body);
+  drawer = h('div', { class: 'po-drawer' },
+    h('div', { class: 'po-backdrop', onclick: () => set('drawer', false) }), sheet);
+  document.body.append(drawer);
+  document.addEventListener('keydown', onKey);
+
+  subscribe((k, v) => {
+    if (k === 'drawer') v ? openDrawer() : closeDrawer();
+    else if (k === 'colorway') body.querySelectorAll('input[name=colorway]').forEach((r) => { r.checked = r.value === v; });
+    else if (k === 'user') refreshMine();
+  });
+  refreshMine();
+  if (get('drawer')) openDrawer();
+}

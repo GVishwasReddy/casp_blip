@@ -1,0 +1,42 @@
+/* Now playing demo. Copy left, a flat Blip screen preview right. */
+#music { padding: clamp(72px, 12vw, 160px) 0; }
+.mu { display: grid; gap: clamp(32px, 6vw, 80px); align-items: center; }
+@media (min-width: 900px) { .mu { grid-template-columns: 1fr minmax(320px, 440px); } }
+.mu h2 { margin: 0 0 16px; }
+.mu .lead { margin: 0 0 28px; max-width: 34ch; }
+.mu-seg { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; max-width: 100%; }
+.mu-seg button { font: inherit; font-weight: 500; color: var(--fg2); background: transparent; border: 1px solid transparent; border-radius: 999px; min-height: 44px; padding: 10px 20px; cursor: pointer; transition: color .3s var(--ease), background .3s var(--ease); }
+.mu-seg button[aria-checked=true] { color: var(--fg); background: var(--bg); border-color: var(--line); }
+.mu-seg button:focus-visible, .mu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mu-hint { margin: 14px 0 0; color: var(--fg); }
+.mu-demo { margin: 8px 0 0; font-size: 13px; color: var(--fg2); }
+
+.mu-device { display: grid; gap: 16px; justify-items: center; }
+.mu-screen { position: relative; width: 100%; aspect-ratio: 1.45; display: grid; grid-template-columns: auto 1fr; gap: 6%; align-items: center; padding: 8%; background: #0d0d10; color: #f4f1ea; border: 6px solid #26262b; border-radius: 28px; overflow: hidden; }
+.mu-art { position: relative; width: clamp(64px, 17vw, 104px); aspect-ratio: 1; border-radius: 12px; box-shadow: 0 8px 24px #0008, inset 0 0 0 1px #ffffff1f;
+  background: radial-gradient(circle at 28% 24%, var(--a, #888) 0 22%, transparent 62%), conic-gradient(from var(--ang, 0deg) at 62% 66%, var(--b, #333), var(--c, #ccc), var(--a, #888), var(--b, #333)); transition: background .4s; }
+.mu-art::after { content: ""; position: absolute; right: 12%; bottom: 12%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: var(--c, #fff); mix-blend-mode: overlay; box-shadow: 0 0 0 5px #ffffff1a; }
+.mu-device.is-playing .mu-art { animation: mu-bob .8s ease-in-out infinite; }
+.mu-now { display: grid; gap: 4px; min-width: 0; }
+.mu-src { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.mu-title { font-size: clamp(15px, 2.4vw, 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-artist { font-size: 13px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-bar { display: block; height: 3px; margin-top: 8px; background: #ffffff26; border-radius: 3px; overflow: hidden; }
+.mu-bar b { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 1s linear; }
+.mu-time { font-size: 11px; opacity: .6; font-variant-numeric: tabular-nums; }
+.mu-eq { position: absolute; right: 8%; top: 8%; display: flex; gap: 3px; align-items: flex-end; height: 14px; }
+.mu-eq i { width: 3px; height: 100%; background: var(--accent); border-radius: 2px; transform: scaleY(.25); transform-origin: bottom; }
+.mu-device.is-playing .mu-eq i { animation: mu-eq .9s ease-in-out infinite; }
+.mu-eq i:nth-child(2) { animation-delay: .3s !important; }
+.mu-eq i:nth-child(3) { animation-delay: .6s !important; }
+
+.mu-ctl { display: flex; gap: 12px; }
+.mu-btn { width: 48px; height: 48px; font: inherit; font-size: 16px; color: var(--fg); background: var(--bg2); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
+.mu-play { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+@keyframes mu-bob { 50% { transform: translateY(-4px) scaleY(.92); } }
+@keyframes mu-eq { 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .mu-device.is-playing .mu-art, .mu-device.is-playing .mu-eq i { animation: none; }
+  .mu-bar b { transition: none; }
+}

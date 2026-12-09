@@ -1,0 +1,92 @@
+import './music.css';
+
+// Demo only: sample tracks, no streaming-service login. On the real device the phone app reads the current track and sends it over Bluetooth.
+const SERVICES = {
+  spotify: { label: 'Spotify', hint: 'Spotify on your phone' },
+  apple: { label: 'Apple Music', hint: 'Apple Music on your iPhone' },
+};
+const TRACKS = [
+  { title: 'Paper Lanterns', artist: 'The Slow Hours', len: 214, art: ['#ff9a3d', '#ff4f6d', '#2b1055', 20] },
+  { title: 'Night Bus Home', artist: 'Mira Vale', len: 187, art: ['#4cc2ff', '#1b2a6b', '#ffd23d', 200] },
+  { title: 'Small Orbit', artist: 'Kettle & Moon', len: 246, art: ['#2ed8a3', '#0b3b3c', '#f4f1ea', 120] },
+  { title: 'Static Bloom', artist: 'Odd Harbor', len: 201, art: ['#ff7bb5', '#7a2cff', '#ffe36b', 300] },
+];
+const KEYS = Object.keys(SERVICES);
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+export default function mount(el) {
+  el.innerHTML = `
+    <div class="wrap mu">
+      <div class="mu-copy">
+        <h2>Your song, on your keys.</h2>
+        <p class="lead">Blip shows what’s playing and bobs along. Your phone sends the track over Bluetooth.</p>
+        <div class="mu-seg" role="radiogroup" aria-label="Music service">
+          ${KEYS.map((k) => `<button type="button" role="radio" data-svc="${k}" aria-checked="false" tabindex="-1">${SERVICES[k].label}</button>`).join('')}
+        </div>
+        <p class="mu-hint" aria-live="polite"></p>
+        <p class="mu-demo">Demo with sample tracks. Linking happens in the Clasp phone app at launch.</p>
+      </div>
+      <div class="mu-device" role="group" aria-label="Blip screen preview">
+        <div class="mu-screen">
+          <div class="mu-art" aria-hidden="true"></div>
+          <div class="mu-now">
+            <span class="mu-src"></span>
+            <b class="mu-title"></b>
+            <span class="mu-artist"></span>
+            <i class="mu-bar" role="progressbar" aria-label="Track progress" aria-valuemin="0"><b></b></i>
+            <span class="mu-time"></span>
+          </div>
+          <span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="mu-ctl">
+          <button type="button" class="mu-btn" data-act="prev" aria-label="Previous track">⏮</button>
+          <button type="button" class="mu-btn mu-play" data-act="play" aria-label="Pause" aria-pressed="true">⏸</button>
+          <button type="button" class="mu-btn" data-act="next" aria-label="Next track">⏭</button>
+        </div>
+      </div>
+    </div>`;
+
+  const $ = (s) => el.querySelector(s);
+  const buttons = [...el.querySelectorAll('[role=radio]')];
+  const bar = $('.mu-bar');
+  let svc = 'spotify', idx = 0, pos = 0, playing = true, timer;
+
+  const draw = () => {
+    const t = TRACKS[idx];
+    buttons.forEach((b) => { const on = b.dataset.svc === svc; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    $('.mu-hint').textContent = `Showing the track from ${SERVICES[svc].hint}.`;
+    const [a, b, c, ang] = t.art, art = $('.mu-art').style;
+    art.setProperty('--a', a); art.setProperty('--b', b); art.setProperty('--c', c); art.setProperty('--ang', `${ang}deg`);
+    $('.mu-src').textContent = SERVICES[svc].label;
+    $('.mu-title').textContent = t.title;
+    $('.mu-artist').textContent = t.artist;
+    $('.mu-time').textContent = `${mmss(pos)} / ${mmss(t.len)}`;
+    bar.setAttribute('aria-valuemax', t.len); bar.setAttribute('aria-valuenow', pos);
+    bar.firstElementChild.style.transform = `scaleX(${pos / t.len})`;
+    const play = $('.mu-play');
+    play.textContent = playing ? '⏸' : '▶';
+    play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    play.setAttribute('aria-pressed', playing);
+    $('.mu-device').classList.toggle('is-playing', playing);
+  };
+  const go = (d) => { idx = (idx + d + TRACKS.length) % TRACKS.length; pos = 0; draw(); };
+
+  buttons.forEach((b) => b.addEventListener('click', () => { svc = b.dataset.svc; draw(); }));
+  $('[role=radiogroup]').addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    svc = KEYS[(KEYS.indexOf(svc) + step + KEYS.length) % KEYS.length];
+    draw(); buttons.find((b) => b.dataset.svc === svc).focus();
+  });
+  $('[data-act=prev]').addEventListener('click', () => go(-1));
+  $('[data-act=next]').addEventListener('click', () => go(1));
+  $('[data-act=play]').addEventListener('click', () => { playing = !playing; draw(); });
+
+  timer = setInterval(() => {
+    if (!playing || document.hidden) return;
+    if (++pos >= TRACKS[idx].len) return go(1);
+    draw();
+  }, 1000);
+  draw();
+}
