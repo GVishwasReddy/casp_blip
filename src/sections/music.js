@@ -24,7 +24,7 @@ export default function mount(el) {
           ${KEYS.map((k) => `<button type="button" role="radio" data-svc="${k}" aria-checked="false" tabindex="-1">${SERVICES[k].label}</button>`).join('')}
         </div>
         <p class="mu-hint" aria-live="polite"></p>
-        <p class="mu-demo">Demo with sample tracks. Linking happens in the Clasp phone app at launch.</p>
+        <p class="mu-demo">Demo with sample tracks. Linking happens in the CLASP phone app at launch.</p>
       </div>
       <div class="mu-device" role="group" aria-label="Blip screen preview">
         <div class="mu-screen">

@@ -8,7 +8,7 @@ const COLORWAYS = [
   { id: 'coral', name: 'Coral', hex: '#ff6b57' },
 ];
 const cwName = (id) => COLORWAYS.find((c) => c.id === id)?.name ?? id;
-const STEPS = ['Account', 'Your Clasp', 'Review'];
+const STEPS = ['Account', 'Your CLASP', 'Review'];
 const STEP_OF = { auth: 1, order: 2, review: 3, done: 4 };
 const fmt = (n) => `Rs ${n.toLocaleString('en-IN')}`;
 const NOTE = 'Reservation only. No payment is taken.';
@@ -167,7 +167,7 @@ function orderView(prev) {
   };
   recalc();
 
-  return formView('po-order', 'Your Clasp',
+  return formView('po-order', 'Your CLASP',
     [
       who(),
       h('fieldset', { class: 'po-field' },
@@ -320,7 +320,7 @@ async function refreshMine() {
 }
 
 export default function mount(el) {
-  cta = h('button', { type: 'button', class: 'po-btn', onclick: () => set('drawer', true) }, 'Reserve your Clasp');
+  cta = h('button', { type: 'button', class: 'po-btn', onclick: () => set('drawer', true) }, 'Reserve your CLASP');
   mineEl = h('div', { class: 'po-mine' });
   el.append(h('div', { class: 'wrap po-wrap' },
     h('div', { class: 'po-offer' },
@@ -334,7 +334,7 @@ export default function mount(el) {
     h('div', { class: 'po-incl' },
       h('h3', {}, 'What is included'),
       h('ul', {},
-        h('li', {}, 'Clasp, the smart buddy for your keys'),
+        h('li', {}, 'CLASP, the smart buddy for your keys'),
         h('li', {}, 'Built-in 500 mAh battery'),
         h('li', {}, 'Accessories to be confirmed'),
         h('li', {}, 'Your choice of Charcoal, Cream or Coral')))));
@@ -345,7 +345,7 @@ export default function mount(el) {
   const close = h('button', { type: 'button', class: 'po-close', 'aria-label': 'Close', onclick: () => set('drawer', false) });
   close.innerHTML = X_ICON;
   sheet = h('div', { class: 'po-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'po-title' },
-    h('div', { class: 'po-head' }, h('h2', { id: 'po-title' }, 'Reserve your Clasp'), close),
+    h('div', { class: 'po-head' }, h('h2', { id: 'po-title' }, 'Reserve your CLASP'), close),
     stepsEl, body);
   drawer = h('div', { class: 'po-drawer' },
     h('div', { class: 'po-backdrop', onclick: () => set('drawer', false) }), sheet);

@@ -2,7 +2,7 @@ import './film.css';
 
 const CLIPS = [
   { id: 'moods', label: 'Blip’s moods', src: '/videos/pip-moods.mp4', poster: '/videos/pip-moods.jpg' },
-  { id: 'up', label: 'Clasp, up close', src: '/videos/hero-loop.mp4', poster: '/videos/hero-loop.jpg' },
+  { id: 'up', label: 'CLASP, up close', src: '/videos/hero-loop.mp4', poster: '/videos/hero-loop.jpg' },
   { id: 'assemble', label: 'How it comes together', src: '/videos/assemble.mp4', poster: '/videos/assemble.jpg' },
   { id: 'notify', label: 'Notifications', src: '/videos/notify.mp4', poster: '/videos/notify.jpg' },
 ];

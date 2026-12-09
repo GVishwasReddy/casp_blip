@@ -1,4 +1,4 @@
-/* Clasp design tokens v2. Colors live ONLY here. */
+/* CLASP design tokens v2. Colors live ONLY here. */
 @property --tint{syntax:'<color>';inherits:true;initial-value:transparent}
 :root{
   --accent:#FF5A3C;--accent-press:#E8452A;

@@ -17,7 +17,7 @@ export default function mount(el) {
           </div>`).join('')}
       </nav>
       <div class="footer__rule"></div>
-      <p class="footer__note">Clasp is an independent product. Specifications are estimates and may change before shipping.</p>
-      <p class="footer__copy">&copy; 2026 Clasp</p>
+      <p class="footer__note">CLASP is an independent product. Specifications are estimates and may change before shipping.</p>
+      <p class="footer__copy">&copy; 2026 CLASP</p>
     </div>`;
 }

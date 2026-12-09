@@ -1,7 +1,7 @@
 {
-  "name": "Clasp",
-  "short_name": "Clasp",
-  "description": "Clasp is a tiny companion for your keychain. Blip reacts to motion and shows your notifications.",
+  "name": "CLASP",
+  "short_name": "CLASP",
+  "description": "CLASP is a tiny companion for your keychain. Blip reacts to motion and shows your notifications.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#fbfbfd",

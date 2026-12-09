@@ -1,4 +1,4 @@
-// Procedural Clasp device. Built in millimetres (body 66 x 34 x 12), wrapped so the body is 1.0 world unit wide.
+// Procedural CLASP device. Built in millimetres (body 66 x 34 x 12), wrapped so the body is 1.0 world unit wide.
 // Hierarchy: root (rig pose, set by index.js) > wobble (shake/notify/pet jiggle) > inner (MM scale) > parts.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';

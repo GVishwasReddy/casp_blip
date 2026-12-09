@@ -12,7 +12,7 @@ export default function mount(el) {
   const links = (cls = '') => LINKS.map(([t, h]) => `<a href="${h}" ${cls}>${t}</a>`).join('');
   el.innerHTML = `
     <div class="nav__bar wrap">
-      <a class="nav__brand" href="#hero" aria-label="Clasp, back to top"><span class="nav__mark" aria-hidden="true"><i></i><i></i></span>Clasp</a>
+      <a class="nav__brand" href="#hero" aria-label="CLASP, back to top"><span class="nav__mark" aria-hidden="true"><i></i><i></i></span>CLASP</a>
       <nav class="nav__links" aria-label="Sections"><span class="nav__ind" aria-hidden="true"></span>${links()}</nav>
       <div class="nav__actions">
         <button class="nav__icon nav__theme" type="button">${SUN_MOON}</button>
@@ -23,7 +23,7 @@ export default function mount(el) {
     </div>
     <nav class="nav__sheet" id="nav-sheet" aria-label="Sections menu" hidden>
       ${links()}
-      <a class="nav__cta" href="#preorder" data-cta>Pre-order Clasp</a>
+      <a class="nav__cta" href="#preorder" data-cta>Pre-order CLASP</a>
     </nav>`;
 
   const theme = el.querySelector('.nav__theme');
@@ -43,7 +43,7 @@ export default function mount(el) {
     pill.querySelector('.nav__pt').textContent = u ? nm : 'Pre-order';
     const av = pill.querySelector('.nav__av');
     av.hidden = !u; av.textContent = nm.charAt(0).toUpperCase();
-    pill.setAttribute('aria-label', u ? `Signed in as ${u.name || u.email}. Open reservation` : 'Pre-order Clasp');
+    pill.setAttribute('aria-label', u ? `Signed in as ${u.name || u.email}. Open reservation` : 'Pre-order CLASP');
   };
   render();
 

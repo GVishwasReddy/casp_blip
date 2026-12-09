@@ -12,7 +12,7 @@ export default function mount(el) {
         <div class="hero-low">
         <p class="hero-fact hero-in" style="--d:6">1.69-inch color screen. Motion aware. About a week per charge, estimated.</p>
         <div class="hero-actions hero-in" style="--d:7">
-          <a class="btn btn-primary btn-lg" href="#preorder" data-preorder>Pre-order Clasp</a>
+          <a class="btn btn-primary btn-lg" href="#preorder" data-preorder>Pre-order CLASP</a>
           <a class="link" href="#explode">See how it works</a>
         </div>
         <div class="hero-play hero-in" style="--d:8">

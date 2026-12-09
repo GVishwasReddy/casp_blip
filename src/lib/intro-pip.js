@@ -13,7 +13,7 @@ export default function introPip(done) {
   el.id = 'intro-pip';
   el.setAttribute('aria-hidden', 'true');
   const dots = ['#FFC83D', '#3DDC97', '#4CB8FF', '#FF7AB6', '#FFC83D', '#4CB8FF', '#3DDC97', '#FF7AB6'].map((c, i) => `<i class="ip-dot" style="--a:${i * 45 + 20}deg;--c:${c}"></i>`).join('');
-  const word = [...'Clasp'].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
+  const word = [...'CLASP'].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
   el.innerHTML = `<div class="ip-wrap">${dots}<div class="ip-screen"><i class="ip-eye"><b></b></i><i class="ip-eye"><b></b></i><span class="ip-mouth"></span></div></div><p class="ip-hi" aria-hidden="true">${word}</p>`;
   root.classList.add('intro-lock');
   document.body.appendChild(el);

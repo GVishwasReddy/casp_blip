@@ -10,7 +10,7 @@
 .nav :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* brand: small Blip face (eyes blink) + wordmark */
-.nav .nav__brand{justify-self:start;display:inline-flex;align-items:center;gap:calc(9px*var(--u));min-height:var(--t);padding-right:calc(8px*var(--u));color:var(--fg);font-size:calc(17px*var(--u));font-weight:700;letter-spacing:-.02em;line-height:1}
+.nav .nav__brand{justify-self:start;display:inline-flex;align-items:center;gap:calc(9px*var(--u));min-height:var(--t);padding-right:calc(8px*var(--u));color:var(--fg);font-size:calc(17px*var(--u));font-weight:700;letter-spacing:.08em;line-height:1}
 .nav__mark{position:relative;display:flex;align-items:center;justify-content:center;gap:calc(4px*var(--u));width:calc(28px*var(--u));height:calc(28px*var(--u));border-radius:calc(9px*var(--u));background:var(--accent);transition:transform .4s var(--spring)}
 .nav__brand:hover .nav__mark{transform:rotate(-8deg) scale(1.06)}
 .nav__mark i{width:calc(4px*var(--u));height:calc(7px*var(--u));border-radius:50%;background:var(--on-accent);animation:pip-blink 5.2s ease-in-out infinite}
