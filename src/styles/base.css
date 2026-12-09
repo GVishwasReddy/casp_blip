@@ -42,25 +42,22 @@ small,.small{font-size:var(--fs-small)}
 /* loader: big 0-100 count, then slides up. Hero/nav entrances wait for it (:has keeps this CSS-only) */
 #loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--fg);clip-path:inset(0);transition:clip-path .85s var(--ease) .05s,visibility 0s .95s}
 #loader.done{clip-path:inset(0 0 100% 0);visibility:hidden;pointer-events:none}
-.ld-brand{position:absolute;left:var(--gut);top:max(28px,env(safe-area-inset-top));font-size:calc(19px*var(--u));font-weight:700;letter-spacing:-.03em}
-.ld-stage{display:grid;justify-items:center;gap:clamp(18px,4svh,36px)}
-/* Sealed capsule: --ld (0..1) pries the halves apart; light spills from the seam and two eyes blink awake inside. */
-.ld-box{--gap:calc(var(--ld,0)*clamp(14px,3.4vw,30px));position:relative;width:clamp(200px,30vw,320px);aspect-ratio:1.5}
-.ld-half{position:absolute;left:0;right:0;height:50%;background:linear-gradient(#2a2a30,#17171b);border:1px solid color-mix(in srgb,var(--fg) 14%,transparent);transition:transform .7s var(--ease)}
-.ld-top{top:0;border-radius:26px 26px 0 0;border-bottom:0;transform:translateY(calc(var(--gap)/-2))}
-.ld-bot{bottom:0;border-radius:0 0 26px 26px;border-top:0;transform:translateY(calc(var(--gap)/2))}
-.ld-slit{position:absolute;left:6%;right:6%;top:50%;height:calc(var(--gap) + 2px);transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:14%;background:var(--accent);border-radius:99px;box-shadow:0 0 calc(10px + var(--ld,0)*60px) calc(var(--ld,0)*8px) color-mix(in srgb,var(--accent) 70%,transparent)}
-.ld-slit b{width:7%;height:70%;max-height:22px;border-radius:50%;background:#fff;opacity:calc((var(--ld,0) - .55)*4);animation:ld-blink 2.2s infinite 1.2s}
+.ld-stage{display:grid;justify-items:center;gap:clamp(14px,3svh,28px);width:100%}
+/* Hero wordmark: water (--ld 0..1) rises inside the letters; two wave layers drift in opposite directions. */
+.ld-logo{width:min(86vw,880px);height:auto;overflow:visible}
+.ld-t{font-family:inherit;font-weight:800;font-size:200px;letter-spacing:-10px}
+.ld-base{fill:color-mix(in srgb,var(--fg) 11%,transparent)}
+.ld-water{transform:translateY(calc(200px - var(--ld,0)*236px));transition:transform .12s linear}
+.ld-w1{fill:var(--accent);animation:ld-flow 2.4s linear infinite}
+.ld-w2{fill:color-mix(in srgb,var(--accent) 55%,#fff);opacity:.7;animation:ld-flow 3.6s linear infinite reverse}
+@keyframes ld-flow{to{transform:translateX(-300px)}}
 .ld-teaser{position:relative;height:1.4em;margin:0;font-size:clamp(14px,1.6vw,18px);letter-spacing:.01em;color:var(--fg2)}
 .ld-teaser span{display:block;transition:opacity .3s,transform .3s var(--ease)}
 .ld-teaser.swap span{opacity:0;transform:translateY(6px)}
 .ld-n{font-size:clamp(28px,5vw,48px);font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--fg)}
 .ld-n sup{font-size:.45em;letter-spacing:0;vertical-align:top;margin-left:.1em;color:var(--accent-text)}
-#loader.done .ld-top{transform:translateY(-130%)}
-#loader.done .ld-bot{transform:translateY(130%)}
-#loader.done .ld-slit{transform:translateY(-50%) scaleX(1.6);opacity:0;transition:opacity .5s,transform .6s var(--ease)}
+#loader.done .ld-logo{transform:scale(1.08);transition:transform .8s var(--ease)}
 #loader.done .ld-teaser,#loader.done .ld-n{opacity:0;transition:opacity .3s}
-@keyframes ld-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 html:has(#loader:not(.done)){overflow:hidden}
 body:has(#loader:not(.done)) :is(.hw>span,.hero-in,.nav__bar){animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#loader{display:none}}
