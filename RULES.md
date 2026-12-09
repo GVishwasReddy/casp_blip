@@ -16,4 +16,5 @@ Whenever the user gives a new standing condition or preference, append it here i
 ## Working style
 - When the user says to use subagents, use them (split by file so they do not collide).
 - Check UI changes in the browser (1440x900 and a phone width) before calling them done.
-- Keep Rs prices, colorways and legal copy consistent across `api.js`, `colors.js` and `preorder.js`.
+- Keep Rs prices, colorways and legal copy consistent across `api.js`, `colors.js`, `preorder.js` and `firestore.rules`.
+- Backend: Firebase (Auth + Firestore) via `src/lib/firebase-adapter.js`, used only when `VITE_FIREBASE_*` env vars are set; otherwise the localStorage mock. Run `npm test` and `npm run test:backend` after changing `api.js`, the adapter or the rules.

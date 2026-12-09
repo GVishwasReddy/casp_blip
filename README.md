@@ -87,7 +87,8 @@ CLASP comes in three colourways:
 - [ ] Device firmware: Blip animations, mood engine, BLE notification and media profiles
 - [ ] CLASP phone app for iOS and Android: pairing, notification filters, music linking
 - [ ] Hardware prototype, battery-life testing, and final specs
-- [ ] Real accounts and payments for pre-orders (the site currently uses a local mock)
+- [x] Real accounts and reservations on Firebase (Auth and Firestore, with server-side rules)
+- [ ] Payments for pre-orders
 - [ ] Final legal text (privacy, terms, shipping and returns are drafts awaiting review by counsel)
 - [ ] Ship dates, warranty and returns policy
 
@@ -139,20 +140,53 @@ src/state.js             Tiny store: theme, colorway, mood, explode, user, drawe
 src/scene/               three.js device model, Blip's face, camera rig, background tiles
 src/sections/<name>.js   One module and one stylesheet per section (hero, pip, music, explode, colors, preorder, faq, ...)
 src/lib/api.js           Accounts and reservations (the only data layer the sections use)
+src/lib/firebase-adapter.js  Firebase Auth + Firestore backend, loaded only when configured
 src/lib/sfx.js           WebAudio sound effects
 src/styles/              Design tokens (the only place colours live) and base styles
+firestore.rules          Server-side checks for reservations
+firebase.json            Emulators, rules and Hosting config
 public/                  Favicon, OG image, manifest, robots, sitemap, draft legal pages
 docs/                    Product brief, art direction, QA notes, README screenshots
 ```
 
 ### Backend
 
-`src/lib/api.js` exposes `signUp`, `signIn`, `signOut`, `currentUser`, `saveOrder` and `getOrder`. By default these use a **localStorage mock** that stores salted SHA-256 password hashes, has no server and takes no payment. Its job is to make the flow demonstrable. To go live, replace the `adapter` object in that file. The comment at the top of the file explains how to map it to Firebase Auth and Firestore or to Supabase, including the server-side rules for price and quantity. Validation (email, password length, 6-digit Indian PIN code, quantity 1 to 5) stays in `api.js`, so it still applies after the swap.
+`src/lib/api.js` is the only data layer the sections use: `signUp`, `signIn`, `signOut`, `currentUser`, `saveOrder` and `getOrder`. It validates every input (email, password length, 6-digit Indian PIN code, quantity 1 to 5, colourway) and computes the total itself. It then hands off to one of two backends, chosen at build time:
 
-Prices and colourways are set in three files that must stay in sync: `src/lib/api.js`, `src/sections/colors.js` and `src/sections/preorder.js`.
+| Backend | When | What it does |
+|---|---|---|
+| **Firebase** | `VITE_FIREBASE_*` values are set | Firebase Auth (email and password) and one Firestore document per account at `orders/{uid}`. The SDK is code-split (about 70 kB gzipped) and only loads in this mode. |
+| **Mock** | Nothing is configured (default) | Stores data in localStorage only. No server, no real security, no payment. A production build logs a warning in this mode. |
+
+`firestore.rules` checks everything again on the server. Users can read only their own reservation, `total` must equal `qty x 4999`, and quantity, colourway, PIN code, city and the `CLASP-XXXXXX` reference format are validated. Timestamps come from the server, and editing a reservation keeps its reference. Deletes and every other collection are closed. Payments are not part of this yet.
+
+**Connect a Firebase project**
+
+1. In the [Firebase console](https://console.firebase.google.com/), create a project. Enable **Authentication > Email/Password** and create a **Firestore** database.
+2. Add a Web app, copy `.env.example` to `.env.local`, and fill in the four `VITE_FIREBASE_*` values. These are public client identifiers, not secrets.
+3. Run `npx firebase login`, then `npx firebase use --add` to pick the project.
+4. Run `npm run deploy:rules` to publish the security rules. Run `npm run deploy` to build the site and publish it on Firebase Hosting along with the rules.
+
+**Run against the local emulators** (requires Java 21 or later)
+
+```bash
+npm run emulators          # Auth on :9099, Firestore on :8080, emulator UI on :4000
+# .env.local: VITE_FIREBASE_API_KEY=demo-key, VITE_FIREBASE_PROJECT_ID=demo-clasp, VITE_FIREBASE_EMULATOR_HOST=127.0.0.1
+npm run dev
+```
+
+**Tests**
+
+```bash
+npm test                   # api.js on the mock: validation, accounts, reservations
+npm run test:backend       # starts the emulators, runs the Firestore rules tests and api.js on Firebase end to end
+```
+
+Prices and colourways are set in four places that must stay in sync: `src/lib/api.js`, `src/sections/colors.js`, `src/sections/preorder.js` and `firestore.rules`.
 
 ### Before going live
 
 - Replace the `https://clasp.example/` placeholder in `index.html`, `public/sitemap.xml` and `public/robots.txt` with the real domain.
-- Connect a real backend and payment provider (see above).
+- Connect the Firebase project (see above) and choose a payment provider.
+- In Firebase Auth, consider turning on email verification and email enumeration protection.
 - Have the legal pages in `public/legal/` reviewed and remove their draft banners.

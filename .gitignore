@@ -9,3 +9,5 @@ tests/shots/
 *.log
 .env*
 .videos-git-backup/
+!.env.example
+.firebase/

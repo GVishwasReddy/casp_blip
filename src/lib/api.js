@@ -2,15 +2,15 @@
 // Every function is async and resolves to { ok: true, ... } or { ok: false, field, error }.
 // Validation lives here (trust boundary) so it also holds when the adapter is swapped.
 //
-// BACKEND SWAP: replace the `adapter` object below (the only place that touches storage).
-//   Firebase: signUp -> createUserWithEmailAndPassword + updateProfile({displayName}); signIn ->
-//     signInWithEmailAndPassword; signOut -> signOut(auth); currentUser -> resolve auth.currentUser
-//     via onAuthStateChanged; saveOrder/getOrder -> setDoc/getDoc on `orders/{uid}` (enforce owner-only
-//     reads and the price/qty rules in Firestore security rules; never trust the client total).
-//   Supabase: supabase.auth.signUp / signInWithPassword / signOut / getUser, and upsert/select on an
-//     `orders` table with row-level security (user_id = auth.uid()).
-//   Map errors to { ok:false, field, error } and return users as { email, name }. Hash/salt code goes away.
-// The default adapter is a localStorage MOCK: no server, no real security, no payment.
+// BACKENDS (picked once, at load):
+//   firebase  when VITE_FIREBASE_API_KEY / _AUTH_DOMAIN / _PROJECT_ID / _APP_ID are set (see .env.example).
+//             Firebase Auth (email + password) and Firestore orders/{uid}; src/lib/firebase-adapter.js is
+//             code-split, so the mock build never downloads the SDK. firestore.rules re-checks price,
+//             quantity, colorway, pincode and ownership on the server. Set VITE_FIREBASE_EMULATOR_HOST to
+//             use the local emulators (`npm run emulators`).
+//   mock      otherwise: localStorage only, no server, no real security, no payment. For demos and local work.
+// Adapter contract: signUp, signIn, signOut, currentUser, saveOrder, getOrder. Return users as
+// { email, name } and map errors to { ok:false, field, error }.
 import { set } from '../state.js';
 
 export const PRICE = 4999;
@@ -52,7 +52,7 @@ export function validateCity(city) {
 const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 symbols, no look-alikes, so byte % 32 is unbiased
 export const newRef = () => 'CLASP-' + [...crypto.getRandomValues(new Uint8Array(6))].map((b) => REF_CHARS[b % 32]).join('');
 
-// ---- adapter: localStorage mock. Swap this whole object for Firebase/Supabase (see top of file). ----
+// ---- mock adapter: localStorage only (see BACKENDS at the top of this file). ----
 const KEYS = { users: 'clasp-users', session: 'clasp-session', orders: 'clasp-orders' };
 const read = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -70,7 +70,7 @@ const sameHash = (a, b) => { // constant-time-ish: no early exit on the first di
 const STORAGE_ERR = 'Could not save. Check that browser storage is enabled.';
 const DUMMY_SALT = '0'.repeat(32);
 
-export const adapter = {
+const mockAdapter = {
   async signUp({ name, email, password }) {
     if (!globalThis.crypto?.subtle) return fail(null, 'This browser cannot create accounts on an insecure page.');
     const users = read(KEYS.users, {});
@@ -109,12 +109,43 @@ export const adapter = {
   },
 };
 
+// ---- backend selection ----
+// Written out in full so Vite replaces each value at build time and drops the Firebase chunk when unset.
+// Under plain Node (tests) import.meta.env is undefined and the mock is used.
+const env = import.meta.env ? {
+  PROD: import.meta.env.PROD,
+  VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY,
+  VITE_FIREBASE_AUTH_DOMAIN: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  VITE_FIREBASE_PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  VITE_FIREBASE_APP_ID: import.meta.env.VITE_FIREBASE_APP_ID,
+  VITE_FIREBASE_EMULATOR_HOST: import.meta.env.VITE_FIREBASE_EMULATOR_HOST,
+} : {};
+export const FIREBASE_CONFIG = env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID
+  ? {
+    apiKey: env.VITE_FIREBASE_API_KEY,
+    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId: env.VITE_FIREBASE_PROJECT_ID,
+    appId: env.VITE_FIREBASE_APP_ID,
+  }
+  : null;
+export const BACKEND = FIREBASE_CONFIG ? 'firebase' : 'mock';
+if (env.PROD && BACKEND === 'mock') console.warn('[clasp] no backend configured: reservations are stored in this browser only');
+
+let adapterP = FIREBASE_CONFIG
+  ? import('./firebase-adapter.js').then((m) => m.createFirebaseAdapter(FIREBASE_CONFIG, {
+    emulatorHost: env.VITE_FIREBASE_EMULATOR_HOST || null, newRef,
+  }))
+  : Promise.resolve(mockAdapter);
+
+// Tests only: run the public API against another adapter (e.g. Firebase on the emulators).
+export function useAdapter(adapter) { adapterP = Promise.resolve(adapter); }
+
 // ---- public API ----
 const run = async (fn) => {
-  try { return await fn(); } catch (e) { console.warn('[clasp] api error:', e?.name); return fail(null, 'Something went wrong. Try again.'); } // name only: never log values
+  try { return await fn(await adapterP); } catch (e) { console.warn('[clasp] api error:', e?.name); return fail(null, 'Something went wrong. Try again.'); } // name only: never log values
 };
 
-export const signUp = (name, email, password) => run(async () => {
+export const signUp = (name, email, password) => run(async (adapter) => {
   const n = String(name ?? '').trim().replace(/\s+/g, ' ').slice(0, 80);
   if (!n) return fail('name', 'Enter your name.');
   const e = validateEmail(email);
@@ -126,7 +157,7 @@ export const signUp = (name, email, password) => run(async () => {
   return r;
 });
 
-export const signIn = (email, password) => run(async () => {
+export const signIn = (email, password) => run(async (adapter) => {
   const e = validateEmail(email);
   if (!e.ok) return e;
   if (!password) return fail('password', 'Enter your password.');
@@ -135,16 +166,16 @@ export const signIn = (email, password) => run(async () => {
   return r;
 });
 
-export const signOut = () => run(async () => {
+export const signOut = () => run(async (adapter) => {
   const r = await adapter.signOut();
   if (r.ok) set('user', null);
   return r;
 });
 
-export const currentUser = () => run(async () => ok({ user: (await adapter.currentUser()) ?? null }));
+export const currentUser = () => run(async (adapter) => ok({ user: (await adapter.currentUser()) ?? null }));
 
 // order: { colorway, qty, city, pincode }. Total and reference are decided here, never by the caller.
-export const saveOrder = (order) => run(async () => {
+export const saveOrder = (order) => run(async (adapter) => {
   const user = await adapter.currentUser();
   if (!user) return fail(null, 'Sign in to reserve.');
   const qty = validateQty(order?.qty);
@@ -157,7 +188,7 @@ export const saveOrder = (order) => run(async () => {
   return adapter.saveOrder(user, { colorway: order.colorway, qty: qty.value, total: qty.value * PRICE, city: city.value, pincode: pin.value });
 });
 
-export const getOrder = () => run(async () => {
+export const getOrder = () => run(async (adapter) => {
   const user = await adapter.currentUser();
   return ok({ order: user ? await adapter.getOrder(user) : null });
 });
