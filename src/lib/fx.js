@@ -6,7 +6,7 @@ function loader(root, calm) {
   if (window.__claspIntro && !calm.matches) return window.__claspIntro(done); // alternate intro (see main.js)
   let seen = false; try { seen = sessionStorage.getItem('clasp-seen') === '1'; sessionStorage.setItem('clasp-seen', '1'); } catch {}
   if (!el || !num || calm.matches || seen) { el?.remove(); return done(); }
-  const T = 2600, t0 = performance.now();
+  const T = 2600; let t0;
   // Teasers: short lines that make the visitor want to see what's inside.
   const LINES = ['Something small is in here.', 'It has a screen.', 'It has a personality.', 'Open it.'];
   const tease = el.querySelector('.ld-teaser'); let li = 0;
@@ -20,7 +20,8 @@ function loader(root, calm) {
       setTimeout(() => { el.classList.add('done'); done(); setTimeout(() => el.remove(), 1100); }, 160);
     });
   };
-  requestAnimationFrame(tick);
+  // Wait (briefly) for the wordmark font so the letters never swap mid-fill.
+  Promise.race([document.fonts?.load('600 100px Fredoka'), new Promise((r) => setTimeout(r, 900))]).catch(() => {}).then(() => { t0 = performance.now(); requestAnimationFrame(tick); });
 }
 
 export function initFx() {

@@ -45,7 +45,7 @@ small,.small{font-size:var(--fs-small)}
 .ld-stage{display:grid;justify-items:center;gap:clamp(14px,3svh,28px);width:100%}
 /* Hero wordmark: water (--ld 0..1) rises inside the letters; two wave layers drift in opposite directions. */
 .ld-logo{width:min(86vw,880px);height:auto;overflow:visible}
-.ld-t{font-family:inherit;font-weight:800;font-size:200px;letter-spacing:-10px}
+.ld-t{font-family:'Fredoka',Inter,system-ui,sans-serif;font-weight:600;font-size:220px;letter-spacing:-3px}
 .ld-base{fill:color-mix(in srgb,var(--fg) 11%,transparent)}
 .ld-water{transform:translateY(calc(200px - var(--ld,0)*236px));transition:transform .12s linear}
 .ld-w1{fill:var(--accent);animation:ld-flow 2.4s linear infinite}
