@@ -12,6 +12,9 @@ const TRACKS = [
   { title: 'Static Bloom', artist: 'Odd Harbor', len: 201, art: ['#c4c4c4', '#555555', '#ffffff', 300] },
 ];
 const KEYS = Object.keys(SERVICES);
+// drawn icons: the media-control characters turn into coloured emoji on Apple devices
+const icon = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONS = { prev: 'M6 5h2.5v14H6zM19 5v14L9.500 12z', next: 'M15.500 5H18v14h-2.500zM5 5v14l9.500-7z', play: 'M8 5v14l11-7z', pause: 'M7 5h3.500v14H7zM13.500 5H17v14h-3.500z' };
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export default function mount(el) {
@@ -31,21 +34,24 @@ export default function mount(el) {
       </div>
       <div class="mu-device" role="group" aria-label="Blip screen preview">
         <div class="mu-screen">
-          <div class="mu-art" aria-hidden="true"></div>
+          <span class="mu-src"></span>
+          <div class="mu-deck" aria-hidden="true">
+            <div class="mu-disc"><div class="mu-art"></div></div>
+            <div class="mu-sleeve"></div>
+            <span class="mu-arm"></span>
+          </div>
           <div class="mu-now">
-            <span class="mu-src"></span>
             <b class="mu-title"></b>
             <span class="mu-artist"></span>
             <i class="mu-bar" role="progressbar" aria-label="Track progress" aria-valuemin="0"><b></b></i>
             <span class="mu-time"></span>
           </div>
-          <span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
         <span class="mu-wave" aria-hidden="true">${'<i></i>'.repeat(24)}</span>
         <div class="mu-ctl">
-          <button type="button" class="mu-btn" data-act="prev" aria-label="Previous track">⏮</button>
-          <button type="button" class="mu-btn mu-play" data-act="play" aria-label="Pause" aria-pressed="true">⏸</button>
-          <button type="button" class="mu-btn" data-act="next" aria-label="Next track">⏭</button>
+          <button type="button" class="mu-btn" data-act="prev" aria-label="Previous track">${icon(ICONS.prev)}</button>
+          <button type="button" class="mu-btn mu-play" data-act="play" aria-label="Pause">${icon(ICONS.pause)}</button>
+          <button type="button" class="mu-btn" data-act="next" aria-label="Next track">${icon(ICONS.next)}</button>
         </div>
       </div>
     </div>`;
@@ -58,6 +64,7 @@ export default function mount(el) {
   const draw = () => {
     const t = TRACKS[idx];
     buttons.forEach((b) => { const on = b.dataset.svc === svc; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    $('.mu').dataset.svc = svc; // each service has its own look (music.css)
     $('.mu-hint').textContent = `Showing the track from ${SERVICES[svc].hint}.`;
     const [a, b, c, ang] = t.art, art = $('.mu-device').style;
     art.setProperty('--a', a); art.setProperty('--b', b); art.setProperty('--c', c); art.setProperty('--ang', `${ang}deg`);
@@ -69,9 +76,9 @@ export default function mount(el) {
     bar.setAttribute('aria-valuemax', t.len); bar.setAttribute('aria-valuenow', pos);
     bar.firstElementChild.style.transform = `scaleX(${pos / t.len})`;
     const play = $('.mu-play');
-    play.textContent = playing ? '⏸' : '▶';
-    play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-    play.setAttribute('aria-pressed', playing);
+    // redraw only on change, so the button is not rebuilt under the pointer every second
+    const label = playing ? 'Pause' : 'Play';
+    if (play.getAttribute('aria-label') !== label) { play.innerHTML = icon(playing ? ICONS.pause : ICONS.play); play.setAttribute('aria-label', label); }
     $('.mu-device').classList.toggle('is-playing', playing);
   };
   const go = (d) => { idx = (idx + d + TRACKS.length) % TRACKS.length; pos = 0; draw(); };

@@ -17,6 +17,8 @@ Whenever the user gives a new standing condition or preference, append it here i
 - Backend: Supabase (see `docs/BACKEND.md`), Razorpay for payments later. Until then no payment is taken and no card details are typed into the site.
 
 - Look: minimalist and monochrome. Only black, white and neutral grey (R=G=B), with no other colour anywhere, including Google's "G" on the sign-in button. Flat: hairlines and spacing instead of card fills, side bars, gradients or hover tilts. Colorways are Black and White (ids stay `charcoal` and `cream`).
+- Layout: the 3D device never sits over or under another section; no repeated price or Pre-order blocks back to back.
+- Music: shows as a spinning record, and Spotify and Apple Music must look clearly different (shape and light/dark, not just the name).
 
 ## Working style
 - When the user says to use subagents, use them (split by file so they do not collide).
