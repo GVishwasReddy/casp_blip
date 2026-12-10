@@ -9,13 +9,12 @@
 .nav a:hover{color:var(--fg)}
 .nav :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* brand: small Blip face (eyes blink) + wordmark */
+/* brand: hook-C mark (eyes blink) + wordmark (eyes blink) + wordmark */
 .nav .nav__brand{justify-self:start;display:inline-flex;align-items:center;gap:calc(9px*var(--u));min-height:var(--t);padding-right:calc(8px*var(--u));color:var(--fg);font-size:calc(17px*var(--u));font-weight:700;letter-spacing:.08em;line-height:1}
-.nav__mark{position:relative;display:flex;align-items:center;justify-content:center;gap:calc(4px*var(--u));width:calc(28px*var(--u));height:calc(28px*var(--u));border-radius:calc(9px*var(--u));background:var(--accent);transition:transform .4s var(--spring)}
-.nav__mark::before{content:"";position:absolute;left:50%;top:calc(-6px*var(--u));width:calc(12px*var(--u));height:calc(12px*var(--u));border:calc(2.5px*var(--u)) solid var(--accent);border-radius:50%;transform:translateX(-50%);z-index:-1}
-.nav__mark{margin-top:calc(5px*var(--u))}
+.nav__mark{width:calc(30px*var(--u));height:calc(30px*var(--u));transition:transform .4s var(--spring)}
+.nav__mark path{fill:none;stroke:var(--accent);stroke-width:13;stroke-linecap:round}
 .nav__brand:hover .nav__mark{transform:rotate(-8deg) scale(1.06)}
-.nav__mark i{width:calc(4px*var(--u));height:calc(7px*var(--u));border-radius:50%;background:var(--on-accent);animation:pip-blink 5.2s ease-in-out infinite}
+.nav__mark rect{fill:var(--fg);transform-box:fill-box;transform-origin:center;animation:pip-blink 5.2s ease-in-out infinite}
 @keyframes pip-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 
 /* links + sliding active pill (nav.js sets --ix / --iw and aria-current on the section link) */

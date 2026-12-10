@@ -12,7 +12,7 @@ export default function mount(el) {
   const links = (cls = '') => LINKS.map(([t, h]) => `<a href="${h}" ${cls}>${t}</a>`).join('');
   el.innerHTML = `
     <div class="nav__bar wrap">
-      <a class="nav__brand" href="#hero" aria-label="CLASP, back to top"><span class="nav__mark" aria-hidden="true"><i></i><i></i></span>CLASP</a>
+      <a class="nav__brand" href="#hero" aria-label="CLASP, back to top"><svg class="nav__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M49.5 17.5A22.5 22.5 0 1 0 49.5 46.5"/><rect  x="25.25" y="24.5" width="7.5" height="15" rx="3.75"/><rect  x="38.25" y="24.5" width="7.5" height="15" rx="3.75"/></svg>CLASP</a>
       <nav class="nav__links" aria-label="Sections"><span class="nav__ind" aria-hidden="true"></span>${links()}</nav>
       <div class="nav__actions">
         <button class="nav__icon nav__theme" type="button">${SUN_MOON}</button>
