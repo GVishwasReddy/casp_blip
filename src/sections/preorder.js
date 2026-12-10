@@ -208,7 +208,13 @@ function orderView(prev) {
         h('p', { class: 'po-hint' }, `${fmt(api.PRICE)} each incl. GST (pre-order price)`),
         total,
         h('p', { class: 'po-err', id: 'po-err-qty', 'aria-live': 'polite' })),
-      field('city', 'Shipping city', { type: 'text', autocomplete: 'address-level2', required: true, value: draft.city }),
+      h('div', { class: 'po-field' },
+        h('label', { for: 'po-city' }, 'Shipping city'),
+        h('select', { id: 'po-city', name: 'city', autocomplete: 'address-level2', required: true,
+          onchange: (e) => clearErr(e.target.form, 'pincode') }, // a mismatch error is stale once the city changes
+          h('option', { value: '' }, 'Choose your city'),
+          ...Object.keys(api.CITIES).map((c) => h('option', { value: c, selected: c === draft.city }, c))),
+        h('p', { class: 'po-err', id: 'po-err-city', 'aria-live': 'polite' })),
       field('pincode', 'Pincode', { type: 'text', inputmode: 'numeric', autocomplete: 'postal-code', maxlength: '6', required: true, value: draft.pincode }),
     ],
     [h('button', { type: 'submit', class: 'po-btn' }, 'Continue to review'), h('p', { class: 'po-fine' }, NOTE)],
@@ -216,7 +222,7 @@ function orderView(prev) {
       e.preventDefault();
       const f = e.currentTarget;
       const v = Object.fromEntries(new FormData(f));
-      const bad = [api.validateQty(v.qty), api.validateCity(v.city), api.validatePincode(v.pincode)].find((r) => !r.ok);
+      const bad = [api.validateQty(v.qty), api.validateCity(v.city), api.validatePincode(v.pincode, v.city)].find((r) => !r.ok);
       if (bad) return showErr(f, bad.field, bad.error);
       draft = { qty: Number(v.qty), city: api.validateCity(v.city).value, pincode: v.pincode.trim() };
       render('review');

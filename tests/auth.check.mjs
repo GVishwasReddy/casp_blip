@@ -35,6 +35,11 @@ for (const q of ['0', '6', '1.5', '', 'x', null]) assert.equal(auth.validateQty(
 assert.equal(auth.validateCity(' B ').ok, false);
 assert.equal(auth.validateCity(' New  Delhi ').value, 'New Delhi');
 
+// City and pincode must match
+assert.equal(auth.validatePincode('560001', 'Bengaluru').ok, true);
+assert.equal(auth.validatePincode('400001', 'Bengaluru').field, 'pincode');
+assert.equal(auth.validateCity('Atlantis').field, 'city');
+
 // Account flow
 const bad = await auth.signUp('Asha', 'asha@example.com', 'short');
 assert.equal(bad.ok, false);
@@ -68,7 +73,7 @@ assert.equal(saved.order.total, 2 * 4999, 'total is computed server-side, not ta
 const again = await auth.saveOrder({ ...order, qty: 3 });
 assert.equal(again.order.ref, saved.order.ref, 'editing keeps the reference');
 assert.equal((await auth.getOrder()).order.qty, 3);
-for (const bad of [{ ...order, qty: 9 }, { ...order, pincode: '12' }, { ...order, city: '' }, { ...order, colorway: 'pink' }]) {
+for (const bad of [{ ...order, qty: 9 }, { ...order, pincode: '12' }, { ...order, city: '' }, { ...order, pincode: '400001' }, { ...order, colorway: 'pink' }]) {
   assert.equal((await auth.saveOrder(bad)).ok, false);
 }
 await auth.signOut();

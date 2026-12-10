@@ -30,7 +30,7 @@
 .po-btn--ghost:hover { filter: none; background: var(--bg2); }
 .po-link { font: inherit; font-size: var(--t-small); font-weight: 500; color: var(--fg); background: none; border: 0; padding: 0 4px; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--po-line); }
 .po-link:hover { text-decoration-color: var(--fg); }
-.po-btn:focus-visible, .po-link:focus-visible, .po-close:focus-visible, .po-tab:focus-visible, .po-qty button:focus-visible, .po-field input:focus-visible, .po-check input:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.po-btn:focus-visible, .po-link:focus-visible, .po-close:focus-visible, .po-tab:focus-visible, .po-qty button:focus-visible, .po-field input:focus-visible, .po-field select:focus-visible, .po-check input:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 
 /* ---- drawer ---- */
 :root { --po-line: color-mix(in srgb, var(--fg) 55%, var(--bg)); } /* >= 3:1 on bg and bg2, both themes */
@@ -77,8 +77,8 @@ html.po-lock { overflow: hidden; padding-right: var(--po-sbw, 0); }
 
 .po-field { display: grid; gap: 6px; margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
 .po-field label, .po-field legend { font-size: var(--t-small); font-weight: 600; color: var(--fg); padding: 0; }
-.po-field input:not([type=radio]):not([type=checkbox]) { font: inherit; font-size: 16px; min-height: 48px; color: var(--fg); background: var(--bg); border: 1px solid var(--po-line); border-radius: 12px; padding: 10px 14px; width: 100%; min-width: 0; }
-.po-field input[aria-invalid=true] { border: 2px solid var(--fg); padding: 9px 13px; }
+.po-field input:not([type=radio]):not([type=checkbox]), .po-field select { font: inherit; font-size: 16px; min-height: 48px; color: var(--fg); background: var(--bg); border: 1px solid var(--po-line); border-radius: 12px; padding: 10px 14px; width: 100%; min-width: 0; }
+.po-field input[aria-invalid=true], .po-field select[aria-invalid=true] { border: 2px solid var(--fg); padding: 9px 13px; }
 .po-hint { font-size: var(--t-small); color: var(--fg2); margin: 0; }
 .po-err { margin: 0; font-size: var(--t-small); font-weight: 600; color: var(--fg); }
 .po-err:empty { display: none; }

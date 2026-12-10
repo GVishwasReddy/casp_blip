@@ -27,10 +27,18 @@ export function validatePassword(password) {
   return p.length >= 8 && p.length <= 200 ? ok() : fail('password', 'Password must be at least 8 characters.');
 }
 
-// Indian PIN code: 6 digits, first digit 1-9.
-export function validatePincode(pincode) {
+// City -> accepted pincode prefixes (first 3 digits).
+// shortcut: major cities only, prefix match (neighbouring towns can share one); use a full pincode table if users report gaps.
+export const CITIES = Object.fromEntries(
+  ('Agra=282,283;Ahmedabad=380,382;Ajmer=305;Aligarh=202;Amritsar=143;Aurangabad=431;Bareilly=243;Belagavi=590,591;Bengaluru=560,562;Bhopal=462;Bhubaneswar=751,752;Bikaner=334;Chandigarh=160;Chennai=600;Coimbatore=641,642;Cuttack=753,754;Dehradun=248;Delhi=110;Dhanbad=826,828;Durgapur=713;Faridabad=121;Gandhinagar=382;Ghaziabad=201;Gorakhpur=273;Guntur=522;Gurugram=122;Guwahati=781;Gwalior=474,475;Hubballi=580;Hyderabad=500,501;Imphal=795;Indore=452,453;Jabalpur=482,483;Jaipur=302,303;Jalandhar=144;Jammu=180,181;Jamshedpur=831,832;Jodhpur=342;Kalaburagi=585;Kanpur=208,209;Kochi=682,683;Kohima=797;Kolhapur=416;Kolkata=700;Kota=324,325;Kozhikode=673;Lucknow=226,227;Ludhiana=141;Madurai=625;Mangaluru=574,575;Meerut=250;Mumbai=400;Mysuru=570,571;Nagpur=440,441;Nashik=422;Navi Mumbai=400,410;New Delhi=110;Noida=201;Panaji=403;Patna=800,801;Prayagraj=211,212;Puducherry=605;Pune=410,411,412;Raipur=492,493;Rajkot=360;Ranchi=834,835;Salem=636;Shillong=793;Shimla=171;Siliguri=734;Srinagar=190,191;Surat=394,395;Thane=400,401,421;Thiruvananthapuram=695;Thrissur=680;Tiruchirappalli=620,621;Tirunelveli=627;Udaipur=313;Vadodara=390,391;Varanasi=221;Vijayawada=520,521;Visakhapatnam=530,531;Warangal=506')
+    .split(';').map((s) => s.split('=')).map(([city, pins]) => [city, pins.split(',')]));
+
+// Indian PIN code: 6 digits, first digit 1-9. With a city, the pincode must also belong to it.
+export function validatePincode(pincode, city) {
   const value = String(pincode ?? '').trim();
-  return /^[1-9][0-9]{5}$/.test(value) ? ok({ value }) : fail('pincode', 'Enter a valid 6-digit pincode.');
+  if (!/^[1-9][0-9]{5}$/.test(value)) return fail('pincode', 'Enter a valid 6-digit pincode.');
+  if (city !== undefined && !CITIES[city]?.includes(value.slice(0, 3))) return fail('pincode', `This pincode does not match ${city}.`);
+  return ok({ value });
 }
 
 export function validateQty(qty) {
@@ -40,7 +48,7 @@ export function validateQty(qty) {
 
 export function validateCity(city) {
   const value = String(city ?? '').trim().replace(/\s+/g, ' ');
-  return value.length >= 2 && value.length <= 60 ? ok({ value }) : fail('city', 'Enter your shipping city.');
+  return Object.hasOwn(CITIES, value) ? ok({ value }) : fail('city', 'Choose your shipping city.');
 }
 
 const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 symbols, no look-alikes, so byte % 32 is unbiased
@@ -200,7 +208,7 @@ export const saveOrder = (order) => run(async () => {
   if (!COLORWAYS.includes(order?.colorway)) return fail('colorway', 'Choose a colorway.');
   const city = validateCity(order?.city);
   if (!city.ok) return city;
-  const pin = validatePincode(order?.pincode);
+  const pin = validatePincode(order?.pincode, city.value);
   if (!pin.ok) return pin;
   return adapter.saveOrder(user, { colorway: order.colorway, qty: qty.value, total: qty.value * PRICE, city: city.value, pincode: pin.value });
 });

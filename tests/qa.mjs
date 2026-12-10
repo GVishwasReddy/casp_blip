@@ -181,7 +181,7 @@ try {
 
       await page.locator('input[name=colorway][value=charcoal]').check({ force: true });
       await page.fill('#po-qty', '1');
-      await page.fill('#po-city', 'Bengaluru');
+      await page.selectOption('#po-city', 'Bengaluru');
       await page.fill('#po-pincode', '560001');
       await page.locator('#po-order button[type=submit]').click();
       await page.locator('#po-ack').waitFor({ timeout: 5000 }).catch(() => {});
