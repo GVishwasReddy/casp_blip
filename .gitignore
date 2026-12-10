@@ -9,3 +9,4 @@ tests/shots/
 *.log
 .env*
 .videos-git-backup/
+tools/walk/out/

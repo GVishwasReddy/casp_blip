@@ -42,8 +42,10 @@ async function launchWithWebGL() {
 const { browser, args: glArgs } = await launchWithWebGL();
 const sectionIds = ['hero', 'pip', 'explode', 'colors', 'preorder', 'faq'];
 
+const openContexts = [];
 async function newPage(theme, vp) {
   const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h } });
+  openContexts.push(context);
   // index.html reads localStorage 'clasp-theme' before paint
   await context.addInitScript((t) => localStorage.setItem('clasp-theme', t), theme);
   const page = await context.newPage();
@@ -57,7 +59,10 @@ async function newPage(theme, vp) {
 async function withRetry(label, fn) {
   for (let attempt = 1; ; attempt++) {
     const mark = checks.length;
+    const ctxMark = openContexts.length;
     try { return await fn(); } catch (e) {
+      // Close WebGL contexts from the failed attempt; leaked 3D scenes make later attempts stall.
+      await Promise.all(openContexts.splice(ctxMark).map((c) => c.close().catch(() => {})));
       const transient = /destroyed|closed|navigation|Cannot find context|Protocol error|Timeout/i.test(String(e?.message));
       if (!transient || attempt >= 4) {
         // Record the case as failed and keep going, so the report still covers every other case.
