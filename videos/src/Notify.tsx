@@ -260,7 +260,7 @@ export const Notify: React.FC = () => {
             overlay={
               <>
                 {alert > 0.05 ? (
-                  <div style={{position: "absolute", left: 178, top: 70, width: 22, height: 22, opacity: Math.max(0, (alert - 0.7) / 0.3)}}>
+                  <div style={{position: "absolute", left: 208, top: 48, width: 22, height: 22, opacity: Math.max(0, (alert - 0.7) / 0.3)}}>
                     <div style={{position: "absolute", inset: 0, borderRadius: "50%", background: CORAL}} />
                     <div
                       style={{

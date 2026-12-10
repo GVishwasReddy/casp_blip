@@ -3,6 +3,7 @@ import React from "react";
 export const CORAL = "#FF6B57";
 export const INK = "#0b0b0c";
 export const BG = "#0b0b0c";
+const EYE = "#f5f5f7";
 export const FONT =
   'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
 
@@ -14,7 +15,7 @@ export type FaceState = {
   o?: boolean; // round mouth
 };
 
-// Blip: a coral blob with dark ink features, all plain SVG shapes.
+// Blip, drawn like the site's 3D face (src/scene/pip-face.js): white eyes and a coral mouth on the dark screen.
 export const PipFace: React.FC<FaceState> = ({
   open = 1,
   wide = 1,
@@ -22,32 +23,36 @@ export const PipFace: React.FC<FaceState> = ({
   happyEyes = false,
   o = false,
 }) => {
-  const ry = 11 * wide * Math.max(open, 0.08);
-  const rx = 8 * wide;
-  const mouthY = 104 + 10 * smile;
+  const grow = 1 + (wide - 1) * 0.4; // big eyes: a full "wide" would crowd the mouth
+  const ry = 47 * grow * Math.max(open, 0.04);
+  const rx = 36 * grow;
+  const pupil = 13.5 * (o ? 0.75 : 1);
   return (
     <svg viewBox="0 0 240 160" width="100%" height="100%" style={{overflow: "visible"}}>
-      <ellipse cx={120} cy={82} rx={76} ry={66} fill={CORAL} />
-      <ellipse cx={80} cy={100} rx={11} ry={7} fill="#FF9A8A" opacity={0.55} />
-      <ellipse cx={160} cy={100} rx={11} ry={7} fill="#FF9A8A" opacity={0.55} />
-      {happyEyes ? (
-        <>
-          <path d="M86 82 Q96 66 106 82" stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" />
-          <path d="M134 82 Q144 66 154 82" stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <ellipse cx={96} cy={78} rx={rx} ry={ry} fill={INK} />
-          <ellipse cx={144} cy={78} rx={rx} ry={ry} fill={INK} />
-        </>
+      <defs>
+        <radialGradient id="blip-glow">
+          <stop offset="0%" stopColor={CORAL} stopOpacity={0.2} />
+          <stop offset="100%" stopColor={CORAL} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <ellipse cx={120} cy={80} rx={190} ry={110} fill="url(#blip-glow)" />
+      {[44, 196].map((x) =>
+        happyEyes ? (
+          <path key={x} d={`M${x - 24} 78 Q${x} 44 ${x + 24} 78`} stroke={EYE} strokeWidth={10} fill="none" strokeLinecap="round" />
+        ) : (
+          <React.Fragment key={x}>
+            <ellipse cx={x} cy={73} rx={rx} ry={ry} fill={EYE} />
+            {ry > 8 && <ellipse cx={x} cy={73} rx={pupil} ry={Math.min(pupil, ry)} fill={INK} />}
+          </React.Fragment>
+        ),
       )}
       {o ? (
-        <ellipse cx={120} cy={108} rx={5.5} ry={7} fill={INK} />
+        <circle cx={120} cy={138} r={8} fill="none" stroke={CORAL} strokeWidth={6} />
       ) : (
         <path
-          d={`M106 100 Q120 ${mouthY} 134 100`}
-          stroke={INK}
-          strokeWidth={5}
+          d={`M100 136 Q120 ${136 + 27 * smile} 140 136`}
+          stroke={CORAL}
+          strokeWidth={6}
           fill="none"
           strokeLinecap="round"
         />
