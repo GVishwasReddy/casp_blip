@@ -30,8 +30,8 @@ main{z-index:auto}
 #pip .pip-features svg{box-sizing:content-box;padding:8px;border-radius:12px;background:#16181C;color:#fff;stroke-width:1.6}
 @media (prefers-reduced-motion:reduce){#pip .pip-features li{transition:none}#pip .pip-features li:hover{transform:none}}
 
-/* pre-order: one solid coral block so the offer cannot be missed */
-#preorder{--fg:#16181C;--fg2:#3A1A12;--line:rgba(22,24,28,.22);--line-strong:rgba(22,24,28,.5);--accent:#16181C;--accent-press:#33373E;--on-accent:#fff;--po-line:rgba(22,24,28,.4);background:var(--brand);color:var(--fg)}
+/* pre-order: one solid cream block, coral button, so the offer cannot be missed */
+#preorder{--fg:#16181C;--fg2:#3A1A12;--line:rgba(22,24,28,.22);--line-strong:rgba(22,24,28,.5);--accent:#FF6B4A;--accent-press:#FF8568;--on-accent:#16181C;--po-line:rgba(22,24,28,.4);background:#F4EDE0;color:var(--fg)}
 
 /* moment cards under the key ring */
 #film{flex-direction:column;gap:clamp(40px,6vw,88px)}

@@ -19,7 +19,7 @@
 }
 
 /* expression cards */
-.pip-faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.pip-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .pip-face {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 10px 14px; min-width: 0;
   font: inherit; text-align: left; color: var(--fg); background: var(--surface); border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
@@ -31,7 +31,7 @@
 .pip-face svg { width: 100%; height: auto; margin-bottom: 8px; }
 .pip-face b { font-size: var(--t-body); font-weight: 600; padding-left: 4px; }
 .pip-face span { font-size: var(--t-small); line-height: 1.35; color: var(--fg2); padding-left: 4px; }
-@media (max-width: 520px) { .pip-faces { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .pip-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .pip-face { padding: 6px 6px 10px; } .pip-face b, .pip-face span { font-size: 13px; padding-left: 0; } }
 
 /* Feature list */
 .pip-features { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 0; }
