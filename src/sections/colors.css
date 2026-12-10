@@ -8,6 +8,14 @@
 }
 :root { transition: --tint .6s var(--ease); }
 
+/* the whole section takes a colour that contrasts with the chosen colourway (same pairs as the hero stage) */
+@property --stage { syntax: '<color>'; inherits: true; initial-value: #FF6B4A; }
+html #colors { --stage: #FF6B4A; transition: --stage .6s var(--ease);
+  --light: linear-gradient(transparent, color-mix(in srgb, var(--stage) 40%, transparent) 18% 82%, transparent);
+  --fg2: var(--fg); }
+html #colors[data-way=cream] { --stage: #2F5BEA; }
+html #colors[data-way=coral] { --stage: #FFC83D; }
+
 #colors {
   --t-body: clamp(17px, calc(13px + .3vw), 26px);
   --t-small: clamp(14px, calc(11px + .2vw), 20px);
@@ -24,18 +32,25 @@
   .colors-copy { width: min(100%, calc(50vw - var(--sx) - var(--gut))); }
 }
 
+/* stacked: the copy is a solid sheet so it slides over the fixed device instead of mixing with it */
+@media not all and (min-aspect-ratio: 6/5) {
+  .colors-copy { margin: 0 calc(-1 * var(--gut)); padding: 8px var(--gut) 32px; max-width: none; width: auto; flex: 1; background: color-mix(in srgb, var(--stage) 40%, var(--bg)); }
+}
+
 .colors-eyebrow {
   font-size: var(--t-small); font-weight: 600; color: var(--fg2);
   letter-spacing: .02em; text-transform: uppercase;
 }
 
-.swatches { display: flex; gap: clamp(16px, 2.5vw, 28px); flex-wrap: wrap; }
+.swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 480px; }
 .swatch {
-  background: none; border: 0; padding: 0; cursor: pointer;
+  background: var(--bg); border: 3px solid transparent; padding: 18px 8px; cursor: pointer;
   font: inherit; color: var(--fg2);
-  display: grid; justify-items: center; gap: 10px; min-width: 44px; min-height: 44px;
-  border-radius: var(--r);
+  display: grid; justify-items: center; gap: 12px; min-width: 44px; min-height: 44px;
+  border-radius: 20px; transition: transform .35s var(--spring), border-color .3s var(--ease);
 }
+.swatch:hover { transform: translateY(-6px) rotate(-1.5deg); }
+.swatch[aria-checked="true"] { border-color: var(--fg); }
 .swatch:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 .swatch-dot {
   width: clamp(56px, 4.5vw, 96px); height: clamp(56px, 4.5vw, 96px); border-radius: 50%;
@@ -88,6 +103,6 @@
 .ghost:hover::after { transform: scaleX(1); }
 
 @media (prefers-reduced-motion: reduce) {
-  :root, .swatch-dot, .swatch-label, .cta, .ghost::after { transition: none; }
-  .swatch:hover .swatch-dot, .swatch:active .swatch-dot, .cta:hover, .cta:active { transform: none; }
+  :root, html #colors, .swatch, .swatch-dot, .swatch-label, .cta, .ghost::after { transition: none; }
+  .swatch:hover, .swatch:hover .swatch-dot, .swatch:active .swatch-dot, .cta:hover, .cta:active { transform: none; }
 }

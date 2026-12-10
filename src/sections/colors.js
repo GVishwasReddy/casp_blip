@@ -53,6 +53,7 @@ export default function mount(el) {
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
     });
+    el.dataset.way = way.id;
     nameEl.textContent = way.name;
     buyEl.textContent = `Pre-order in ${way.name}`;
   };

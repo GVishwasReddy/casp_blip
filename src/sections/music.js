@@ -24,6 +24,9 @@ export default function mount(el) {
           ${KEYS.map((k) => `<button type="button" role="radio" data-svc="${k}" aria-checked="false" tabindex="-1">${SERVICES[k].label}</button>`).join('')}
         </div>
         <p class="mu-hint" aria-live="polite"></p>
+        <ul class="mu-list">
+          ${TRACKS.map((t, i) => `<li><button type="button" data-track="${i}" style="--a:${t.art[0]}"><i aria-hidden="true"></i><b>${t.title}</b><span>${t.artist}</span></button></li>`).join('')}
+        </ul>
         <p class="mu-demo">Demo with sample tracks. Linking happens in the CLASP phone app at launch.</p>
       </div>
       <div class="mu-device" role="group" aria-label="Blip screen preview">
@@ -38,6 +41,7 @@ export default function mount(el) {
           </div>
           <span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
+        <span class="mu-wave" aria-hidden="true">${'<i></i>'.repeat(24)}</span>
         <div class="mu-ctl">
           <button type="button" class="mu-btn" data-act="prev" aria-label="Previous track">⏮</button>
           <button type="button" class="mu-btn mu-play" data-act="play" aria-label="Pause" aria-pressed="true">⏸</button>
@@ -55,8 +59,9 @@ export default function mount(el) {
     const t = TRACKS[idx];
     buttons.forEach((b) => { const on = b.dataset.svc === svc; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
     $('.mu-hint').textContent = `Showing the track from ${SERVICES[svc].hint}.`;
-    const [a, b, c, ang] = t.art, art = $('.mu-art').style;
+    const [a, b, c, ang] = t.art, art = $('.mu-device').style;
     art.setProperty('--a', a); art.setProperty('--b', b); art.setProperty('--c', c); art.setProperty('--ang', `${ang}deg`);
+    el.querySelectorAll('[data-track]').forEach((n) => n.setAttribute('aria-pressed', +n.dataset.track === idx));
     $('.mu-src').textContent = SERVICES[svc].label;
     $('.mu-title').textContent = t.title;
     $('.mu-artist').textContent = t.artist;
@@ -79,6 +84,7 @@ export default function mount(el) {
     svc = KEYS[(KEYS.indexOf(svc) + step + KEYS.length) % KEYS.length];
     draw(); buttons.find((b) => b.dataset.svc === svc).focus();
   });
+  el.querySelectorAll('[data-track]').forEach((n) => n.addEventListener('click', () => { idx = +n.dataset.track; pos = 0; playing = true; draw(); }));
   $('[data-act=prev]').addEventListener('click', () => go(-1));
   $('[data-act=next]').addEventListener('click', () => go(1));
   $('[data-act=play]').addEventListener('click', () => { playing = !playing; draw(); });
