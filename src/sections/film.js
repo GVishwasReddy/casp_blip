@@ -31,6 +31,14 @@ const eye = (x) => `
     <path class="e-dizzy" d="M0 0a5 5 0 0 1 10 0a11 11 0 0 1-22 0a17 17 0 0 1 34 0a23 23 0 0 1-46 0"/>
   </g>`;
 
+// a moment on your keys: [colour, face paths, title, text]
+const MOMENTS = [
+  ['var(--c-yellow)', 'M26 24v10M70 24v10M40 42q8 8 16 0', 'A message lands', 'Blip perks up and shows it, so your phone can stay in your pocket.'],
+  ['var(--c-pink)', 'M20 30q7-10 14 0M62 30q7-10 14 0M40 40q8 10 16 0', 'Your song is on', 'See the track from Spotify or Apple Music at a glance.'],
+  ['var(--c-sky)', 'M26 22v14M70 22v14M45 44a3 4 0 1 0 6 0a3 4 0 1 0-6 0', 'You grab your keys', 'Move it and Blip wakes up to say hello.'],
+  ['var(--c-mint)', 'M20 30q7-8 14 0M62 30q7 8 14 0M38 40q10 12 20 0', 'You give it a tap', 'Blip bounces and grins right back at you.'],
+];
+
 export default function mount(el) {
   el.innerHTML = `
     <div class="wrap film">
@@ -64,7 +72,10 @@ export default function mount(el) {
           <g class="zzz" fill="#f5f5f7"><text x="104" y="232" font-size="24">z</text><text x="128" y="212" font-size="32">z</text></g>
         </g>
       </svg>
-    </div>`;
+    </div>
+    <ul class="wrap moments">${MOMENTS.map(([c, face, title, text]) => `
+      <li style="--c:${c}"><svg viewBox="0 0 96 60" aria-hidden="true"><path d="${face}"/></svg><h3>${title}</h3><p>${text}</p></li>`).join('')}
+    </ul>`;
 
   const svg = el.querySelector('.film-keys');
   const say = el.querySelector('.film-say');
