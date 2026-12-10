@@ -18,3 +18,5 @@ Whenever the user gives a new standing condition or preference, append it here i
 - Check UI changes in the browser (1440x900 and a phone width) before calling them done.
 - Keep Rs prices, colorways and legal copy consistent across `api.js`, `colors.js`, `preorder.js` and `firestore.rules`.
 - Backend: Firebase (Auth + Firestore) via `src/lib/firebase-adapter.js`, used only when `VITE_FIREBASE_*` env vars are set; otherwise the localStorage mock. Run `npm test` and `npm run test:backend` after changing `api.js`, the adapter or the rules.
+- Run `tests/qa.mjs` only against a dev server started in mock mode (`VITE_FIREBASE_API_KEY= npm run dev`). It signs up accounts and reserves orders, and refuses to run if the server uses the live Firebase project from `.env.local`.
+- Never deploy the site (Firebase Hosting) without the user saying so; it makes the site public.

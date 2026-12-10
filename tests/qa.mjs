@@ -1,5 +1,7 @@
 // QA smoke test. Assumes the site is already served at BASE (dev server: `npm run dev`, port 5173).
 // Usage: node tests/qa.mjs   (needs the `playwright` devDependency and a Chromium install)
+// Start the server in MOCK mode so the pre-order flow cannot create accounts in a real Firebase project:
+//   PowerShell: $env:VITE_FIREBASE_API_KEY=''; npm run dev      bash: VITE_FIREBASE_API_KEY= npm run dev
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -7,6 +9,13 @@ import { fileURLToPath } from 'node:url';
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const here = dirname(fileURLToPath(import.meta.url));
+
+// Safety: this test signs up accounts and reserves orders. Refuse to run when the server is wired to a real Firebase key (from .env.local).
+const apiSrc = await fetch(`${BASE}/src/lib/api.js`).then((r) => r.text()).catch(() => '');
+if (/AIza[0-9A-Za-z_-]{20,}/.test(apiSrc)) {
+  console.error('[qa] The dev server is using a real Firebase project. Restart it in mock mode (see the usage note at the top of this file) and rerun.');
+  process.exit(2);
+}
 const shotsDir = join(here, 'shots');
 mkdirSync(shotsDir, { recursive: true });
 
@@ -125,6 +134,10 @@ try {
 
       // 2. Theme toggle flips data-theme (and persists)
       const before = await page.evaluate(() => document.documentElement.dataset.theme);
+      // The nav hides on scroll-down and returns on scroll-up. The section captures above end at the FAQ, so scroll back up first, like a visitor would.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(() => !document.getElementById('nav').classList.contains('is-hidden'), null, { timeout: 5000 });
+      await page.waitForTimeout(600); // let the slide-in transition finish so the button is stable
       await page.locator('.nav__theme').click();
       await page.waitForTimeout(200);
       const after = await page.evaluate(() => document.documentElement.dataset.theme);
