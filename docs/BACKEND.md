@@ -33,11 +33,11 @@ Supabase's built-in mailer is rate limited, so add your own SMTP before launch.
 The project is `clasp-preorders` (linked in `.firebaserc`). It has Email/Password and Google sign-in enabled, and a Firestore database in `asia-south1` (Mumbai).
 
 1. Copy `.env.example` to `.env.local` and fill in the four `VITE_FIREBASE_*` values from Firebase console > Project settings > Your apps > "CLASP site". They are public web identifiers, not secrets.
-2. `npm run deploy:rules` publishes `firestore.rules`. The rules re-check the total (`qty x 4999`), quantity, colourway, pincode format, owner-only access and server timestamps. City and pincode matching is enforced in `api.js` only.
+2. `npm run deploy:rules` publishes `firestore.rules`. The rules re-check the total (`qty x 4999`), quantity, colourway, that the city is on the shipping list and the pincode matches it, owner-only access and server timestamps. The city list in the rules is generated from `CITIES` in `src/lib/api.js`: after changing it run `npm run rules:cities` (`npm test` fails if they drift apart).
 3. Auth settings live in `firebase.json` (`auth.providers`). To change the Google sign-in contact email, use a temporary config file that is not committed.
 4. Test against the local emulators (needs Java 21): `npm run emulators`, or run `npm run test:firebase` for the rules tests and an end-to-end run of `api.js` on Firebase.
 
-Firebase Hosting serves previews of the built site: `npm run deploy:preview` publishes a temporary preview URL that expires after 7 days. The main address stays unpublished until you decide to deploy.
+Firebase Hosting serves previews of the built site: `npm run deploy:preview` publishes a temporary preview URL that expires after 7 days. It is always built in mock mode (`.env.preview`), so it never touches real accounts or orders. The main address stays unpublished until you decide to deploy.
 
 ## Using both
 Today each visitor's account and reservation lives in whichever backend the build was configured for. To have orders land in both, a sync is needed, for example a Supabase Edge Function that receives each Firestore reservation. Firebase Cloud Functions need a paid plan, so a scheduled script that copies from Firestore into Supabase is the cheaper start. Neither exists yet.

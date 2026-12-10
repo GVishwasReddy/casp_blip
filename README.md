@@ -158,7 +158,7 @@ Prices, colors and cities are set in several places that must stay in sync: `src
 
 ### Previews and going live
 
-`npm run deploy:preview` builds the site and publishes a temporary preview URL on Firebase Hosting (it expires after 7 days). The main address is not published yet.
+`npm run deploy:preview` builds the site and publishes a temporary preview URL on Firebase Hosting (it expires after 7 days). Previews are always built on the mock backend (`.env.preview`), so they never create real accounts or orders. The main address is not published yet.
 
 Before going live:
 

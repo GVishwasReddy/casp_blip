@@ -12,3 +12,4 @@ tests/shots/
 .firebase/
 .videos-git-backup/
 tools/walk/out/
+!.env.preview

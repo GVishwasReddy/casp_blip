@@ -128,4 +128,16 @@ const quoted = (re) => [...sql.match(re)[1].matchAll(/'([^']+)'/g)].map((m) => m
 assert.deepEqual(quoted(/colorway in \(([^)]*)\)/), auth.COLORWAYS);
 assert.deepEqual(quoted(/array\[([^\]]*)\]/), Object.entries(auth.CITIES).flatMap(([c, ps]) => ps.map((p) => `${c}=${p}`)));
 
+// A backend that never answers must fail with a clear message, not hang the drawer
+const realAdapter = auth.adapter;
+auth.useAdapter({ ...realAdapter, currentUser: () => new Promise(() => {}), getOrder: () => new Promise(() => {}) });
+auth.limits.timeoutMs = 50;
+const slow = await auth.getOrder();
+assert.equal(slow.ok, false);
+assert.match(slow.error, /taking too long/i);
+assert.equal((await auth.saveOrder({ colorway: 'charcoal', qty: 1, city: 'Bengaluru', pincode: '560001' })).ok, false);
+auth.limits.timeoutMs = 12000;
+auth.useAdapter(realAdapter);
+assert.equal((await auth.currentUser()).ok, true, 'api works again once the backend answers');
+
 console.log('auth.check: all assertions passed');

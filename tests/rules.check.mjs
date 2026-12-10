@@ -36,6 +36,9 @@ for (const [label, patch] of [
   ['retired colorway (coral)', { colorway: 'coral' }],
   ['bad pincode', { pincode: '056001' }],
   ['short city', { city: 'B' }],
+  ['city not in the list', { city: 'Atlantis' }],
+  ['pincode of another city', { pincode: '110001' }],
+  ['city in different case', { city: 'bengaluru' }],
   ['malformed ref', { ref: 'CLASP-0OIL11' }],
   ['email not the signed-in one', { email: 'someone@example.com' }],
   ['uid not the owner', { uid: 'bob' }],
@@ -56,6 +59,9 @@ await expect('reject read: signed out', getDoc(mine(anon)), false);
 // Update: valid edits keep ref and createdAt
 await expect('allow update: change qty and colorway',
   updateDoc(mine(alice), { qty: 3, total: 3 * 4999, colorway: 'cream', updatedAt: serverTimestamp() }), true);
+await expect('allow update: move to another city with its pincode',
+  updateDoc(mine(alice), { city: 'Mumbai', pincode: '400001', updatedAt: serverTimestamp() }), true);
+await expect('reject update: city without its pincode', updateDoc(mine(alice), { city: 'Delhi', updatedAt: serverTimestamp() }), false);
 await expect('reject update: change ref', updateDoc(mine(alice), { ref: 'CLASP-ZZZZZZ', updatedAt: serverTimestamp() }), false);
 await expect('reject update: change createdAt', updateDoc(mine(alice), { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }), false);
 await expect('reject update: total out of step', updateDoc(mine(alice), { qty: 4, updatedAt: serverTimestamp() }), false);

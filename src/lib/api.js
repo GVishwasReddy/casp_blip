@@ -182,8 +182,16 @@ export const OAUTH = live || Boolean(env.DEV); // Google button
 export const EMAIL_LINK = BACKEND === 'supabase' || (BACKEND === 'mock' && Boolean(env.DEV)); // "email me a link" button
 
 // ---- public API ----
+// A backend that never answers (offline, outage) must not leave the drawer silently stuck: give up after a while.
+export const limits = { timeoutMs: 12000 }; // a plain object so tests can shorten it
+const SLOW = 'This is taking too long. Check your connection and try again.';
+const withTimeout = (promise) => {
+  let timer;
+  const slow = new Promise((resolve) => { timer = setTimeout(() => resolve(fail(null, SLOW)), limits.timeoutMs); });
+  return Promise.race([promise, slow]).finally(() => clearTimeout(timer));
+};
 const run = async (fn) => {
-  try { return await fn(); } catch (e) { console.warn('[clasp] api error:', e?.name); return fail(null, 'Something went wrong. Try again.'); } // name only: never log values
+  try { return await withTimeout(fn()); } catch (e) { console.warn('[clasp] api error:', e?.name); return fail(null, 'Something went wrong. Try again.'); } // name only: never log values
 };
 
 export const signUp = (name, email, password, remember = true) => run(async () => {
