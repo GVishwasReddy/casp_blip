@@ -58,3 +58,8 @@
 .hero-mouth{width:46px;height:22px;border:4px solid var(--brand);border-top:0;border-radius:0 0 40px 40px}
 body.no-3d .hero-device{display:block;position:absolute;right:var(--gut);top:50%;translate:0 -50%;max-height:70svh}
 @media (max-aspect-ratio:119/100){body.no-3d .hero-device{top:calc(var(--nav-top) + var(--nav-h) + 12px);right:auto;left:50%;translate:-50% 0;width:min(150px,36vw);max-height:calc(38svh - var(--nav-h) - 24px)}}
+
+/* stacked: the device stays put at the top, so the copy slides over it as a solid sheet instead of mixing with it */
+@media (max-aspect-ratio:119/100){
+  .hero-text{margin:0 calc(-1*var(--gut));padding:8px var(--gut) 0;background:var(--bg)}
+}

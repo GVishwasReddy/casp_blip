@@ -79,3 +79,7 @@
   }
   .pip-face:hover, .pip-face:active { transform: none; }
 }
+
+@media (max-aspect-ratio: 6/5) { /* stacked: solid sheet over the fixed device */
+  #pip .pip-copy { margin: 0 calc(-1 * var(--gut)); padding: 24px var(--gut) 0; max-width: none; background: var(--bg); }
+}
