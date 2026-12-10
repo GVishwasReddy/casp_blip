@@ -160,12 +160,17 @@ docs/                    Product brief, art direction, QA notes, README screensh
 
 `firestore.rules` checks everything again on the server. Users can read only their own reservation, `total` must equal `qty x 4999`, and quantity, colourway, PIN code, city and the `CLASP-XXXXXX` reference format are validated. Timestamps come from the server, and editing a reservation keeps its reference. Deletes and every other collection are closed. Payments are not part of this yet.
 
-**Connect a Firebase project**
+**The CLASP Firebase project**
 
-1. In the [Firebase console](https://console.firebase.google.com/), create a project. Enable **Authentication > Email/Password** and create a **Firestore** database.
-2. Add a Web app, copy `.env.example` to `.env.local`, and fill in the four `VITE_FIREBASE_*` values. These are public client identifiers, not secrets.
-3. Run `npx firebase login`, then `npx firebase use --add` to pick the project.
-4. Run `npm run deploy:rules` to publish the security rules. Run `npm run deploy` to build the site and publish it on Firebase Hosting along with the rules.
+The project is `clasp-preorders` (committed in `.firebaserc`). It has Email/Password sign-in enabled (declared in `firebase.json`) and a Firestore database in `asia-south1` (Mumbai), with `firestore.rules` published. The website has not been deployed to Firebase Hosting yet.
+
+To use it locally, copy `.env.example` to `.env.local` and fill in the four `VITE_FIREBASE_*` values from Firebase console > Project settings > Your apps > "CLASP site". These are public client identifiers, not secrets. `.env.local` is gitignored.
+
+- `npm run deploy:rules` publishes `firestore.rules`.
+- `npx firebase deploy --only auth` applies the sign-in settings in `firebase.json`.
+- `npm run deploy` builds the site and publishes it on Firebase Hosting together with the rules (this makes the site public).
+
+To set up a different project, create it, enable Authentication > Email/Password, create a Firestore database, point `.firebaserc` at it and fill in `.env.local`.
 
 **Run against the local emulators** (requires Java 21 or later)
 
