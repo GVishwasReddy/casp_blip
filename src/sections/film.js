@@ -12,11 +12,17 @@ const SAYS = {
 const PY = 70; // ring pivot height in viewBox units
 const MAX = 1.35; // rad
 
-const key = (cls, len) => `
-  <g class="k ${cls}">
-    <path class="k-metal" fill-rule="evenodd" d="M0 28a34 34 0 1 1-.1 0zm0 14a11 11 0 1 0 .1 0z"/>
-    <path class="k-metal" d="M-11 92h22v${len}l-11 14-11-12v-18h-12v-14h12v-16h-9v-12h9z"/>
-  </g>`;
+// Origin of each key is its hole, so it swings on the ring. evenodd cuts the hole out of the head.
+const HOLE = 'M0-10a10 10 0 1 0 .1 0z';
+const KEY_BRASS = `<g class="k k-l">
+  <path fill="url(#fk-brass)" fill-rule="evenodd" d="M-15-17H15Q36-15 36 12Q36 40 17 51V62H21V74H10V86L18 93L10 101L16 109V115L10 120L19 130L10 139V145L16 152L3 167L-9 156V74H-21V62H-17V51Q-36 40-36 12Q-36-15-15-17z${HOLE}"/>
+  <path class="k-cut" d="M-2 78V154M-24 34Q0 46 24 34"/>
+</g>`;
+const KEY_NICKEL = `<g class="k k-r">
+  <path fill="url(#fk-metal)" fill-rule="evenodd" d="M0-16a32 32 0 0 1 9 63V55H15V65H8V80H14V90H8V97L15 103V112L8 116V122L13 128L0 142L-8 134V65H-15V55H-9V47A32 32 0 0 1 0-16z${HOLE}"/>
+  <path class="k-cut" d="M-1 70V132"/>
+  <circle class="k-cut" cy="16" r="24"/>
+</g>`;
 const eye = (x) => `
   <g transform="translate(${x} 0)">
     <g class="e-open"><g class="e-lid"><ellipse rx="25" ry="33" fill="#f5f5f7"/><circle class="e-pupil" r="10" fill="#0b0b0c"/></g></g>
@@ -37,9 +43,13 @@ export default function mount(el) {
       <svg class="film-keys" viewBox="-300 0 600 600" role="img" aria-label="Clasp hanging on a key ring with two keys" data-mood="awake">
         <defs>
           <linearGradient id="fk-metal" x1="0" x2="1"><stop offset="0" stop-color="#8d8f96"/><stop offset=".45" stop-color="#e9eaee"/><stop offset="1" stop-color="#777980"/></linearGradient>
+          <linearGradient id="fk-brass" x1="0" x2="1"><stop offset="0" stop-color="#9a7430"/><stop offset=".45" stop-color="#f4d98c"/><stop offset="1" stop-color="#8a6526"/></linearGradient>
+          <linearGradient id="fk-ring" gradientUnits="userSpaceOnUse" x1="-46" x2="46"><stop offset="0" stop-color="#777980"/><stop offset=".4" stop-color="#e9eaee"/><stop offset="1" stop-color="#85878e"/></linearGradient>
           <linearGradient id="fk-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46464c"/><stop offset="1" stop-color="#202024"/></linearGradient>
         </defs>
-        ${key('k-l', 100)}${key('k-r', 70)}
+        <circle cx="0" cy="${PY}" r="40" fill="none" stroke="url(#fk-ring)" stroke-width="10"/>
+        ${KEY_BRASS}${KEY_NICKEL}
+        <path class="ring-over" d="M-29.7 96.8A40 40 0 0 1-38.6 59.6M29.7 96.8A40 40 0 0 0 38.6 59.6"/>
         <g class="fob">
           <rect class="k-metal" x="-9" y="38" width="18" height="108" rx="9"/>
           <circle cx="0" cy="150" r="15" fill="none" stroke="url(#fk-metal)" stroke-width="8"/>
@@ -53,7 +63,6 @@ export default function mount(el) {
           </g>
           <g class="zzz" fill="#f5f5f7"><text x="104" y="232" font-size="24">z</text><text x="128" y="212" font-size="32">z</text></g>
         </g>
-        <circle cx="0" cy="${PY}" r="40" fill="none" stroke="url(#fk-metal)" stroke-width="11"/>
       </svg>
     </div>`;
 
@@ -63,16 +72,16 @@ export default function mount(el) {
   const pupils = [...svg.querySelectorAll('.e-pupil')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const fob = { a: 0, w: 0, rest: 0, k: 14, c: 0.8, node: svg.querySelector('.fob') };
+  const fob = { x: 0, y: PY, a: 0, w: 0, rest: 0, k: 14, c: 0.8, node: svg.querySelector('.fob') };
   const parts = [
     fob,
-    { a: 0.75, w: 0, rest: 0.75, k: 22, c: 1.1, node: svg.querySelector('.k-l') },
-    { a: -0.7, w: 0, rest: -0.7, k: 27, c: 1.2, node: svg.querySelector('.k-r') },
+    { x: -29.7, y: PY + 26.8, a: 0.72, w: 0, rest: 0.72, k: 22, c: 1.1, node: svg.querySelector('.k-l') },
+    { x: 29.7, y: PY + 26.8, a: -0.68, w: 0, rest: -0.68, k: 27, c: 1.2, node: svg.querySelector('.k-r') },
   ];
   const s = { held: false, dizzy: 0, speed: 0, idle: 0 };
   let ptr = null, shown = 'awake', raf = 0, last = 0, blink = 3, stirred = 0;
 
-  const draw = () => parts.forEach((p) => p.node.setAttribute('transform', `translate(0 ${PY}) rotate(${(p.a * 180) / Math.PI})`));
+  const draw = () => parts.forEach((p) => p.node.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${(p.a * 180) / Math.PI})`));
   const kick = (w) => { fob.w += w; parts[1].w += w * 0.7; parts[2].w += w * 1.15; s.idle = 0; };
   // pointer position in viewBox units
   const local = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());

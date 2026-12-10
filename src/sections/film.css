@@ -17,6 +17,10 @@
 #film .fob { cursor: grab; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .28)); }
 #film [data-mood=held] .fob { cursor: grabbing; }
 #film .k-metal { fill: url(#fk-metal); }
+#film .k path { stroke: rgba(0, 0, 0, .35); stroke-width: 1; }
+#film .k { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .28)); }
+#film .k .k-cut { fill: none; stroke: rgba(0, 0, 0, .28); stroke-width: 3; stroke-linecap: round; }
+#film .ring-over { fill: none; stroke: url(#fk-ring); stroke-width: 10; stroke-linecap: round; }
 #film .face path, #film .face circle.m { fill: none; stroke-linecap: round; }
 #film .e-happy, #film .e-shut, #film .e-dizzy { stroke: #f5f5f7; stroke-width: 9; }
 #film .e-dizzy { stroke-width: 5; }
