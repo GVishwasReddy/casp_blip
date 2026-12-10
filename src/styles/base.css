@@ -39,27 +39,36 @@ small,.small{font-size:var(--fs-small)}
 .link{display:inline-block;padding:calc(12px*var(--u)) 0;color:var(--fg);font-weight:500;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 11px)/0 1px no-repeat;transition:background-size .35s var(--ease)}
 .link:hover,.link:focus-visible{background-size:100% 1px}
 
-/* loader: big 0-100 count, then slides up. Hero/nav entrances wait for it (:has keeps this CSS-only) */
-#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--fg);clip-path:inset(0);transition:clip-path .85s var(--ease) .05s,visibility 0s .95s}
-#loader.done{clip-path:inset(0 0 100% 0);visibility:hidden;pointer-events:none}
-.ld-stage{display:grid;justify-items:center;gap:clamp(14px,3svh,28px);width:100%}
-/* Hero wordmark: water (--ld 0..1) rises inside the letters; two wave layers drift in opposite directions. */
-.ld-logo{width:min(86vw,880px);height:auto;overflow:visible}
-.ld-t{font-family:'Fredoka',Inter,system-ui,sans-serif;font-weight:600;font-size:220px;letter-spacing:4px}
-.ld-base{fill:color-mix(in srgb,var(--fg) 11%,transparent)}
-.ld-water{transform:translateY(calc(200px - var(--ld,0)*236px));transition:transform .12s linear}
-.ld-w1{fill:var(--accent);animation:ld-flow 2.4s linear infinite}
-.ld-w2{fill:color-mix(in srgb,var(--accent) 55%,#fff);opacity:.7;animation:ld-flow 3.6s linear infinite reverse}
-@keyframes ld-flow{to{transform:translateX(-300px)}}
+/* loader: the hook draws itself (loader() in fx.js drives the draw), claps shut, eyes pop open, look around, blink, then the mark flies into the nav. Hero/nav entrances wait for it (:has keeps this CSS-only) */
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--fg);transition:background .5s var(--ease)}
+#loader.out{background:transparent}
+.ld-stage{display:grid;justify-items:center;gap:clamp(14px,3svh,26px);width:100%}
+#loader.go .ld-stage{animation:ld-in .35s var(--ease) both}
+@keyframes ld-in{from{opacity:0;transform:scale(.92)}}
+.ld-mark{width:clamp(120px,36vmin,240px);height:auto;overflow:visible}
+.ld-hook{fill:none;stroke:var(--accent);stroke-width:13;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transform-box:fill-box;transform-origin:center}
+.ld-tip{fill:var(--fg);transition:opacity .12s}
+.ld-ring{fill:none;stroke:var(--accent);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.ld-eye{fill:var(--fg);transform:scale(1,.08);transform-box:fill-box;transform-origin:center}
+.ld-look{transform-box:fill-box;transform-origin:center}
+#loader.go .ld-eye{animation:ld-pop .42s cubic-bezier(.3,1.4,.5,1) 1.6s both}
+#loader.go .ld-look{animation:ld-look .7s ease-in-out 2.05s both,ld-blink .24s ease-in-out 2.8s both}
+.ld-mark.snap .ld-hook{animation:ld-snap .42s cubic-bezier(.3,1.5,.5,1)}
+.ld-mark.snap .ld-tip{opacity:0}
+.ld-mark.snap .ld-ring{animation:ld-ring .55s var(--ease) both}
+@keyframes ld-pop{from{transform:scale(1,.08)}55%{transform:scale(1.12,1.18)}80%{transform:scale(.96,.97)}to{transform:scale(1)}}
+@keyframes ld-look{0%{translate:0 0}25%{translate:-3px 0}75%{translate:3px 0}to{translate:0 0}}
+@keyframes ld-blink{0%,100%{scale:1}45%{scale:1 .08}}
+@keyframes ld-snap{0%{transform:scale(1)}35%{transform:scale(1.07,.94)}70%{transform:scale(.98,1.03)}to{transform:scale(1)}}
+@keyframes ld-ring{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(3.6)}}
 .ld-teaser{position:relative;height:1.4em;margin:0;font-size:clamp(14px,1.6vw,18px);letter-spacing:.01em;color:var(--fg2)}
 .ld-teaser span{display:block;transition:opacity .3s,transform .3s var(--ease)}
 .ld-teaser.swap span{opacity:0;transform:translateY(6px)}
 .ld-n{font-size:clamp(28px,5vw,48px);font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--fg)}
 .ld-n sup{font-size:.45em;letter-spacing:0;vertical-align:top;margin-left:.1em;color:var(--accent-text)}
-#loader.done .ld-logo{transform:scale(1.08);transition:transform .8s var(--ease)}
-#loader.done .ld-teaser,#loader.done .ld-n{opacity:0;transition:opacity .3s}
-html:has(#loader:not(.done)){overflow:hidden}
-body:has(#loader:not(.done)) :is(.hw>span,.hero-in,.nav__bar){animation-play-state:paused}
+#loader.out .ld-teaser,#loader.out .ld-n{opacity:0;transition:opacity .3s}
+html:has(#loader){overflow:hidden}
+body:has(#loader) :is(.hw>span,.hero-in,.nav__bar){animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#loader{display:none}}
 
 /* skip link */
