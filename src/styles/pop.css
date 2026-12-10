@@ -7,7 +7,7 @@
 main{z-index:auto}
 :is(#pip,#music,#colors,#faq){position:relative}
 :is(#pip,#music,#colors,#faq)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--light)}
-#pip{--light:radial-gradient(55% 50% at 78% 45%,color-mix(in srgb,var(--c-yellow) calc(18% * var(--glow)),transparent),transparent 70%),radial-gradient(40% 40% at 0% 0%,color-mix(in srgb,var(--c-pink) calc(14% * var(--glow)),transparent),transparent 70%)}
+#pip{--light:radial-gradient(55% 50% at 78% 45%,color-mix(in srgb,var(--c-yellow) calc(18% * var(--glow)),transparent),transparent 70%),radial-gradient(40% 40% at 0% 30%,color-mix(in srgb,var(--c-pink) calc(14% * var(--glow)),transparent),transparent 70%)}
 #music{--light:radial-gradient(50% 55% at 75% 40%,color-mix(in srgb,var(--c-pink) calc(20% * var(--glow)),transparent),transparent 70%)}
 #colors{--light:radial-gradient(55% 55% at 75% 55%,color-mix(in srgb,var(--c-sky) calc(18% * var(--glow)),transparent),transparent 70%)}
 #faq{--light:radial-gradient(45% 40% at 90% 15%,color-mix(in srgb,var(--c-mint) calc(15% * var(--glow)),transparent),transparent 70%)}
