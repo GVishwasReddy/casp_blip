@@ -116,9 +116,24 @@ div.po-who { display: flex; align-items: center; justify-content: space-between;
 .po-summary dt { color: var(--fg2); font-size: var(--t-small); }
 .po-summary dd { margin: 0; font-size: var(--t-small); color: var(--fg); text-align: right; overflow-wrap: anywhere; }
 .po-summary .po-strong { font-weight: 700; }
-.po-refl { font-size: var(--t-small); color: var(--fg2); margin: 0; }
-/* confirmation reference: yellow highlight under the code, ink text */
-.po-ref { font-size: clamp(26px, calc(2vw + 10px), 56px); font-weight: 700; letter-spacing: .06em; margin: 0 0 16px; overflow-wrap: anywhere; display: inline-block; box-shadow: inset 0 -.2em 0 var(--fg); }
+/* confirmation: boarding-pass receipt. Hairline outline on the sheet background, notches at the tear line. */
+.po-pass { border: 1px solid var(--po-line); border-radius: 16px; overflow: hidden; }
+.po-pass dl, .po-pass dd, .po-pass-head { margin: 0; }
+.po-pass-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--po-line); font-size: var(--t-small); color: var(--fg2); }
+.po-pass-head strong { color: var(--fg); font-size: var(--t-body); letter-spacing: .2em; }
+.po-pass-main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; padding: 16px 20px 0; }
+.po-pass-main > div { min-width: 0; }
+.po-pass .po-wide { grid-column: 1 / -1; }
+.po-pass dt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg2); }
+.po-pass dd { font-size: var(--t-body); font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.po-pass .po-big dd { font-size: clamp(24px, calc(1vw + 12px), 36px); line-height: 1.2; }
+.po-pass .po-total-cell dd { font-weight: 700; }
+.po-tear { position: relative; margin: 18px 0 14px; border-top: 1px dashed var(--po-line); }
+.po-tear::before, .po-tear::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--po-line); background: var(--bg); }
+.po-tear::before { left: -12px; }
+.po-tear::after { right: -12px; }
+.po-stub { padding: 0 20px 16px; text-align: center; }
+.po-pass .po-ref { font-size: clamp(24px, calc(1.4vw + 12px), 38px); font-weight: 700; letter-spacing: .08em; }
 
 /* Phones and short landscape (phone landscape 844x390, 667x375): full-width bottom sheet.
    --po-kb lifts the sheet above the on-screen keyboard; --po-vh is the visual viewport height. */
@@ -145,6 +160,9 @@ div.po-who { display: flex; align-items: center; justify-content: space-between;
 .po-or::before, .po-or::after { content: ""; flex: 1; height: 1px; background: var(--po-line); }
 .po-maillink { justify-self: start; }
 .po-pay { margin-top: 20px; }
+.po-methods { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.po-foot--row { flex-direction: row; flex-wrap: wrap; }
+.po-foot--row .po-btn { flex: 1; width: auto; padding-inline: 12px; }
 .po-field .po-method { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; cursor: pointer; }
 .po-method input { accent-color: var(--fg); width: 20px; height: 20px; margin: 0; }
 .po-method input:focus-visible, .po-maillink:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }

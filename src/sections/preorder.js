@@ -262,27 +262,41 @@ function reviewView() {
 
 // Interface only: no card or bank details are ever typed into this site.
 function paymentPanel(order) {
-  const status = h('p', { class: 'po-fine', 'aria-live': 'polite' }, 'Payments open later. Nothing is charged now.');
+  const status = h('p', { class: 'po-fine', 'aria-live': 'polite' });
   return h('fieldset', { class: 'po-field po-pay' },
     h('legend', {}, 'Payment'),
-    ...['UPI', 'Credit or debit card', 'Net banking'].map((m, i) => h('label', { class: 'po-method' },
-      h('input', { type: 'radio', name: 'po-method', checked: i === 0 }), h('span', {}, m))),
+    h('div', { class: 'po-methods' },
+      ...['UPI', 'Credit or debit card', 'Net banking'].map((m, i) => h('label', { class: 'po-method' },
+        h('input', { type: 'radio', name: 'po-method', checked: i === 0 }), h('span', {}, m)))),
     h('button', { type: 'button', class: 'po-btn po-btn--ghost', onclick: async () => { status.textContent = (await api.startPayment()).error; } },
       `Pay ${fmt(order.qty * api.PRICE)}`),
     status);
 }
 
+// Boarding-pass receipt: details on top, a tear line, then the reference stub.
+function boardingPass(order) {
+  const item = (label, value, cls) => h('div', { class: cls }, h('dt', {}, label), h('dd', {}, value));
+  return h('div', { class: 'po-pass' },
+    h('p', { class: 'po-pass-head' }, h('strong', {}, 'CLASP'), h('span', {}, 'Reserved, not paid')),
+    h('dl', { class: 'po-pass-main' },
+      item('Passenger', get('user').name, 'po-wide'),
+      item('Ship to', `${order.city} ${order.pincode}`, 'po-wide po-big'),
+      item('Colorway', cwName(order.colorway)),
+      item('Quantity', String(order.qty)),
+      item('Price each', fmt(api.PRICE)),
+      item('Total incl. GST', fmt(order.qty * api.PRICE), 'po-total-cell')),
+    h('div', { class: 'po-tear', 'aria-hidden': 'true' }),
+    h('dl', { class: 'po-stub' }, h('dt', {}, 'Reference'), h('dd', { class: 'po-ref' }, order.ref)));
+}
+
 function doneView(order) {
   return h('div', { class: 'po-form' },
     h('div', { class: 'po-scroll' },
-      h('p', { class: 'po-who' }, `Thanks, ${get('user').name}.`),
       h('h3', { class: 'po-h3', id: 'po-step-title', tabindex: '-1' }, 'Reservation received.'),
-      h('p', { class: 'po-refl' }, 'Reference'),
-      h('p', { class: 'po-ref' }, order.ref),
-      summary(order),
+      boardingPass(order),
       paymentPanel(order),
       h('p', { class: 'po-fine' }, `${NOTE} Shipping dates are estimates.`)),
-    h('div', { class: 'po-foot' },
+    h('div', { class: 'po-foot po-foot--row' },
       h('button', { type: 'button', class: 'po-btn', onclick: () => render('order', order) }, 'Edit reservation'),
       h('button', { type: 'button', class: 'po-btn po-btn--ghost', onclick: signOutNow }, 'Sign out')));
 }
