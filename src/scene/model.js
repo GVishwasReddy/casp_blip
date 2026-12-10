@@ -214,6 +214,9 @@ export function createModel(screenTexture, maxAniso = 4) {
   const guides = new THREE.LineSegments(guideGeo, new THREE.LineDashedMaterial({ color: '#8c93a0', dashSize: 2.2, gapSize: 2.2, transparent: true, opacity: 0, depthWrite: false }));
   guides.computeLineDistances();
 
+  // the site never shows internals, and the board's USB socket pokes through the screen
+  pcb.visible = battery.visible = ribbon.visible = wires[0].visible = wires[1].visible = false;
+
   const inner = new THREE.Group();
   inner.scale.setScalar(MM);
   inner.add(glassG, screen, pcb, battery, shell, loopPivot, screws, ribbon, ...wires, guides);
