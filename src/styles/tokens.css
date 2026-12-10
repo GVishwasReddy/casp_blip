@@ -1,10 +1,8 @@
-/* CLASP design tokens v2. Colors live ONLY here. */
+/* CLASP design tokens v3: monochrome. Black, white and grey only (R=G=B). */
 @property --tint{syntax:'<color>';inherits:true;initial-value:transparent}
 :root{
-  --brand:#FF5A3C;
-  /* pop colours (same in both themes; never put white text on them, use --on-accent ink) and Blip moods */
-  --c-yellow:#FFC83D;--c-mint:#2ED8A3;--c-sky:#4CC2FF;--c-pink:#FF7BB5;
-  --mood-happy:var(--c-yellow);--mood-sleepy:var(--c-sky);--mood-alert:var(--c-pink);
+  /* card fill, same in both themes: text on it is always dark ink. The four names are historic. */
+  --c-yellow:#EBEBEB;--c-mint:#EBEBEB;--c-sky:#EBEBEB;--c-pink:#EBEBEB;
   --font:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
   /* --u: layout scale. 1 up to 1799px wide, grows in steps on TV/4K/ultrawide (width steps, capped by height steps so
@@ -33,14 +31,14 @@
 @media (max-height:1100px){:root{--uh:1.2}}
 @media (max-height:500px){:root{--nav-h:52px;--nav-top:env(safe-area-inset-top,0px)}}
 :root[data-theme=light]{
-  --bg:#FFFFFF;--bg2:#F4F5F6;--surface:#FFFFFF;--surface-2:#F4F5F6;
-  --fg:#16181C;--fg2:#555B66;--line:#E1E3E7;--line-strong:#8A909A;--glass:#FFFFFF;
-  --accent:#16181C;--accent-press:#33373E;--accent-text:#16181C;--on-accent:#FFFFFF;
+  --bg:#FFFFFF;--bg2:#F4F4F4;--surface:#FFFFFF;--surface-2:#F4F4F4;
+  --fg:#111111;--fg2:#555555;--line:#E2E2E2;--line-strong:#888888;--glass:#FFFFFF;
+  --brand:#111111;--accent:#111111;--accent-press:#333333;--accent-text:#111111;--on-accent:#FFFFFF;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#0F1113;--bg2:#17191C;--surface:#1B1E22;--surface-2:#17191C;
-  --fg:#F2F3F5;--fg2:#A4AAB3;--line:#2A2E34;--line-strong:#6B717B;--glass:#0F1113;
-  --accent:#F2F3F5;--accent-press:#D5D8DD;--accent-text:#F2F3F5;--on-accent:#0F1113;
+  --bg:#0A0A0A;--bg2:#141414;--surface:#1A1A1A;--surface-2:#141414;
+  --fg:#F5F5F5;--fg2:#A8A8A8;--line:#2C2C2C;--line-strong:#707070;--glass:#0A0A0A;
+  --brand:#F5F5F5;--accent:#F5F5F5;--accent-press:#D6D6D6;--accent-text:#F5F5F5;--on-accent:#0A0A0A;
   color-scheme:dark;
 }

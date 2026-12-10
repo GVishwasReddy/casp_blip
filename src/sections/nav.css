@@ -39,7 +39,7 @@
 .nav__pill:hover{background:var(--accent-press)}
 .nav__pill:has(.nav__av:not([hidden])){padding-left:calc(5px*var(--u))}
 .nav__pt{overflow:hidden;text-overflow:ellipsis}
-.nav__av{display:grid;place-items:center;flex:none;width:calc(30px*var(--u));height:calc(30px*var(--u));border-radius:50%;background:var(--c-yellow);color:#1E1A17;font-size:calc(13px*var(--u));font-weight:700}
+.nav__av{display:grid;place-items:center;flex:none;width:calc(30px*var(--u));height:calc(30px*var(--u));border-radius:50%;background:var(--c-yellow);color:#1b1b1b;font-size:calc(13px*var(--u));font-weight:700}
 .nav__av[hidden]{display:none}
 
 /* hamburger -> X */

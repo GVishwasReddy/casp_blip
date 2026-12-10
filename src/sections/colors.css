@@ -4,17 +4,15 @@
 @property --tint {
   syntax: '<color>';
   inherits: true;
-  initial-value: #2a2a2d;
+  initial-value: #2a2a2a;
 }
 :root { transition: --tint .6s var(--ease); }
 
-/* the whole section takes a colour that contrasts with the chosen colourway (same pairs as the hero stage) */
-@property --stage { syntax: '<color>'; inherits: true; initial-value: #FF6B4A; }
-html #colors { --stage: #FF6B4A; transition: --stage .6s var(--ease);
-  --light: linear-gradient(transparent, color-mix(in srgb, var(--stage) 40%, transparent) 18% 82%, transparent);
-  --fg2: var(--fg); }
-html #colors[data-way=cream] { --stage: #2F5BEA; }
-html #colors[data-way=coral] { --stage: #FFC83D; }
+/* the device side takes a shade that contrasts with the chosen colorway (same pairs as the hero stage) */
+@property --stage { syntax: '<color>'; inherits: true; initial-value: #E8E8E8; }
+html #colors { --stage: #E8E8E8; transition: --stage .6s var(--ease);
+  --light: linear-gradient(var(--stage), var(--stage)); }
+html #colors[data-way=cream] { --stage: #1A1A1A; }
 
 #colors {
   --t-body: clamp(17px, calc(13px + .3vw), 26px);
@@ -28,13 +26,14 @@ html #colors[data-way=coral] { --stage: #FFC83D; }
 
 @media (min-aspect-ratio: 6/5) {
   #colors { min-height: 100svh; display: grid; align-content: center; }
+  html #colors { --light: linear-gradient(90deg, transparent 50%, var(--stage) 50%); }
   .colors-wrap { padding-top: 0; margin-left: var(--sx); }
   .colors-copy { width: min(100%, calc(50vw - var(--sx) - var(--gut))); }
 }
 
 /* stacked: the copy is a solid sheet so it slides over the fixed device instead of mixing with it */
 @media not all and (min-aspect-ratio: 6/5) {
-  .colors-copy { margin: 0 calc(-1 * var(--gut)); padding: 8px var(--gut) 32px; max-width: none; width: auto; flex: 1; background: color-mix(in srgb, var(--stage) 40%, var(--bg)); }
+  .colors-copy { margin: 0 calc(-1 * var(--gut)); padding: 8px var(--gut) 32px; max-width: none; width: auto; flex: 1; background: var(--bg); }
 }
 
 .colors-eyebrow {
@@ -42,7 +41,7 @@ html #colors[data-way=coral] { --stage: #FFC83D; }
   letter-spacing: .02em; text-transform: uppercase;
 }
 
-.swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 480px; }
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 320px; }
 .swatch {
   background: var(--bg); border: 3px solid transparent; padding: 18px 8px; cursor: pointer;
   font: inherit; color: var(--fg2);
@@ -55,13 +54,13 @@ html #colors[data-way=coral] { --stage: #FFC83D; }
 .swatch-dot {
   width: clamp(56px, 4.5vw, 96px); height: clamp(56px, 4.5vw, 96px); border-radius: 50%;
   background: var(--c);
-  box-shadow: inset 0 0 0 1px var(--line); /* hairline: cream reads on light bg */
+  box-shadow: inset 0 0 0 1px var(--line-strong); /* hairline: white reads on light bg */
   transition: transform .4s var(--ease), box-shadow .4s var(--ease);
 }
 .swatch:hover .swatch-dot { transform: scale(1.06); }
 .swatch:active .swatch-dot { transform: scale(.97); }
 .swatch[aria-checked="true"] .swatch-dot {
-  box-shadow: inset 0 0 0 1px var(--line), 0 0 0 3px var(--bg), 0 0 0 6px var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 0 3px var(--bg), 0 0 0 6px var(--fg);
 }
 .swatch-label { font-size: var(--t-small); font-weight: 500; transition: color .3s var(--ease); }
 .swatch[aria-checked="true"] .swatch-label { color: var(--fg); font-weight: 600; }
@@ -76,14 +75,13 @@ html #colors[data-way=coral] { --stage: #FFC83D; }
 .price-amount {
   font-size: clamp(32px, calc(2vw + 12px), 96px); font-weight: 600;
   letter-spacing: -.02em; line-height: 1.1; color: var(--fg); justify-self: start;
-  /* price accent: a yellow highlight under the figure; text stays ink (AA both themes) */
 }
 .price-note { font-size: var(--t-small); color: var(--fg2); }
 
 .buy-actions { margin-top: 20px; display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
 .cta {
   min-height: 48px; padding: 12px 26px; border: 0; border-radius: var(--r-pill); max-width: 100%;
-  background: var(--accent); color: var(--on-accent, #1d1d1f);
+  background: var(--accent); color: var(--on-accent, #1d1d1d);
   font: inherit; font-size: var(--t-body); font-weight: 600; cursor: pointer;
   transition: transform .35s var(--ease);
 }

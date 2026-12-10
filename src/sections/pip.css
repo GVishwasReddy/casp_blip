@@ -66,7 +66,7 @@
 .pip-toast p { font-size: var(--t-small); color: var(--fg); }
 .pip-toast::before {
   content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--mood-alert, var(--c-pink, #FF7AB6)); margin-right: 8px; vertical-align: middle;
+  background: var(--fg); margin-right: 8px; vertical-align: middle;
 }
 
 @media (max-aspect-ratio: 6/5) { /* stacked layout: device sits at the top, so the toast rises from the bottom */

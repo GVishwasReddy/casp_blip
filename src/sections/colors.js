@@ -5,16 +5,15 @@ import './colors.css';
 const PRICE = { amount: 'Rs 4,999', note: 'incl. GST, pre-order price' };
 
 const WAYS = [
-  { id: 'charcoal', name: 'Charcoal', hex: '#2a2a2d' },
-  { id: 'cream', name: 'Cream', hex: '#efe6d6' },
-  { id: 'coral', name: 'Coral', hex: '#ff6b57' },
+  { id: 'charcoal', name: 'Black', hex: '#1c1c1c' },
+  { id: 'cream', name: 'White', hex: '#f2f2f2' },
 ];
 
 export default function mount(el) {
   el.innerHTML = `
   <div class="wrap colors-wrap">
     <div class="colors-copy">
-      <h2 id="colors-title">Available in three colors</h2>
+      <h2 id="colors-title">Available in black or white</h2>
       <div class="swatches" role="radiogroup" aria-labelledby="colors-title">
         ${WAYS.map((w) => `
         <button type="button" role="radio" class="swatch" data-way="${w.id}" aria-checked="false" tabindex="-1">

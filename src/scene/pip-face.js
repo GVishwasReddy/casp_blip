@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { get, subscribe } from '../state.js';
 
 const W = 512, H = 256, CX = W / 2, CY = H / 2;
-const INK = '#0d0d0f', CORAL = '#ff6b57', OFF = '#f5f5f7';
+const INK = '#0d0d0d', HOT = '#ffffff', OFF = '#f5f5f5';
 const EYE_DX = 84, EYE_Y = -8, EYE_RX = 40, EYE_RY = 52, PUPIL_R = 15, MOUTH_Y = 62, MAX_GAZE = 12;
 const TAU = Math.PI * 2;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,7 +112,7 @@ export function createPipFace() {
     ctx.globalAlpha = 1;
     ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
     const glow = ctx.createRadialGradient(CX, CY, 0, CX, CY, 230);
-    glow.addColorStop(0, 'rgba(255,107,87,0.2)'); glow.addColorStop(1, 'rgba(255,107,87,0)');
+    glow.addColorStop(0, 'rgba(255,255,255,0.12)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
     // Face in its own transform so bounce, wiggle and wobble move it as one
@@ -120,7 +120,7 @@ export function createPipFace() {
     ctx.translate(CX + dx, CY + dy); ctx.rotate(rot);
     drawEye(-1, breath, spin); drawEye(1, breath, spin);
     for (const s of [-1, 1]) {
-      if (vals.hearts > 0.01) { ctx.globalAlpha = vals.hearts; ctx.fillStyle = CORAL; heart(ctx, s * EYE_DX, EYE_Y + 14, 58); ctx.fill(); }
+      if (vals.hearts > 0.01) { ctx.globalAlpha = vals.hearts; ctx.fillStyle = HOT; heart(ctx, s * EYE_DX, EYE_Y + 14, 58); ctx.fill(); }
       if (vals.shades > 0.01) {
         ctx.globalAlpha = vals.shades; ctx.fillStyle = OFF;
         ctx.beginPath(); ctx.roundRect(s * EYE_DX - 62, EYE_Y - 30, 124, 62, [10, 10, 40, 40]); ctx.fill();
@@ -129,15 +129,15 @@ export function createPipFace() {
     }
     if (vals.tear > 0.01) {
       const p = REDUCED ? 0.4 : (now / 1600) % 1, y = EYE_Y + 48 + p * 40;
-      ctx.globalAlpha = vals.tear * (1 - p * 0.6); ctx.fillStyle = '#7cc4ff';
+      ctx.globalAlpha = vals.tear * (1 - p * 0.6); ctx.fillStyle = '#bbbbbb';
       ctx.beginPath(); ctx.moveTo(-EYE_DX - 26, y); ctx.quadraticCurveTo(-EYE_DX - 44, y + 28, -EYE_DX - 26, y + 30); ctx.quadraticCurveTo(-EYE_DX - 8, y + 28, -EYE_DX - 26, y); ctx.fill();
     }
     if (vals.blush > 0.01) {
-      ctx.globalAlpha = vals.blush * 0.4; ctx.fillStyle = CORAL;
+      ctx.globalAlpha = vals.blush * 0.4; ctx.fillStyle = HOT;
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * (EYE_DX + 6), EYE_Y + EYE_RY + 12, 20, 11, 0, 0, TAU); ctx.fill(); }
     }
     // mouth: a curve, cross-faded to an 'o' while alert
-    ctx.strokeStyle = CORAL; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.strokeStyle = HOT; ctx.lineWidth = 7; ctx.lineCap = 'round';
     ctx.globalAlpha = 1 - vals.o;
     ctx.beginPath(); ctx.moveTo(-22, MOUTH_Y); ctx.quadraticCurveTo(0, MOUTH_Y + 30 * vals.smile, 22, MOUTH_Y); ctx.stroke();
     if (vals.o > 0.01) { ctx.globalAlpha = vals.o; ctx.beginPath(); ctx.arc(0, MOUTH_Y + 2, 9 + 9 * vals.wide, 0, TAU); ctx.stroke(); }
@@ -147,19 +147,19 @@ export function createPipFace() {
     if (vals.dot > 0.01) {
       const x = W * 0.84, y = H * 0.2;
       if (ping >= 0) {
-        ctx.globalAlpha = (1 - ping) * 0.7 * vals.dot; ctx.strokeStyle = CORAL; ctx.lineWidth = 2;
+        ctx.globalAlpha = (1 - ping) * 0.7 * vals.dot; ctx.strokeStyle = HOT; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x, y, 9 + ping * 16, 0, TAU); ctx.stroke();
       }
-      ctx.globalAlpha = vals.dot; ctx.fillStyle = CORAL;
+      ctx.globalAlpha = vals.dot; ctx.fillStyle = HOT;
       ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill();
     }
 
     if (vals.note > 0.01) {
-      ctx.globalAlpha = vals.note; ctx.fillStyle = CORAL; ctx.font = '700 60px -apple-system, sans-serif';
+      ctx.globalAlpha = vals.note; ctx.fillStyle = HOT; ctx.font = '700 60px -apple-system, sans-serif';
       ctx.fillText('\u266B', W * 0.82, H * 0.24 + (REDUCED ? 0 : Math.sin(now * 0.006) * 8));
     }
     if (vals.bolt > 0.01) {
-      ctx.globalAlpha = vals.bolt * (REDUCED ? 1 : 0.7 + 0.3 * Math.sin(now * 0.006)); ctx.fillStyle = '#ffd54a';
+      ctx.globalAlpha = vals.bolt * (REDUCED ? 1 : 0.7 + 0.3 * Math.sin(now * 0.006)); ctx.fillStyle = '#dddddd';
       ctx.beginPath(); [[448, 18], [418, 62], [438, 62], [428, 100], [462, 50], [442, 50]].forEach(([x, y]) => ctx.lineTo(x, y)); ctx.fill();
     }
 
@@ -183,7 +183,7 @@ export function createPipFace() {
       const x = CX + p.x + Math.sin(q * 5 + p.ph) * 10, y = CY + 80 - q * 190;
       ctx.globalAlpha = Math.min(1, q * 5) * (1 - q) * 0.95;
       if (p.spark) { ctx.fillStyle = OFF; sparkle(ctx, x, y, p.size); }
-      else { ctx.fillStyle = CORAL; heart(ctx, x, y, p.size); }
+      else { ctx.fillStyle = HOT; heart(ctx, x, y, p.size); }
       ctx.fill();
     }
     ctx.globalAlpha = 1;

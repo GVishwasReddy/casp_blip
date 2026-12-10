@@ -16,7 +16,7 @@ Whenever the user gives a new standing condition or preference, append it here i
 - Stack: Vite, vanilla JS, three.js. Dev server: `npm run dev`. Build check: `npx vite build`.
 - Backend: Supabase (see `docs/BACKEND.md`), Razorpay for payments later. Until then no payment is taken and no card details are typed into the site.
 
-- Look: professional, colourful and attractive to customers; never plain, boring or "AI-made". The colour layer is `src/styles/pop.css`.
+- Look: monochrome only. Black, white and grey (R=G=B), no coral or any other hue; the one exception is Google's "G" on the sign-in button. Colorways are Black and White (ids stay `charcoal` and `cream`). Still professional and attractive to customers, never plain or "AI-made". Section blocks are styled in `src/styles/pop.css`.
 
 ## Working style
 - When the user says to use subagents, use them (split by file so they do not collide).

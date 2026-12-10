@@ -6,10 +6,10 @@ const SERVICES = {
   apple: { label: 'Apple Music', hint: 'Apple Music on your iPhone' },
 };
 const TRACKS = [
-  { title: 'Paper Lanterns', artist: 'The Slow Hours', len: 214, art: ['#ff9a3d', '#ff4f6d', '#2b1055', 20] },
-  { title: 'Night Bus Home', artist: 'Mira Vale', len: 187, art: ['#4cc2ff', '#1b2a6b', '#ffd23d', 200] },
-  { title: 'Small Orbit', artist: 'Kettle & Moon', len: 246, art: ['#2ed8a3', '#0b3b3c', '#f4f1ea', 120] },
-  { title: 'Static Bloom', artist: 'Odd Harbor', len: 201, art: ['#ff7bb5', '#7a2cff', '#ffe36b', 300] },
+  { title: 'Paper Lanterns', artist: 'The Slow Hours', len: 214, art: ['#dcdcdc', '#8a8a8a', '#262626', 20] },
+  { title: 'Night Bus Home', artist: 'Mira Vale', len: 187, art: ['#ebebeb', '#3a3a3a', '#b0b0b0', 200] },
+  { title: 'Small Orbit', artist: 'Kettle & Moon', len: 246, art: ['#cfcfcf', '#2a2a2a', '#f4f4f4', 120] },
+  { title: 'Static Bloom', artist: 'Odd Harbor', len: 201, art: ['#c4c4c4', '#555555', '#ffffff', 300] },
 ];
 const KEYS = Object.keys(SERVICES);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

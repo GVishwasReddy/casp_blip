@@ -25,7 +25,7 @@ const KEY_NICKEL = `<g class="k k-r">
 </g>`;
 const eye = (x) => `
   <g transform="translate(${x} 0)">
-    <g class="e-open"><g class="e-lid"><ellipse rx="25" ry="33" fill="#f5f5f7"/><circle class="e-pupil" r="10" fill="#0b0b0c"/></g></g>
+    <g class="e-open"><g class="e-lid"><ellipse rx="25" ry="33" fill="#f5f5f5"/><circle class="e-pupil" r="10" fill="#0b0b0b"/></g></g>
     <path class="e-happy" d="M-24 8q24-30 48 0"/>
     <path class="e-shut" d="M-23 4q23 14 46 0"/>
     <path class="e-dizzy" d="M0 0a5 5 0 0 1 10 0a11 11 0 0 1-22 0a17 17 0 0 1 34 0a23 23 0 0 1-46 0"/>
@@ -50,10 +50,10 @@ export default function mount(el) {
       </div>
       <svg class="film-keys" viewBox="-300 0 600 600" role="img" aria-label="Clasp hanging on a key ring with two keys" data-mood="awake">
         <defs>
-          <linearGradient id="fk-metal" x1="0" x2="1"><stop offset="0" stop-color="#8d8f96"/><stop offset=".45" stop-color="#e9eaee"/><stop offset="1" stop-color="#777980"/></linearGradient>
-          <linearGradient id="fk-brass" x1="0" x2="1"><stop offset="0" stop-color="#9a7430"/><stop offset=".45" stop-color="#f4d98c"/><stop offset="1" stop-color="#8a6526"/></linearGradient>
-          <linearGradient id="fk-ring" gradientUnits="userSpaceOnUse" x1="-46" x2="46"><stop offset="0" stop-color="#777980"/><stop offset=".4" stop-color="#e9eaee"/><stop offset="1" stop-color="#85878e"/></linearGradient>
-          <linearGradient id="fk-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46464c"/><stop offset="1" stop-color="#202024"/></linearGradient>
+          <linearGradient id="fk-metal" x1="0" x2="1"><stop offset="0" stop-color="#8f8f8f"/><stop offset=".45" stop-color="#eaeaea"/><stop offset="1" stop-color="#797979"/></linearGradient>
+          <linearGradient id="fk-brass" x1="0" x2="1"><stop offset="0" stop-color="#7a7a7a"/><stop offset=".45" stop-color="#dbdbdb"/><stop offset="1" stop-color="#6c6c6c"/></linearGradient>
+          <linearGradient id="fk-ring" gradientUnits="userSpaceOnUse" x1="-46" x2="46"><stop offset="0" stop-color="#797979"/><stop offset=".4" stop-color="#eaeaea"/><stop offset="1" stop-color="#878787"/></linearGradient>
+          <linearGradient id="fk-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#464646"/><stop offset="1" stop-color="#202020"/></linearGradient>
         </defs>
         <circle cx="0" cy="${PY}" r="40" fill="none" stroke="url(#fk-ring)" stroke-width="10"/>
         ${KEY_BRASS}${KEY_NICKEL}
@@ -62,14 +62,14 @@ export default function mount(el) {
           <rect class="k-metal" x="-9" y="38" width="18" height="108" rx="9"/>
           <circle cx="0" cy="150" r="15" fill="none" stroke="url(#fk-metal)" stroke-width="8"/>
           <rect x="-190" y="160" width="380" height="196" rx="58" fill="url(#fk-shell)"/>
-          <rect x="-170" y="180" width="340" height="156" rx="42" fill="#0b0b0e"/>
+          <rect x="-170" y="180" width="340" height="156" rx="42" fill="#0b0b0b"/>
           <g class="face" transform="translate(0 243)">
             ${eye(-62)}${eye(62)}
             <path class="m m-smile" d="M-18 46q18 18 36 0"/>
             <circle class="m m-o" cy="54" r="10"/>
             <path class="m m-wobble" d="M-24 54q8-10 16 0t16 0t16 0"/>
           </g>
-          <g class="zzz" fill="#f5f5f7"><text x="104" y="232" font-size="24">z</text><text x="128" y="212" font-size="32">z</text></g>
+          <g class="zzz" fill="#f5f5f5"><text x="104" y="232" font-size="24">z</text><text x="128" y="212" font-size="32">z</text></g>
         </g>
       </svg>
     </div>

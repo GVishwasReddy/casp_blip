@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export const MM = 1 / 66;
-export const COLORWAYS = { charcoal: '#2a2a2d', cream: '#efe6d6', coral: '#ff6b57' };
+export const COLORWAYS = { charcoal: '#1c1c1c', cream: '#ececec' };
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // z offsets (mm) at explode = 1, front to back
@@ -23,7 +23,7 @@ const ANCHOR = { glass: [26, 0, 5.3], screen: [26, 0, 2.4], pcb: [26, 0, 0.8], b
 
 
 // ---- procedural textures: no image files, so the detail costs nothing to download
-const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rng = (seed) => () => { seed |= 0; seed = (seed + 0x474747F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 function canvasTex(w, h, draw, aniso, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
@@ -36,9 +36,9 @@ function canvasTex(w, h, draw, aniso, srgb = true) {
 function drawBoard(x, W, H, bump) {
   const S = W / 54, r = rng(7);
   const X = (mm) => (mm + 27) * S, Y = (mm) => (13 - mm) * S;
-  x.fillStyle = bump ? '#000' : '#1a5a3f'; x.fillRect(0, 0, W, H);
+  x.fillStyle = bump ? '#000' : '#4f4f4f'; x.fillRect(0, 0, W, H);
   x.lineCap = x.lineJoin = 'round';
-  x.strokeStyle = bump ? '#fff' : '#2d8a63'; x.lineWidth = 0.22 * S;
+  x.strokeStyle = bump ? '#fff' : '#7b7b7b'; x.lineWidth = 0.22 * S;
   for (let i = 0; i < 90; i++) {
     let px = Math.round((r() * 50 - 25)), py = Math.round((r() * 22 - 11));
     x.beginPath(); x.moveTo(X(px), Y(py));
@@ -47,30 +47,30 @@ function drawBoard(x, W, H, bump) {
       px += d[0] * L; py += d[1] * L; x.lineTo(X(px), Y(py));
     }
     x.stroke();
-    x.fillStyle = bump ? '#fff' : '#c9a24a'; x.beginPath(); x.arc(X(px), Y(py), 0.45 * S, 0, 7); x.fill(); // via
+    x.fillStyle = bump ? '#fff' : '#a7a7a7'; x.beginPath(); x.arc(X(px), Y(py), 0.45 * S, 0, 7); x.fill(); // via
   }
-  x.strokeStyle = bump ? '#fff' : '#c9a24a'; x.lineWidth = 0.3 * S; x.beginPath(); // antenna meander
+  x.strokeStyle = bump ? '#fff' : '#a7a7a7'; x.lineWidth = 0.3 * S; x.beginPath(); // antenna meander
   x.moveTo(X(-26.5), Y(-4));
   for (let i = 0; i < 8; i++) { const xx = -26.5 + i * 0.65; x.lineTo(X(xx), Y(i % 2 ? -4 : 6)); x.lineTo(X(xx + 0.65), Y(i % 2 ? -4 : 6)); }
   x.stroke();
   if (bump) return;
-  x.fillStyle = '#e6e9e4'; x.strokeStyle = '#e6e9e4'; x.lineWidth = 0.12 * S;
+  x.fillStyle = '#e8e8e8'; x.strokeStyle = '#e8e8e8'; x.lineWidth = 0.12 * S;
   x.strokeRect(X(-21.8), Y(7.4), 15.6 * S, 13 * S); x.strokeRect(X(3), Y(7.2), 6.6 * S, 6.4 * S); // outlines under the big parts
   for (const [mx, my] of [[-24.5, -11], [-22.5, -11], [22, 11], [24, 11]]) { x.beginPath(); x.arc(X(mx), Y(my), 0.5 * S, 0, 7); x.stroke(); }
 }
 function drawBattery(x, W, H) {
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#565b69'); g.addColorStop(0.5, '#3f4350'); g.addColorStop(1, '#30333d');
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5b5b5b'); g.addColorStop(0.5, '#434343'); g.addColorStop(1, '#333333');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#e9ebef'; x.beginPath(); x.roundRect(W * 0.17, H * 0.17, W * 0.66, H * 0.66, 10); x.fill();
-  x.fillStyle = '#1c1f26';
+  x.fillStyle = '#ebebeb'; x.beginPath(); x.roundRect(W * 0.17, H * 0.17, W * 0.66, H * 0.66, 10); x.fill();
+  x.fillStyle = '#1f1f1f';
   const r = rng(3); for (let i = 0, bx = W * 0.5; i < 34; i++) { const w = 1 + r() * 3.4; x.fillRect(bx, H * 0.7, w, H * 0.1); bx += w + 1.5 + r() * 2; }
-  x.fillStyle = '#e0a526'; x.beginPath(); x.moveTo(W * 0.73, H * 0.27); x.lineTo(W * 0.8, H * 0.27); x.lineTo(W * 0.765, H * 0.2); x.fill(); // warning triangle
+  x.fillStyle = '#afafaf'; x.beginPath(); x.moveTo(W * 0.73, H * 0.27); x.lineTo(W * 0.8, H * 0.27); x.lineTo(W * 0.765, H * 0.2); x.fill(); // warning triangle
 }
 function drawChip(x, W, H) {
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#d9dce1'); g.addColorStop(0.5, '#b9bdc4'); g.addColorStop(1, '#cfd2d8');
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#dcdcdc'); g.addColorStop(0.5, '#bdbdbd'); g.addColorStop(1, '#d2d2d2');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   const r = rng(11); x.strokeStyle = 'rgb(255 255 255/.18)'; for (let i = 0; i < 160; i++) { x.beginPath(); const y = r() * H; x.moveTo(0, y); x.lineTo(W, y + (r() - 0.5) * 3); x.stroke(); }
-  x.fillStyle = '#2b2e35';
+  x.fillStyle = '#2e2e2e';
   x.beginPath(); x.arc(W * 0.9, H * 0.14, H * 0.05, 0, 7); x.fill();
 }
 function grainTex(aniso) {
@@ -108,24 +108,24 @@ export function createModel(screenTexture, maxAniso = 4) {
   screenTexture.anisotropy = Math.min(maxAniso, 8);
 
   const bodyMat = new THREE.MeshPhysicalMaterial({ color: COLORWAYS.charcoal, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.22 });
-  const bezelMat = bodyMat; // front follows the colorway so cream and coral read as cream and coral
+  const bezelMat = bodyMat; // front follows the colorway so white reads as white
   const glassMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, transparent: true, opacity: 0.13, depthWrite: false, envMapIntensity: 1.6 });
   bodyMat.bumpMap = grainTex(maxAniso); bodyMat.bumpScale = 0.12;
-  const pcbMat = new THREE.MeshStandardMaterial({ color: '#17503a', roughness: 0.5 });
+  const pcbMat = new THREE.MeshStandardMaterial({ color: '#474747', roughness: 0.5 });
   const boardTop = new THREE.MeshStandardMaterial({ map: canvasTex(1080, 520, (x, w, h) => drawBoard(x, w, h, false), maxAniso), bumpMap: canvasTex(1080, 520, (x, w, h) => drawBoard(x, w, h, true), maxAniso, false), bumpScale: 0.6, roughness: 0.45, metalness: 0.1 });
   const batTex = canvasTex(880, 440, drawBattery, maxAniso);
   const chipTex = canvasTex(256, 192, drawChip, maxAniso);
-  const ambMat = new THREE.MeshStandardMaterial({ color: '#c98a2b', roughness: 0.55 });
-  const whiteMat = new THREE.MeshStandardMaterial({ color: '#e8e6df', roughness: 0.6 });
-  const steelMat = new THREE.MeshStandardMaterial({ color: '#b9bec6', metalness: 1, roughness: 0.28 });
-  const redMat = new THREE.MeshStandardMaterial({ color: '#c8322b', roughness: 0.5 });
-  const blkMat = new THREE.MeshStandardMaterial({ color: '#17171a', roughness: 0.5 });
-  const modMat = new THREE.MeshStandardMaterial({ color: '#08080a', roughness: 0.7 });
-  const batMat = new THREE.MeshStandardMaterial({ color: '#3b3f4a', roughness: 0.6 });
-  const labelMat = new THREE.MeshStandardMaterial({ color: '#cfd2d8', roughness: 0.8 });
-  const chipMat = new THREE.MeshStandardMaterial({ color: '#b9bcc2', metalness: 0.9, roughness: 0.35 });
-  const goldMat = new THREE.MeshStandardMaterial({ color: '#d9b45a', metalness: 1, roughness: 0.3 });
-  const metalMat = new THREE.MeshPhysicalMaterial({ color: '#d4d7dc', metalness: 1, roughness: 0.2, clearcoat: 0.3 });
+  const ambMat = new THREE.MeshStandardMaterial({ color: '#979797', roughness: 0.55 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: '#e6e6e6', roughness: 0.6 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: '#bebebe', metalness: 1, roughness: 0.28 });
+  const redMat = new THREE.MeshStandardMaterial({ color: '#6b6b6b', roughness: 0.5 });
+  const blkMat = new THREE.MeshStandardMaterial({ color: '#171717', roughness: 0.5 });
+  const modMat = new THREE.MeshStandardMaterial({ color: '#080808', roughness: 0.7 });
+  const batMat = new THREE.MeshStandardMaterial({ color: '#3f3f3f', roughness: 0.6 });
+  const labelMat = new THREE.MeshStandardMaterial({ color: '#d2d2d2', roughness: 0.8 });
+  const chipMat = new THREE.MeshStandardMaterial({ color: '#bcbcbc', metalness: 0.9, roughness: 0.35 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: '#b8b8b8', metalness: 1, roughness: 0.3 });
+  const metalMat = new THREE.MeshPhysicalMaterial({ color: '#d7d7d7', metalness: 1, roughness: 0.2, clearcoat: 0.3 });
   // Emissive screen: black base, texture as emissiveMap, untouched by tone mapping so Blip keeps its colours.
   const screenMat = new THREE.MeshStandardMaterial({
     color: 0x000000, roughness: 0.15, emissive: 0xffffff, emissiveMap: screenTexture, emissiveIntensity: 0, toneMapped: false,
@@ -211,7 +211,7 @@ export function createModel(screenTexture, maxAniso = 4) {
   const ribbon = box(14, 0.16, 1, ambMat);
   const wires = [new THREE.Mesh(new THREE.BufferGeometry(), redMat), new THREE.Mesh(new THREE.BufferGeometry(), blkMat)];
   const guideGeo = new THREE.BufferGeometry().setFromPoints([[0, 0], ...SCREW_XY].flatMap(([gx, gy]) => [new THREE.Vector3(gx, gy, -78), new THREE.Vector3(gx, gy, 66)]));
-  const guides = new THREE.LineSegments(guideGeo, new THREE.LineDashedMaterial({ color: '#8c93a0', dashSize: 2.2, gapSize: 2.2, transparent: true, opacity: 0, depthWrite: false }));
+  const guides = new THREE.LineSegments(guideGeo, new THREE.LineDashedMaterial({ color: '#939393', dashSize: 2.2, gapSize: 2.2, transparent: true, opacity: 0, depthWrite: false }));
   guides.computeLineDistances();
 
   // the site never shows internals, and the board's USB socket pokes through the screen

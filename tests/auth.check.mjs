@@ -60,7 +60,7 @@ assert.equal((await auth.signIn('nobody@example.com', 'correct-horse')).error, (
 
 // Orders
 assert.equal((await auth.getOrder()).order, null);
-const order = { colorway: 'coral', qty: 2, city: 'Bengaluru', pincode: '560001', total: 1 };
+const order = { colorway: 'cream', qty: 2, city: 'Bengaluru', pincode: '560001', total: 1 };
 const saved = await auth.saveOrder(order);
 assert.equal(saved.ok, true);
 assert.match(saved.order.ref, /^CLASP-[A-Z2-9]{6}$/);
@@ -98,7 +98,7 @@ assert.equal((await auth.startPayment()).ok, false);
 // Supabase adapter against a stand-in client
 const { supabaseAdapter } = await import('../src/lib/supabase.js');
 const calls = [];
-const row = { ref: 'CLASP-1A2B3C4D', colorway: 'coral', qty: 2, total: 9998, city: 'Pune', pincode: '411001' };
+const row = { ref: 'CLASP-1A2B3C4D', colorway: 'cream', qty: 2, total: 9998, city: 'Pune', pincode: '411001' };
 const user = { email: 'g@example.com', user_metadata: { full_name: 'Gita' } };
 let session = null;
 const db = supabaseAdapter(Promise.resolve({
@@ -114,7 +114,7 @@ assert.equal((await db.signIn({ email: user.email, password: 'nope' })).field, '
 assert.equal(await db.currentUser(), null);
 session = { user };
 assert.deepEqual(await db.currentUser(), { email: 'g@example.com', name: 'Gita' });
-await db.saveOrder(null, { colorway: 'coral', qty: 2, city: 'Pune', pincode: '411001', total: 1 });
-assert.deepEqual(calls[0], [{ colorway: 'coral', qty: 2, city: 'Pune', pincode: '411001' }, { onConflict: 'user_id' }], 'total is never sent');
+await db.saveOrder(null, { colorway: 'cream', qty: 2, city: 'Pune', pincode: '411001', total: 1 });
+assert.deepEqual(calls[0], [{ colorway: 'cream', qty: 2, city: 'Pune', pincode: '411001' }, { onConflict: 'user_id' }], 'total is never sent');
 
 console.log('auth.check: all assertions passed');

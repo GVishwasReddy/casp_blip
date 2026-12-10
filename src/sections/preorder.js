@@ -3,9 +3,8 @@ import { get, set, subscribe } from '../state.js';
 import * as api from '../lib/api.js';
 
 const COLORWAYS = [
-  { id: 'charcoal', name: 'Charcoal', hex: '#2a2a2d' },
-  { id: 'cream', name: 'Cream', hex: '#efe6d6' },
-  { id: 'coral', name: 'Coral', hex: '#ff6b57' },
+  { id: 'charcoal', name: 'Black', hex: '#1c1c1c' },
+  { id: 'cream', name: 'White', hex: '#f2f2f2' },
 ];
 const cwName = (id) => COLORWAYS.find((c) => c.id === id)?.name ?? id;
 const STEPS = ['Account', 'Your CLASP', 'Review', 'Payment'];
@@ -173,7 +172,7 @@ function authView(mode = 'signin', email = '') {
 }
 
 function orderView(prev) {
-  if (prev) { draft = { qty: prev.qty, city: prev.city, pincode: prev.pincode }; set('colorway', prev.colorway); }
+  if (prev) { draft = { qty: prev.qty, city: prev.city, pincode: prev.pincode }; if (COLORWAYS.some((c) => c.id === prev.colorway)) set('colorway', prev.colorway); }
   const total = h('p', { id: 'po-total', class: 'po-total', 'aria-live': 'polite' });
   const qty = h('input', {
     id: 'po-qty', name: 'qty', type: 'number', min: '1', max: String(api.MAX_QTY), step: '1',
@@ -374,7 +373,7 @@ export default function mount(el) {
         h('li', {}, 'CLASP keychain device'),
         h('li', {}, 'Built-in rechargeable battery'),
         h('li', {}, 'Accessories to be confirmed'),
-        h('li', {}, 'Your choice of Charcoal, Cream or Coral')))));
+        h('li', {}, 'Your choice of Black or White')))));
 
   stepsEl = h('ol', { class: 'po-steps', 'aria-label': 'Progress' },
     ...STEPS.map((t) => h('li', {}, h('span', { class: 'po-num', 'aria-hidden': 'true' }), h('span', { class: 'po-steplbl' }, t), h('span', { class: 'po-sr' }))));

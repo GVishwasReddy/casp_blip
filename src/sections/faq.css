@@ -8,21 +8,18 @@
 
 .faq-list { display: grid; gap: 12px; max-width: 70ch; font-size: var(--t-body); }
 
-/* each question is a card with its own colour; the open one fills with it */
-.faq-item { --c: var(--c-yellow); background: var(--bg2); border-left: 10px solid var(--c); border-radius: 18px; padding-left: 20px; padding-right: 16px; transition: background .35s var(--ease), transform .35s var(--spring); }
-.faq-item:nth-child(4n+2) { --c: var(--c-pink); }
-.faq-item:nth-child(4n+3) { --c: var(--c-sky); }
-.faq-item:nth-child(4n) { --c: var(--c-mint); }
+/* each question is a card with an ink edge; the open one fills grey */
+.faq-item { --c: var(--c-yellow); background: var(--bg2); border-left: 4px solid var(--fg); border-radius: 18px; padding-left: 20px; padding-right: 16px; transition: background .35s var(--ease), transform .35s var(--spring); }
 .faq-item:hover { transform: translateX(6px); }
 .faq-item[open] { background: var(--c); }
-.faq-item[open] summary, .faq-item[open] .faq-a p { color: #16181C; }
-.faq-item[open] summary::before { background: #16181C; }
+.faq-item[open] summary, .faq-item[open] .faq-a p { color: #181818; }
+.faq-item[open] summary::before { background: #181818; }
 
 .faq-head { display: grid; align-content: start; justify-items: start; }
 .faq-blip { width: clamp(96px, 12vw, 180px); height: auto; margin-bottom: 32px; animation: faq-bob 3.2s ease-in-out infinite; }
-.faq-blip rect { fill: var(--c-mint); }
-.faq-blip path { fill: none; stroke: #16181C; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-.faq-blip .f-grin { fill: #16181C; display: none; }
+.faq-blip rect { fill: var(--fg); }
+.faq-blip path { fill: none; stroke: var(--bg); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.faq-blip .f-grin { fill: var(--bg); display: none; }
 #faq:has(details[open]) .f-smile { display: none; }
 #faq:has(details[open]) .f-grin { display: inline; }
 @keyframes faq-bob { 50% { transform: translateY(-10px) rotate(5deg); } }

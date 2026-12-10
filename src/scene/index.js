@@ -37,7 +37,7 @@ export default function init(canvas) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(1.6, 2.4, 3);
-  const rim = new THREE.DirectionalLight(0xcfe0ff, 0.4); rim.position.set(-2.5, 1.5, -2.5);
+  const rim = new THREE.DirectionalLight(0xdfdfdf, 0.4); rim.position.set(-2.5, 1.5, -2.5);
   scene.add(key, rim);
 
   // canvas CSS size is the single source of truth (excludes the scrollbar, follows orientation and visual viewport)
@@ -144,7 +144,7 @@ export default function init(canvas) {
     model.setColor(COLORWAYS[get('colorway')] || COLORWAYS.charcoal, damp(5, dt));
     exposure += ((dark ? 0.9 : 1.0) - exposure) * damp(4, dt);
     rimI += ((dark ? 0.9 : 0.35) - rimI) * damp(4, dt);
-    rim.color.lerp(tmp.set(dark ? '#9fb8d8' : '#ffffff'), kDamp);
+    rim.color.lerp(tmp.set(dark ? '#b6b6b6' : '#ffffff'), kDamp);
     key.color.lerp(white, kDamp);
     renderer.toneMappingExposure = exposure; rim.intensity = rimI;
     scene.environmentIntensity = dark ? 0.55 : 1;

@@ -22,7 +22,7 @@
 .po-mine-ref { font-size: clamp(20px, 2vw, 28px); font-weight: 700; letter-spacing: .06em; margin: 2px 0 0; overflow-wrap: anywhere; }
 
 /* ---- buttons and links (primary uses ink on accent, never white) ---- */
-.po-btn { font: inherit; font-size: var(--t-body); font-weight: 600; min-height: 48px; padding: 12px 28px; border: 0; border-radius: var(--r-pill); max-width: 100%; background: var(--accent); color: var(--on-accent, #1d1d1f); cursor: pointer; transition: transform .25s var(--ease), filter .25s var(--ease), opacity .25s var(--ease); }
+.po-btn { font: inherit; font-size: var(--t-body); font-weight: 600; min-height: 48px; padding: 12px 28px; border: 0; border-radius: var(--r-pill); max-width: 100%; background: var(--accent); color: var(--on-accent, #1d1d1d); cursor: pointer; transition: transform .25s var(--ease), filter .25s var(--ease), opacity .25s var(--ease); }
 .po-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .po-btn:active { transform: scale(.97); }
 .po-btn:disabled { opacity: .6; cursor: default; transform: none; filter: none; }
@@ -56,7 +56,7 @@ html.po-lock { overflow: hidden; padding-right: var(--po-sbw, 0); }
 [data-state=current] { color: var(--fg); font-weight: 600; }
 /* current step: yellow fill with ink numeral (AA); done: mint fill with ink */
 [data-state=current] .po-num { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-[data-state=done] .po-num { background: var(--c-mint, #5FD9A8); border-color: var(--c-mint, #5FD9A8); color: #1d1d1f; }
+[data-state=done] .po-num { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .po-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .po-steps li:not([data-state=current]) .po-steplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* four steps do not fit with every label */
 

@@ -22,9 +22,9 @@
 #film .k .k-cut { fill: none; stroke: rgba(0, 0, 0, .28); stroke-width: 3; stroke-linecap: round; }
 #film .ring-over { fill: none; stroke: url(#fk-ring); stroke-width: 10; stroke-linecap: round; }
 #film .face path, #film .face circle.m { fill: none; stroke-linecap: round; }
-#film .e-happy, #film .e-shut, #film .e-dizzy { stroke: #f5f5f7; stroke-width: 9; }
+#film .e-happy, #film .e-shut, #film .e-dizzy { stroke: #f5f5f5; stroke-width: 9; }
 #film .e-dizzy { stroke-width: 5; }
-#film .m { stroke: #ff6b57; stroke-width: 7; } /* screen is always black, so not a theme token */
+#film .m { stroke: #fff; stroke-width: 7; } /* screen is always black, so not a theme token */
 
 /* one eye style and one mouth per mood */
 #film .e-happy, #film .e-shut, #film .e-dizzy, #film .m-o, #film .m-wobble, #film .zzz { display: none; }

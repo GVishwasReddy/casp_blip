@@ -1,7 +1,7 @@
 import './hero.css';
 import { get, set, subscribe } from '../state.js';
 
-const WAYS = [['charcoal', 'Charcoal', '#2a2a2d'], ['cream', 'Cream', '#efe6d6'], ['coral', 'Coral', '#ff6b57']];
+const WAYS = [['charcoal', 'Black', '#1c1c1c'], ['cream', 'White', '#f2f2f2']];
 const FACTS = [['1.69"', 'color screen'], ['7 days', 'per charge, estimated'], ['USB-C', 'charging']];
 
 export default function mount(el) {

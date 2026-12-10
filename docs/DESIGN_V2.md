@@ -11,7 +11,7 @@ Brand Clasp, character Blip. Price Rs 4,999 incl. GST (pre-order, may change). C
 5. Hover micro-animations everywhere: buttons step on hover and press (scale .97) on click, links draw an underline, linked cards lift 2px. No card tilt. Respect prefers-reduced-motion: everything rests, nothing stays hidden.
 6. Copy: headings name things (noun), buttons are verb + object ("Reserve your Clasp"), 60-80 words per screen max, no slop words (revolutionary, seamless, supercharge, unlock, elevate, journey), no invented reviews/press/numbers/customers. All specs say "estimated". Never claim smartwatch, waterproof, or shipping dates.
 7. No violet/lavender anywhere. Accent is Coral #FF6B57 used sparingly (CTA, active state, one highlight).
-8. Both themes are first-class. Text contrast >= 4.5:1 (white on coral FAILS: use ink #1d1d1f on coral buttons in light, #000 in dark).
+8. Both themes are first-class. Text contrast >= 4.5:1. Monochrome only (see RULES.md): this overrides every accent colour named below.
 9. Tap targets >= 44px, visible focus ring, semantic landmarks, one h1.
 
 ## Look

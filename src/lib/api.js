@@ -9,7 +9,7 @@ import { supabaseAdapter } from './supabase.js';
 
 export const PRICE = 4999;
 export const MAX_QTY = 5;
-export const COLORWAYS = ['charcoal', 'cream', 'coral'];
+export const COLORWAYS = ['charcoal', 'cream'];
 
 const ok = (extra = {}) => ({ ok: true, ...extra });
 const fail = (field, error) => ({ ok: false, field, error });
