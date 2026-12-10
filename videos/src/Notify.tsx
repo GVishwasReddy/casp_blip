@@ -71,7 +71,7 @@ export const Notify: React.FC = () => {
   };
   // Blip centre moves from x=308 to x=150 on the 616px screen while scaling to 0.6.
   // Text fades before Blip slides back, so they never overlap.
-  const textA = interpolate(f, [80, 92, 136, 146], [0, 1, 1, 0], clamp);
+  const textA = interpolate(f, [91, 100, 136, 146], [0, 1, 1, 0], clamp);
   const blipShift = -158 * alert;
   const blipScale = 1 - 0.4 * alert;
 
@@ -260,7 +260,7 @@ export const Notify: React.FC = () => {
             overlay={
               <>
                 {alert > 0.05 ? (
-                  <div style={{position: "absolute", left: 178, top: 70, width: 22, height: 22, opacity: alert}}>
+                  <div style={{position: "absolute", left: 178, top: 70, width: 22, height: 22, opacity: Math.max(0, (alert - 0.7) / 0.3)}}>
                     <div style={{position: "absolute", inset: 0, borderRadius: "50%", background: CORAL}} />
                     <div
                       style={{
