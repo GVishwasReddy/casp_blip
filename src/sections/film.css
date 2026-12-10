@@ -34,24 +34,26 @@
 }
 #film .film-play:hover { background: rgba(44, 44, 46, .85); }
 
-/* Tabs: wrap on narrow screens, 44px targets. Active tab marked with a yellow bar. */
+/* Chapters: no box. One hairline per clip, as wide as the frame; the current one fills as it plays. */
 #film .film-tabs {
-  display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 24px auto 0; width: max-content; max-width: 100%;
-  padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: 22px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px auto 0;
+  width: min(100%, calc((100svh - var(--film-chrome)) * 16 / 9));
 }
 #film .film-tabs button {
-  font: inherit; font-size: var(--t-small); font-weight: 500; color: var(--fg2); min-height: 44px;
-  background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 10px 18px; cursor: pointer;
-  transition: background .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease);
+  font: inherit; font-size: var(--t-small); font-weight: 500; line-height: 1.35; text-align: left; color: var(--fg2);
+  min-height: 44px; padding: 0 0 4px; background: none; border: 0; cursor: pointer;
+  display: flex; flex-direction: column; gap: 14px; transition: color .35s var(--ease);
 }
-#film .film-tabs button:hover { color: var(--fg); }
-#film .film-tabs button[aria-selected="true"] {
-  background: var(--surface); color: var(--fg); border-color: var(--line); font-weight: 600;
-  box-shadow: inset 0 -3px 0 var(--c-yellow, #FFC83D);
+#film .film-tabs button:hover, #film .film-tabs button[aria-selected="true"] { color: var(--fg); }
+#film .film-bar { display: block; width: 100%; height: 2px; background: var(--line); overflow: hidden; transition: background .35s var(--ease); }
+#film .film-tabs button:hover .film-bar { background: var(--line-strong); }
+#film .film-bar::after {
+  content: ""; display: block; height: 100%; background: var(--fg);
+  transform: scaleX(var(--clip, 0)); transform-origin: left;
 }
 
 @media (min-width: 2000px) {
-  #film .film-tabs button { font-size: clamp(16px, 1vw, 26px); padding: 14px 26px; }
+  #film .film-tabs button { font-size: clamp(16px, 1vw, 26px); }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   #film { --film-chrome: 150px; }
@@ -59,10 +61,10 @@
   #film .film-eyebrow { margin-bottom: 6px; }
   #film .film-tabs { margin-top: 12px; }
 }
-@media (max-width: 480px) {
-  #film .film-tabs button { padding-inline: 12px; }
+@media (max-width: 600px) {
+  #film .film-tabs { grid-template-columns: repeat(2, 1fr); row-gap: 8px; width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #film .film-play, #film .film-tabs button { transition: none; }
+  #film .film-play, #film .film-tabs button, #film .film-bar { transition: none; }
 }

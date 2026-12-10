@@ -18,11 +18,11 @@ export default function mount(el) {
         <h2>Alive on your keys.</h2>
       </div>
       <div class="film-frame" role="tabpanel" id="film-panel" aria-labelledby="film-tab-moods">
-        <video muted playsinline loop preload="none" poster="${CLIPS[0].poster}"></video>
+        <video muted playsinline preload="none" poster="${CLIPS[0].poster}"></video>
         <button type="button" class="film-play" aria-label="Pause video">${ICON_PAUSE}</button>
       </div>
       <div class="film-tabs" role="tablist" aria-label="Film clips">
-        ${CLIPS.map((c, i) => `<button type="button" role="tab" id="film-tab-${c.id}" aria-controls="film-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${c.label}</button>`).join('')}
+        ${CLIPS.map((c, i) => `<button type="button" role="tab" id="film-tab-${c.id}" aria-controls="film-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="film-bar" aria-hidden="true"></span>${c.label}</button>`).join('')}
       </div>
     </div>`;
 
@@ -54,6 +54,7 @@ export default function mount(el) {
     tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
     panel.setAttribute('aria-labelledby', tabs[i].id);
     video.poster = CLIPS[i].poster;
+    tabs.forEach((t) => t.style.removeProperty('--clip'));
     video.removeAttribute('src');
     video.load();
     sync();
@@ -68,6 +69,14 @@ export default function mount(el) {
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? CLIPS.length - 1 : (current + step + CLIPS.length) % CLIPS.length;
     select(next, true);
   });
+
+  // The selected chapter's line fills with the clip, then the next one starts.
+  const tick = () => {
+    tabs[current].style.setProperty('--clip', video.currentTime / video.duration || 0);
+    if (!video.paused) requestAnimationFrame(tick);
+  };
+  video.addEventListener('play', tick);
+  video.addEventListener('ended', () => select((current + 1) % CLIPS.length));
 
   playBtn.addEventListener('click', () => { playing = !playing; setPlayBtn(); sync(); });
   reduce.addEventListener?.('change', (e) => { playing = !e.matches; setPlayBtn(); sync(); });
