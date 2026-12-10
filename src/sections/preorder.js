@@ -72,8 +72,9 @@ function formView(id, title, scroll, foot, onsubmit) {
   return form;
 }
 
-const who = () => h('p', { class: 'po-who' }, `Signed in as ${get('user')?.name}. `,
-  h('button', { type: 'button', class: 'po-link', onclick: signOutNow }, 'Sign out'));
+const who = () => h('div', { class: 'po-who' },
+  h('p', {}, 'Signed in as ', h('strong', {}, get('user')?.name)),
+  h('button', { type: 'button', class: 'po-btn po-btn--ghost po-signout', onclick: signOutNow }, 'Sign out'));
 
 const summary = (o) => h('dl', { class: 'po-summary' },
   h('dt', {}, 'Colorway'), h('dd', {}, cwName(o.colorway)),
