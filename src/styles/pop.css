@@ -2,6 +2,8 @@
 main{z-index:auto}
 /* optional section backdrop (--light); it sits under the #stage canvas so it never washes over the 3D device */
 :is(#pip,#music,#colors,#faq){position:relative}
+#music{--light:linear-gradient(var(--bg2),var(--bg2))}
+#faq{--light:linear-gradient(var(--bg2),var(--bg2))}
 :is(#pip,#music,#colors,#faq)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--light)}
 
 /* Blip section: feature rows become solid grey cards, under the expression cards */
@@ -23,8 +25,8 @@ main{z-index:auto}
 @media (prefers-reduced-motion:reduce){#pip .pip-features li{transition:none}#pip .pip-features li:hover{transform:none}}
 
 /* pre-order: one solid inverted block, so the offer cannot be missed */
-:root[data-theme=light] #preorder{--bg:#0A0A0A;--bg2:#1F1F1F;--fg:#FFFFFF;--fg2:#BDBDBD;--line:#333333;--line-strong:#777777;--accent:#FFFFFF;--accent-press:#DDDDDD;--on-accent:#0A0A0A}
-:root[data-theme=dark] #preorder{--bg:#F2F2F2;--bg2:#E2E2E2;--fg:#111111;--fg2:#444444;--line:#CCCCCC;--line-strong:#777777;--accent:#111111;--accent-press:#333333;--on-accent:#FFFFFF}
+:root[data-theme=light] #preorder{--bg:#141413;--bg2:#232322;--fg:#F4F3EF;--fg2:#B9B8B3;--line:#33332F;--line-strong:#75746F;--accent:#F4F3EF;--accent-press:#D5D4CF;--on-accent:#141413}
+:root[data-theme=dark] #preorder{--bg:#E5E4DF;--bg2:#D5D4CF;--fg:#141413;--fg2:#44433F;--line:#C0BFBA;--line-strong:#75746F;--accent:#141413;--accent-press:#353533;--on-accent:#F4F3EF}
 #preorder{--po-line:color-mix(in srgb,var(--fg) 55%,var(--bg));background:var(--bg);color:var(--fg)}
 
 /* moment cards under the key ring */

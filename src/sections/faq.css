@@ -8,8 +8,11 @@
 
 .faq-list { display: grid; gap: 12px; max-width: 70ch; font-size: var(--t-body); }
 
-/* each question is a card with an ink edge; the open one fills grey */
-.faq-item { --c: var(--c-yellow); background: var(--bg2); border-left: 4px solid var(--fg); border-radius: 18px; padding-left: 20px; padding-right: 16px; transition: background .35s var(--ease), transform .35s var(--spring); }
+/* each question is a card with a grey edge, light to dark; the open one fills with it */
+.faq-item { --c: var(--c-yellow); background: var(--surface); border-left: 10px solid var(--c); border-radius: 18px; padding-left: 20px; padding-right: 16px; transition: background .35s var(--ease), transform .35s var(--spring); }
+.faq-item:nth-child(4n+2) { --c: var(--c-pink); }
+.faq-item:nth-child(4n+3) { --c: var(--c-sky); }
+.faq-item:nth-child(4n) { --c: var(--c-mint); }
 .faq-item:hover { transform: translateX(6px); }
 .faq-item[open] { background: var(--c); }
 .faq-item[open] summary, .faq-item[open] .faq-a p { color: #181818; }

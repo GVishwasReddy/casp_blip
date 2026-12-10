@@ -4,7 +4,7 @@
 @media (min-width: 900px) { .mu { grid-template-columns: 1fr minmax(320px, 440px); } }
 .mu h2 { margin: 0 0 16px; }
 .mu .lead { margin: 0 0 28px; max-width: 34ch; }
-.mu-seg { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-pill); max-width: 100%; }
+.mu-seg { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-pill); max-width: 100%; }
 .mu-seg button { font: inherit; font-weight: 500; color: var(--fg2); background: transparent; border: 1px solid transparent; border-radius: var(--r-pill); min-height: 44px; padding: 10px 20px; cursor: pointer; transition: color .3s var(--ease), background .3s var(--ease); }
 .mu-seg button[aria-checked=true] { color: var(--bg); background: var(--fg); }
 .mu-seg button:focus-visible, .mu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -12,7 +12,7 @@
 .mu-demo { margin: 8px 0 0; font-size: 13px; color: var(--fg2); }
 
 .mu-list { display: grid; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; max-width: 44ch; }
-.mu-list button { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; width: 100%; padding: 10px 14px; font: inherit; text-align: left; color: var(--fg); background: var(--bg2); border: 0; border-radius: 14px; cursor: pointer; transition: transform .3s var(--spring), background .3s var(--ease); }
+.mu-list button { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; width: 100%; padding: 10px 14px; font: inherit; text-align: left; color: var(--fg); background: var(--surface); border: 0; border-radius: 14px; cursor: pointer; transition: transform .3s var(--spring), background .3s var(--ease); }
 .mu-list button:hover { transform: translateX(6px); }
 .mu-list button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .mu-list i { grid-row: span 2; width: 40px; height: 40px; border-radius: 10px; background: var(--a); box-shadow: inset 0 0 0 1px var(--line-strong); }

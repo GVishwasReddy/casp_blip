@@ -4,8 +4,8 @@
   "description": "CLASP is a keychain device with a color screen that shows phone notifications.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#f4f3ef",
+  "theme_color": "#f4f3ef",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]

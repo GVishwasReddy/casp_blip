@@ -9,10 +9,10 @@
 :root { transition: --tint .6s var(--ease); }
 
 /* the device side takes a shade that contrasts with the chosen colorway (same pairs as the hero stage) */
-@property --stage { syntax: '<color>'; inherits: true; initial-value: #E8E8E8; }
-html #colors { --stage: #E8E8E8; transition: --stage .6s var(--ease);
+@property --stage { syntax: '<color>'; inherits: true; initial-value: #DBDAD5; }
+html #colors { transition: --stage .6s var(--ease);
   --light: linear-gradient(var(--stage), var(--stage)); }
-html #colors[data-way=cream] { --stage: #1A1A1A; }
+html #colors[data-way=cream] { --stage: var(--stage-alt); }
 
 #colors {
   --t-body: clamp(17px, calc(13px + .3vw), 26px);
@@ -26,7 +26,7 @@ html #colors[data-way=cream] { --stage: #1A1A1A; }
 
 @media (min-aspect-ratio: 6/5) {
   #colors { min-height: 100svh; display: grid; align-content: center; }
-  html #colors { --light: linear-gradient(90deg, transparent 50%, var(--stage) 50%); }
+  html #colors { --light: radial-gradient(25% 45% at 75% 50%, color-mix(in srgb, var(--stage), #fff 22%), transparent 100%), linear-gradient(90deg, transparent 50%, var(--stage) 50%); }
   .colors-wrap { padding-top: 0; margin-left: var(--sx); }
   .colors-copy { width: min(100%, calc(50vw - var(--sx) - var(--gut))); }
 }
