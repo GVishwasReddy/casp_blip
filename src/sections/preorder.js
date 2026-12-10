@@ -182,7 +182,7 @@ function orderView(prev) {
   });
   const recalc = () => {
     const r = api.validateQty(qty.value);
-    total.textContent = r.ok ? `Total ${fmt(r.value * api.PRICE)} incl. GST` : '';
+    total.replaceChildren(...(r.ok ? [h('span', {}, 'Total '), h('span', {}, `${fmt(r.value * api.PRICE)} incl. GST`)] : []));
   };
   const bump = (d) => () => {
     qty.value = String(Math.min(api.MAX_QTY, Math.max(1, (parseInt(qty.value, 10) || 1) + d)));
@@ -200,14 +200,14 @@ function orderView(prev) {
           h('input', { type: 'radio', name: 'colorway', value: c.id, checked: get('colorway') === c.id, onchange: () => set('colorway', c.id) }),
           h('i', { class: 'po-dot', style: `background:${c.hex}`, 'aria-hidden': 'true' }),
           h('span', {}, c.name))))),
-      h('div', { class: 'po-field' },
-        h('label', { for: 'po-qty' }, 'Quantity'),
+      h('div', { class: 'po-field po-qtyrow' },
+        h('div', {},
+          h('label', { for: 'po-qty' }, 'Quantity'),
+          h('p', { class: 'po-hint' }, `${fmt(api.PRICE)} each incl. GST (pre-order price)`)),
         h('div', { class: 'po-qty' },
           h('button', { type: 'button', 'aria-label': 'Decrease quantity', onclick: bump(-1) }, '−'),
           qty,
           h('button', { type: 'button', 'aria-label': 'Increase quantity', onclick: bump(1) }, '+')),
-        h('p', { class: 'po-hint' }, `${fmt(api.PRICE)} each incl. GST (pre-order price)`),
-        total,
         h('p', { class: 'po-err', id: 'po-err-qty', 'aria-live': 'polite' })),
       h('div', { class: 'po-field' },
         h('label', { for: 'po-city' }, 'Shipping city'),
@@ -218,7 +218,7 @@ function orderView(prev) {
         h('p', { class: 'po-err', id: 'po-err-city', 'aria-live': 'polite' })),
       field('pincode', 'Pincode', { type: 'text', inputmode: 'numeric', autocomplete: 'postal-code', maxlength: '6', required: true, value: draft.pincode }),
     ],
-    [h('button', { type: 'submit', class: 'po-btn' }, 'Continue to review'), h('p', { class: 'po-fine' }, NOTE)],
+    [total, h('button', { type: 'submit', class: 'po-btn' }, 'Continue to review'), h('p', { class: 'po-fine' }, NOTE)],
     (e) => {
       e.preventDefault();
       const f = e.currentTarget;

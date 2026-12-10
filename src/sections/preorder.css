@@ -50,17 +50,13 @@ html.po-lock { overflow: hidden; padding-right: var(--po-sbw, 0); }
 .po-close:hover { background: var(--bg2); }
 .po-close:active { transform: scale(.97); }
 
-.po-steps { display: flex; align-items: center; gap: 8px; list-style: none; padding: 20px 24px 4px; font-size: var(--t-small); color: var(--fg2); }
-.po-steps li { display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; }
-.po-steps li + li::before { content: ""; flex: 0 1 32px; min-width: 8px; height: 1px; background: var(--po-line); }
-.po-num { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: var(--r-pill); border: 1px solid var(--po-line); font-size: 13px; font-weight: 600; }
+.po-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 16px 24px 0; margin-bottom: 0; font-size: 13px; color: var(--fg2); }
+.po-steps + .po-body { margin-top: 12px; border-top: 1px solid var(--line); }
+.po-steps li { border-top: 2px solid var(--line); padding-top: 8px; white-space: nowrap; min-width: 0; }
+.po-steps li:is([data-state=current], [data-state=done]) { border-top-color: var(--fg); }
+.po-num { display: none; }
 [data-state=current] { color: var(--fg); font-weight: 600; }
-/* current step: yellow fill with ink numeral (AA); done: mint fill with ink */
-[data-state=current] .po-num { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-[data-state=done] .po-num { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .po-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.po-steps li:not([data-state=current]) .po-steplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* four steps do not fit with every label */
-
 .po-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .po-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .po-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px 24px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
@@ -70,10 +66,12 @@ html.po-lock { overflow: hidden; padding-right: var(--po-sbw, 0); }
 .po-h3 { font-size: clamp(24px, calc(1.2vw + 12px), 40px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 0 0 16px; overflow-wrap: anywhere; }
 .po-h3:focus { outline: none; }
 .po-who { font-size: var(--t-small); color: var(--fg2); margin: 0 0 20px; }
-div.po-who { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 16px; border-bottom: 1px solid var(--line); }
+div.po-who { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
 .po-who p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.po-who strong { display: block; color: var(--fg); font-weight: 600; }
-.po-signout { flex: none; min-height: 44px; padding: 8px 16px; font-size: var(--t-small); }
+.po-who strong { color: var(--fg); font-weight: 600; }
+/* The drawer title and the progress bar already name this step; the heading stays for screen readers and focus. */
+#po-order .po-h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.po-signout { flex: none; min-height: 44px; padding: 8px 14px; font-size: var(--t-small); }
 
 .po-tabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 20px; border: 1px solid var(--po-line); border-radius: var(--r-pill); }
 .po-tab { flex: 1; min-width: 0; font: inherit; font-size: var(--t-small); font-weight: 500; min-height: 44px; color: var(--fg); background: transparent; border: 0; border-radius: var(--r-pill); padding: 0 12px; cursor: pointer; transition: background .25s var(--ease), color .25s var(--ease); }
@@ -104,7 +102,11 @@ div.po-who { display: flex; align-items: center; justify-content: space-between;
 .po-qty button:active { transform: scale(.97); }
 .po-field .po-qty input[type=number] { width: 72px; min-height: 44px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
 .po-qty input::-webkit-outer-spin-button, .po-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.po-total { font-size: var(--t-body); font-weight: 600; margin: 0; min-height: 1.5em; }
+.po-field.po-qtyrow { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+.po-qtyrow > div:first-child { display: contents; }
+.po-qtyrow .po-qty { grid-area: 1 / 2; }
+.po-qtyrow .po-hint, .po-qtyrow .po-err { grid-column: 1 / -1; }
+.po-total { display: flex; justify-content: space-between; gap: 12px; font-size: var(--t-body); font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
 .po-total:empty { display: none; }
 
 .po-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; font-size: var(--t-small); color: var(--fg); margin: 16px 0 4px; cursor: pointer; }
@@ -124,14 +126,14 @@ div.po-who { display: flex; align-items: center; justify-content: space-between;
   .po-sheet { top: auto; left: 0; width: 100%; height: auto; max-height: min(92dvh, var(--po-vh, 92dvh)); bottom: var(--po-kb, 0px); border-left: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; transform: translateY(100%); padding-bottom: env(safe-area-inset-bottom); }
   .is-open .po-sheet { transform: none; }
   .po-head { padding: 16px 16px 0 20px; padding-left: max(20px, env(safe-area-inset-left)); }
-  .po-steps { padding: 14px 20px 0; padding-left: max(20px, env(safe-area-inset-left)); }
+  .po-steps { padding: 12px 20px 0; padding-left: max(20px, env(safe-area-inset-left)); }
   .po-scroll { padding: 16px 20px; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
   .po-foot { padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .po-foot { flex-direction: row; flex-wrap: wrap; }
   .po-foot .po-btn { width: auto; flex: 1 1 160px; }
-  .po-foot .po-fine { flex-basis: 100%; }
+  .po-foot .po-fine, .po-foot .po-total { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .po-sheet, .po-backdrop, .po-btn, .po-close, .po-qty button, .po-tab { transition: none; }
