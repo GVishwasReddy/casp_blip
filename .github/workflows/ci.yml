@@ -15,4 +15,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node tests/auth.check.mjs
+      - run: node tests/rig.check.mjs
+      - run: node tests/swing.check.mjs
       - run: npx vite build

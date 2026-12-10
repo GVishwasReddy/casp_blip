@@ -40,7 +40,7 @@ async function launchWithWebGL() {
 }
 
 const { browser, args: glArgs } = await launchWithWebGL();
-const sectionIds = ['hero', 'pip', 'explode', 'colors', 'preorder', 'faq'];
+const sectionIds = ['hero', 'pip', 'music', 'film', 'explode', 'colors', 'preorder', 'faq'];
 
 const openContexts = [];
 async function newPage(theme, vp) {
