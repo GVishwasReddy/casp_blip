@@ -8,7 +8,7 @@ Apple-like: huge calm type, generous whitespace, one accent (Coral #FF6B57), no 
 ## Architecture (vanilla JS + Vite + three.js, no framework)
 - index.html: nav + <main> with one <section id=...> per module + footer
 - src/styles/tokens.css  (theme variables; ONLY place colors live)  src/styles/base.css
-- src/state.js  tiny store: get/set/subscribe. Keys: theme('light'|'dark'), colorway('charcoal'|'cream'|'coral'), mood('happy'|'sleepy'|'alert'), explode(0..1), user(null|{email,name})
+- src/state.js  tiny store: get/set/subscribe. Keys: theme('light'|'dark'), colorway('charcoal'|'cream', shown as Black and White), mood('happy'|'sleepy'|'alert'), explode(0..1), user(null|{email,name})
 - src/scene/index.js  ONE shared fixed full-viewport three.js canvas (#stage) behind the page. Procedural keychain model (rounded body, screen plane w/ canvas-texture face of Blip, ring, lanyard loop). Reads state; scroll-driven camera via CSS var --p (0..1 page progress) set in main.js. Must degrade to a static image/CSS if WebGL fails.
 - Each section = src/sections/<name>.js exporting default mount(el) + its own src/sections/<name>.css imported by the module. Sections only touch their own files + state.js.
 - Auth/pre-order is MOCK ONLY: localStorage, no backend, no real payment. Show a clear "Pre-order reservation, no payment taken" note. Validate email, password >= 8 chars. Never log passwords; store a salted SHA-256 via crypto.subtle (still mock).

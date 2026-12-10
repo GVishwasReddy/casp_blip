@@ -9,7 +9,7 @@
 }
 #pip .pip { position: relative; margin: 0; max-width: none; padding-top: calc(38svh + 16px); }
 #pip .pip-copy { max-width: 100%; font-size: var(--t-body); }
-#pip h2 { margin-bottom: 20px; font-size: min(128px, max(var(--fs-h2), 3vw)); }
+#pip h2 { margin-bottom: 20px; font-size: var(--fs-h2); }
 #pip .lead { margin-bottom: 40px; font-size: var(--t-lead); max-width: 34ch; }
 
 @media (min-aspect-ratio: 6/5) {
@@ -18,64 +18,20 @@
   #pip .pip-copy { max-width: min(70ch, calc(50vw - var(--sx) - var(--gut))); }
 }
 
-/* Mood radiogroup: full-width 3-column segmented control on narrow, 44px+ targets */
-.pip-seg {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; width: 100%; max-width: 420px;
-  background: var(--bg2); border: 1px solid var(--line); border-radius: 999px;
+/* expression cards */
+.pip-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pip-face {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 10px 14px; min-width: 0;
+  font: inherit; text-align: left; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+  transition: border-color .25s var(--ease);
 }
-.pip-seg button {
-  font: inherit; font-size: var(--t-small); font-weight: 500; color: var(--fg2);
-  background: transparent; border: 1px solid transparent; border-radius: 999px;
-  min-height: 44px; padding: 10px 8px; cursor: pointer; min-width: 0;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  transition: background .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease), transform .2s var(--ease);
-}
-.pip-seg button:hover { color: var(--fg); transform: translateY(-1px); }
-.pip-seg button:active { transform: scale(.97); }
-.pip-seg button[aria-checked="true"] {
-  background: var(--surface); color: var(--fg); border-color: var(--line); font-weight: 600;
-  box-shadow: inset 0 -3px 0 var(--mood-cur, var(--c-yellow, #FFC83D));
-}
-.pip-seg[data-mood=sleepy] { --mood-cur: var(--mood-sleepy, var(--c-sky, #7CC8FF)); }
-.pip-seg[data-mood=alert] { --mood-cur: var(--mood-alert, var(--c-pink, #FF7AB6)); }
-.pip-seg .dot {
-  width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none;
-  transition: background .35s var(--ease), transform .35s var(--ease);
-}
-.pip-seg button[aria-checked="true"] .dot { background: var(--mood-cur, var(--c-yellow, #FFC83D)); transform: scale(1.2); }
-
-.pip-caption {
-  margin-top: 20px; min-height: 2.6em; font-size: clamp(18px, calc(12px + .6vw), 30px);
-  color: var(--fg); letter-spacing: -.01em; max-width: 30ch;
-}
-
-/* Action buttons: wrap cleanly, each >= 44px */
-.pip-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.pip-btn {
-  font: inherit; font-size: var(--t-small); font-weight: 600; color: var(--fg);
-  background: var(--bg); border: 1px solid var(--line); border-radius: 999px;
-  min-height: 44px; padding: 10px 20px; cursor: pointer; max-width: 100%;
-  transition: transform .2s var(--ease), background .3s var(--ease), border-color .3s var(--ease);
-}
-.pip-btn:hover { transform: translateY(-2px); border-color: var(--fg2); }
-.pip-btn:active { transform: scale(.97); }
-
-/* Demo meters */
-.pip-meters { margin-top: 32px; display: grid; gap: 12px; width: 100%; max-width: 420px; }
-.pip-demo {
-  font-size: var(--t-small); font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--fg2);
-}
-.pip-meter { display: grid; grid-template-columns: minmax(64px, 88px) minmax(0, 1fr); align-items: center; gap: 16px; font-size: var(--t-small); color: var(--fg2); }
-.pip-meter i {
-  display: block; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden;
-}
-.pip-meter b {
-  display: block; height: 100%; width: 100%; background: var(--c-yellow, #FFC83D);
-  transform-origin: left center; transform: scaleX(0);
-  transition: transform .6s var(--ease);
-}
-.pip-meter[data-meter=energy] b { background: var(--c-mint, #5FD9A8); }
+.pip-face:hover { border-color: var(--line-strong); }
+.pip-face:active { transform: scale(.98); }
+.pip-face[aria-pressed="true"] { border-color: var(--fg); background: var(--surface-2); }
+.pip-face svg { width: 100%; height: auto; margin-bottom: 8px; }
+.pip-face b { font-size: var(--t-body); font-weight: 600; padding-left: 4px; }
+.pip-face span { font-size: var(--t-small); line-height: 1.35; color: var(--fg2); padding-left: 4px; }
+@media (max-width: 520px) { .pip-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .pip-face { padding: 6px 6px 10px; } .pip-face b, .pip-face span { font-size: 13px; padding-left: 0; } }
 
 /* Feature list */
 .pip-features { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 0; }
@@ -110,19 +66,23 @@
 .pip-toast p { font-size: var(--t-small); color: var(--fg); }
 .pip-toast::before {
   content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--mood-alert, var(--c-pink, #FF7AB6)); margin-right: 8px; vertical-align: middle;
+  background: var(--fg); margin-right: 8px; vertical-align: middle;
 }
 
 @media (max-aspect-ratio: 6/5) { /* stacked layout: device sits at the top, so the toast rises from the bottom */
   .pip-toast { top: auto; bottom: calc(var(--gut, 16px) + env(safe-area-inset-bottom)); transform: translateY(120%); }
 }
-@media (max-width: 520px) {
-  .pip-seg button { font-size: 14px; padding-inline: 4px; gap: 6px; }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .pip-seg button, .pip-seg .dot, .pip-btn, .pip-meter b, .pip-toast, .pip-toast.is-on {
+  .pip-face, .pip-toast, .pip-toast.is-on {
     transition: none;
   }
-  .pip-seg button:hover, .pip-btn:hover, .pip-seg button:active, .pip-btn:active { transform: none; }
+  .pip-face:hover, .pip-face:active { transform: none; }
+}
+
+@media (max-aspect-ratio: 6/5) { /* stacked: solid sheet over the fixed device */
+  #pip .pip-copy { margin: 0 calc(-1 * var(--gut)); padding: 24px var(--gut) 0; max-width: none; background: var(--bg); }
+  /* one swipeable row, so the device and the expression you tap are on screen together */
+  .pip-faces { display: flex; overflow-x: auto; padding: 4px; scroll-padding: 4px; scroll-snap-type: x proximity; }
+  .pip-face { flex: 0 0 clamp(108px, 28%, 180px); scroll-snap-align: start; }
 }

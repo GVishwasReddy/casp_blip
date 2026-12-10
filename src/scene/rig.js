@@ -1,10 +1,10 @@
 // Section rig: pure function mapping (section, canvas CSS size) to camera + device pose. No three import, no DOM.
 //
 // Layout is solved in CSS pixels from the canvas size, never from a fixed fraction of the viewport width:
-//   wide  (w >= 900, the CSS breakpoint where copy goes two-column): device centred in the text-free area
-//         between the copy column and the .wrap right edge, so it stops growing on TV / 4K / ultrawide.
-//   stack (w < 900, not landscape phone): device parked in the top band (below the nav, above 38% of the
-//         height) in hero/pip/colors, where the copy starts below it.
+//   wide  (aspect >= 1.2, the CSS switch to two columns): device centred in the text-free area beside the
+//         copy column; it stays put while its sections are on screen and leaves with them (shiftFor).
+//   stack (aspect < 1.2): device in the section's top band (above 38% of the height) in hero/pip/colors,
+//         scrolling with that section so the copy never covers it.
 //   land  (aspect > 1.6 and h < 500, phone landscape): small, in the right 40%.
 //   off   (film, preorder, faq; and explode when not wide): scale ~0 and far outside the frustum.
 //
@@ -16,7 +16,6 @@ export const FOV_HALF = (16 * Math.PI) / 180;
 const TAN = Math.tan(FOV_HALF);
 export const D = 6;
 export const NAV = 60;
-export const BREAK = 900; // keep in sync with the css (max-width:899px) stacked layout
 export const BBOX = { y0: -0.27, y1: 0.65 }; // device y extent at scale 1
 const BOX_CY = (BBOX.y0 + BBOX.y1) / 2;
 const BOX_H = BBOX.y1 - BBOX.y0;
@@ -25,21 +24,21 @@ const OFF_X = 3; // in half-widths of the viewport
 const TINY = 0.0001;
 
 // wideOnly: the copy is full width and vertically centred when stacked, so there is no text-free band; go off-frame there.
-// foot = horizontal footprint in device widths (tile ring 1.2, exploded side view 1.4), rot = pose, tiles = ring allowed
+// foot = horizontal footprint in device widths (margin 1.2), rot = pose
 export const ANCHORS = {
-  hero: { on: true, foot: 1.2, tiles: 1, rot: { x: 0, y: -0.35, z: 0 } },
-  pip: { on: true, foot: 1.2, tiles: 0.7, rot: { x: 0, y: 0, z: 0 } },
+  hero: { on: true, foot: 1.2, rot: { x: 0, y: -0.35, z: 0 } },
+  pip: { on: true, foot: 1.2, rot: { x: 0, y: 0, z: 0 } },
   film: { on: false },
   music: { on: false },
-  explode: { on: true, wideOnly: true, foot: 1.75, tiles: 0, rot: { x: 0.2, y: -0.95, z: 0.04 } },
-  colors: { on: true, foot: 1, tiles: 0, rot: { x: 0, y: 0, z: 0 } },
+  explode: { on: true, wideOnly: true, foot: 1.2, rot: { x: 0.1, y: -0.5, z: 0 } },
+  colors: { on: true, foot: 1, rot: { x: 0, y: 0, z: 0 } },
   preorder: { on: false },
   faq: { on: false },
 };
 
 export function layoutFor(w, h) {
   if (w / h > 1.6 && h < 500) return 'land';
-  return w >= BREAK ? 'wide' : 'stack';
+  return w / h >= 1.2 ? 'wide' : 'stack'; // keep in sync with the css aspect-ratio queries
 }
 
 // The screen box (px) the device must fit in, plus its footprint.
@@ -51,12 +50,12 @@ function boxFor(layout, id, w, h) {
   let x0, x1, y0, y1;
   if (layout === 'wide') {
     x0 = wrapL + (exp ? Math.min(0.45 * wrapW, 520) + 16 : 0.52 * wrapW);
-    x1 = Math.min(w - gut / 2, wrapL + wrapW * 1.06) - (exp ? 170 : 0); // explode leaves room for leader labels
+    x1 = Math.min(w - gut / 2, wrapL + wrapW * 1.06);
     y0 = NAV + 8; y1 = h - 24;
   } else if (layout === 'land') {
     x0 = w * 0.6; x1 = w - 20; y0 = NAV; y1 = h - 8;
   } else {
-    x0 = w * 0.2; x1 = w * 0.8; y0 = NAV + 8; y1 = h * (exp ? 0.34 : 0.38);
+    x0 = w * 0.08; x1 = w * 0.92; y0 = NAV + 8; y1 = h * 0.38;
   }
   const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
   const fitH = layout === 'land' ? 0.8 : layout === 'wide' ? 0.8 : 0.94; // keep headroom for float and drag pitch
@@ -76,7 +75,7 @@ export function createRig() {
       const zero = { x: 0, y: 0, z: 0 };
       const base = { cam: { x: 0, y: 0, z: D }, look: { ...zero } };
       const layout = layoutFor(w, h);
-      if (!spec.on || (spec.wideOnly && layout !== 'wide')) return { ...base, pos: { x: OFF_X * D * TAN * (w / h), y: 0, z: 0 }, rot: { ...zero }, scale: TINY, tiles: 0 };
+      if (!spec.on || (spec.wideOnly && layout !== 'wide')) return { ...base, pos: { x: OFF_X * D * TAN * (w / h), y: 0, z: 0 }, rot: { ...zero }, scale: TINY };
       const { cx, cy, px } = boxFor(layout, id, w, h);
       const k = (2 * D * TAN) / h; // world units per CSS px at the z = 0 plane
       const scale = px * k;
@@ -85,10 +84,19 @@ export function createRig() {
         pos: { x: (cx - w / 2) * k, y: (h / 2 - cy) * k - BOX_CY * scale, z: 0 },
         rot: { ...spec.rot },
         scale,
-        tiles: layout === 'wide' ? spec.tiles : 0, // ring is wide-layout only
       };
     },
   };
+}
+
+// Is the device shown in this section at this layout?
+export const isOn = (id, layout) => !!ANCHORS[id]?.on && (layout === 'wide' || !ANCHORS[id].wideOnly);
+
+// CSS px to move the device down by, so it never sits over a neighbouring section.
+// rect = deviceRect at rest; top/bottom = viewport edges of the section(s) it belongs to.
+export function shiftFor(layout, rect, top, bottom) {
+  if (layout === 'stack') return top; // lives in the section's top band
+  return Math.min(Math.max(0, top - rect.t), bottom - 16 - rect.b);
 }
 
 // Device bounding box in CSS px for a target (at scale and pos, ignoring tilt). For tests and debugging.

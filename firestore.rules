@@ -2,7 +2,7 @@ rules_version = '2';
 
 // CLASP pre-order reservations. One document per account: orders/{uid}.
 // The browser computes nothing the server trusts: every field is checked here.
-// Keep PRICE, MAX_QTY and the colorways in step with src/lib/api.js, colors.js and preorder.js.
+// Keep PRICE, MAX_QTY and the colorways in step with src/lib/api.js, colors.js and preorder.js. City and pincode matching is enforced in api.js only (the client); the rules check the pincode format.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -18,7 +18,7 @@ service cloud.firestore {
         && d.keys().hasAll(['uid', 'email', 'colorway', 'qty', 'total', 'city', 'pincode', 'ref', 'createdAt', 'updatedAt'])
         && d.uid == uid
         && d.email == request.auth.token.email
-        && d.colorway in ['charcoal', 'cream', 'coral']
+        && d.colorway in ['charcoal', 'cream']
         && d.qty is int && d.qty >= 1 && d.qty <= maxQty()
         && d.total == d.qty * price()
         && d.city is string && d.city.size() >= 2 && d.city.size() <= 60

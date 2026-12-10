@@ -16,7 +16,7 @@ const bob = env.authenticatedContext('bob', { email: 'bob@example.com' }).firest
 const anon = env.unauthenticatedContext().firestore();
 
 const good = () => ({
-  uid: 'alice', email: 'alice@example.com', colorway: 'coral', qty: 2, total: 9998,
+  uid: 'alice', email: 'alice@example.com', colorway: 'charcoal', qty: 2, total: 9998,
   city: 'Bengaluru', pincode: '560001', ref: 'CLASP-AB23CD', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
 });
 const mine = (db) => doc(db, 'orders', 'alice');
@@ -33,6 +33,7 @@ for (const [label, patch] of [
   ['qty zero', { qty: 0, total: 0 }],
   ['fractional qty', { qty: 1.5, total: 1.5 * 4999 }],
   ['unknown colorway', { colorway: 'pink' }],
+  ['retired colorway (coral)', { colorway: 'coral' }],
   ['bad pincode', { pincode: '056001' }],
   ['short city', { city: 'B' }],
   ['malformed ref', { ref: 'CLASP-0OIL11' }],

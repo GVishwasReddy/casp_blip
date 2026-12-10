@@ -1,24 +1,20 @@
-/* CLASP design tokens v2. Colors live ONLY here. */
+/* CLASP design tokens v4: monochrome. Black, white and neutral greys only (R=G=B), flat. */
 @property --tint{syntax:'<color>';inherits:true;initial-value:transparent}
 :root{
-  --accent:#FF5A3C;--accent-press:#E8452A;
-  /* pop colours (same in both themes; never put white text on them, use --on-accent ink) and Blip moods */
-  --c-yellow:#FFC83D;--c-mint:#2ED8A3;--c-sky:#4CC2FF;--c-pink:#FF7BB5;
-  --mood-happy:var(--c-yellow);--mood-sleepy:var(--c-sky);--mood-alert:var(--c-pink);
-  --font:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
+  --font:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
   /* --u: layout scale. 1 up to 1799px wide, grows in steps on TV/4K/ultrawide (width steps, capped by height steps so
      ultrawide 3440x1440 does not outgrow its height). Other sections: multiply fixed px by var(--u), e.g. calc(24px*var(--u)). */
   --uw:1;--uh:3;--u:min(var(--uw),var(--uh));
-  --r:calc(20px*var(--u));--r-lg:calc(24px*var(--u));--r-md:calc(16px*var(--u));--r-pill:999px;
+  --r:calc(8px*var(--u));--r-lg:calc(10px*var(--u));--r-md:calc(6px*var(--u));--r-pill:calc(6px*var(--u));
   --max:calc(1120px*var(--u));
   /* gutter never smaller than the notch / landscape safe area, same on both sides so edges stay equal */
   --gut:max(clamp(20px,5vw,calc(48px*var(--u))),env(safe-area-inset-left),env(safe-area-inset-right));
-  --nav-h:calc(60px*var(--u));--nav-top:max(calc(12px*var(--u)),env(safe-area-inset-top));
-  --section-pad:clamp(80px,14vw,calc(180px*var(--u)));
-  --fs-display:clamp(40px,9vw,calc(112px*var(--u)));--fs-h2:clamp(30px,6vw,calc(72px*var(--u)));--fs-lead:clamp(18px,2vw,calc(24px*var(--u)));--fs-body:calc(17px*var(--u));--fs-small:calc(13px*var(--u));
+  --nav-h:calc(60px*var(--u));--nav-top:env(safe-area-inset-top,0px);
+  --section-pad:clamp(64px,8vw,calc(112px*var(--u)));
+  --fs-display:clamp(34px,5vw,calc(60px*var(--u)));--fs-h2:clamp(28px,3.4vw,calc(42px*var(--u)));--fs-lead:clamp(17px,1.5vw,calc(20px*var(--u)));--fs-body:calc(17px*var(--u));--fs-small:calc(13px*var(--u));
   /* --tint: colorway wash (set a colour on :root, it fades in over 600ms). --glow: hero bloom colour. */
-  --tint:transparent;--glow:var(--accent);
+  --tint:transparent;
   --wash:color-mix(in srgb,var(--tint) 6%,transparent);
   transition:--tint .6s var(--ease);
 }
@@ -31,18 +27,18 @@
 @media (max-height:1500px){:root{--uh:1.8}}
 @media (max-height:1300px){:root{--uh:1.5}}
 @media (max-height:1100px){:root{--uh:1.2}}
-@media (max-height:500px){:root{--nav-h:52px;--nav-top:max(8px,env(safe-area-inset-top))}}
+@media (max-height:500px){:root{--nav-h:52px;--nav-top:env(safe-area-inset-top,0px)}}
 :root[data-theme=light]{
-  --bg:#FFF7EC;--bg2:#FFEFD9;--surface:#FFFFFF;--surface-2:#FFEFD9;
-  --fg:#1E1A17;--fg2:#6B625A;--line:#EADBC4;--line-strong:#8C7D6B;--glass:rgba(255,247,236,.74);
-  --accent-text:#B8341A;--on-accent:#1E1A17;
-  --mark:color-mix(in srgb,var(--accent) 11%,var(--bg));--grain:.03;--bloom:.4;
+  --bg:#F3F3F3;--bg2:#E9E9E9;--surface:#FAFAFA;--surface-2:#E9E9E9;
+  --fg:#141414;--fg2:#525252;--line:#D8D8D8;--line-strong:#848484;--glass:#F3F3F3;
+  --stage:#DADADA;--stage-alt:#191919;
+  --brand:#141414;--accent:#141414;--accent-press:#353535;--accent-text:#141414;--on-accent:#FAFAFA;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#0F1318;--bg2:#161C23;--surface:#1B222B;--surface-2:#161C23;
-  --fg:#FFF4E6;--fg2:#A9A39A;--line:#2A323C;--line-strong:#6B7480;--glass:rgba(15,19,24,.62);
-  --accent-text:#FF5A3C;--on-accent:#0F1318;
-  --mark:color-mix(in srgb,var(--accent) 13%,var(--bg));--grain:.04;--bloom:.5;
+  --bg:#0C0C0C;--bg2:#141414;--surface:#222222;--surface-2:#191919;
+  --fg:#F3F3F3;--fg2:#AFAFAF;--line:#2E2E2E;--line-strong:#747474;--glass:#0C0C0C;
+  --stage:#DADADA;--stage-alt:#1D1D1D;
+  --brand:#F3F3F3;--accent:#F3F3F3;--accent-press:#D4D4D4;--accent-text:#F3F3F3;--on-accent:#0C0C0C;
   color-scheme:dark;
 }

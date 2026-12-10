@@ -1,7 +1,7 @@
 // QA smoke test. Assumes the site is already served at BASE (dev server: `npm run dev`, port 5173).
 // Usage: node tests/qa.mjs   (needs the `playwright` devDependency and a Chromium install)
-// Start the server in MOCK mode so the pre-order flow cannot create accounts in a real Firebase project:
-//   PowerShell: $env:VITE_FIREBASE_API_KEY=''; npm run dev      bash: VITE_FIREBASE_API_KEY= npm run dev
+// Start the server in MOCK mode so the pre-order flow cannot create accounts in a real Supabase or Firebase project:
+//   PowerShell: $env:VITE_BACKEND='mock'; npm run dev      bash: VITE_BACKEND=mock npm run dev
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,10 +10,11 @@ import { fileURLToPath } from 'node:url';
 const BASE = process.env.BASE || 'http://localhost:5173';
 const here = dirname(fileURLToPath(import.meta.url));
 
-// Safety: this test signs up accounts and reserves orders. Refuse to run when the server is wired to a real Firebase key (from .env.local).
+// Safety: this test signs up accounts and reserves orders. Refuse to run when the server is wired to a real backend (from .env.local).
 const apiSrc = await fetch(`${BASE}/src/lib/api.js`).then((r) => r.text()).catch(() => '');
-if (/AIza[0-9A-Za-z_-]{20,}/.test(apiSrc)) {
-  console.error('[qa] The dev server is using a real Firebase project. Restart it in mock mode (see the usage note at the top of this file) and rerun.');
+const forcedMock = /"VITE_BACKEND"\s*:\s*"mock"/.test(apiSrc);
+if (!forcedMock && /[a-z0-9-]+\.supabase\.co|AIza[0-9A-Za-z_-]{20,}/.test(apiSrc)) {
+  console.error('[qa] The dev server is wired to a real backend. Restart it with VITE_BACKEND=mock (see the note at the top of this file) and rerun.');
   process.exit(2);
 }
 const shotsDir = join(here, 'shots');
@@ -49,10 +50,12 @@ async function launchWithWebGL() {
 }
 
 const { browser, args: glArgs } = await launchWithWebGL();
-const sectionIds = ['hero', 'pip', 'explode', 'colors', 'preorder', 'faq'];
+const sectionIds = ['hero', 'pip', 'music', 'film', 'explode', 'colors', 'preorder', 'faq'];
 
+const openContexts = [];
 async function newPage(theme, vp) {
   const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h } });
+  openContexts.push(context);
   // index.html reads localStorage 'clasp-theme' before paint
   await context.addInitScript((t) => localStorage.setItem('clasp-theme', t), theme);
   const page = await context.newPage();
@@ -66,7 +69,10 @@ async function newPage(theme, vp) {
 async function withRetry(label, fn) {
   for (let attempt = 1; ; attempt++) {
     const mark = checks.length;
+    const ctxMark = openContexts.length;
     try { return await fn(); } catch (e) {
+      // Close WebGL contexts from the failed attempt; leaked 3D scenes make later attempts stall.
+      await Promise.all(openContexts.splice(ctxMark).map((c) => c.close().catch(() => {})));
       const transient = /destroyed|closed|navigation|Cannot find context|Protocol error|Timeout/i.test(String(e?.message));
       if (!transient || attempt >= 4) {
         // Record the case as failed and keep going, so the report still covers every other case.
@@ -189,7 +195,7 @@ try {
 
       await page.locator('input[name=colorway][value=charcoal]').check({ force: true });
       await page.fill('#po-qty', '1');
-      await page.fill('#po-city', 'Bengaluru');
+      await page.selectOption('#po-city', 'Bengaluru');
       await page.fill('#po-pincode', '560001');
       await page.locator('#po-order button[type=submit]').click();
       await page.locator('#po-ack').waitFor({ timeout: 5000 }).catch(() => {});

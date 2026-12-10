@@ -3,16 +3,16 @@ import { get, set, subscribe } from '../state.js';
 import * as api from '../lib/api.js';
 
 const COLORWAYS = [
-  { id: 'charcoal', name: 'Charcoal', hex: '#2a2a2d' },
-  { id: 'cream', name: 'Cream', hex: '#efe6d6' },
-  { id: 'coral', name: 'Coral', hex: '#ff6b57' },
+  { id: 'charcoal', name: 'Black', hex: '#1c1c1c' },
+  { id: 'cream', name: 'White', hex: '#f2f2f2' },
 ];
 const cwName = (id) => COLORWAYS.find((c) => c.id === id)?.name ?? id;
-const STEPS = ['Account', 'Your CLASP', 'Review'];
+const STEPS = ['Account', 'Your CLASP', 'Review', 'Payment'];
 const STEP_OF = { auth: 1, order: 2, review: 3, done: 4 };
 const fmt = (n) => `Rs ${n.toLocaleString('en-IN')}`;
 const NOTE = 'Reservation only. No payment is taken.';
 const X_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const G_ICON = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="currentColor" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="currentColor" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="currentColor" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
 const CHECK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex="0"]';
 
@@ -72,8 +72,9 @@ function formView(id, title, scroll, foot, onsubmit) {
   return form;
 }
 
-const who = () => h('p', { class: 'po-who' }, `Signed in as ${get('user').name}. `,
-  h('button', { type: 'button', class: 'po-link', onclick: signOutNow }, 'Sign out'));
+const who = () => h('div', { class: 'po-who' },
+  h('p', {}, 'Signed in as ', h('strong', {}, get('user')?.name)),
+  h('button', { type: 'button', class: 'po-btn po-btn--ghost po-signout', onclick: signOutNow }, 'Sign out'));
 
 const summary = (o) => h('dl', { class: 'po-summary' },
   h('dt', {}, 'Colorway'), h('dd', {}, cwName(o.colorway)),
@@ -121,15 +122,38 @@ function authView(mode = 'signin', email = '') {
     body.querySelector(`#po-tab-${m}`).focus();
   };
 
+  const remember = () => body.querySelector('#po-remember')?.checked ?? true;
+  // r is an api result; a form-level message goes in the footer slot
+  const report = (r, sent) => {
+    const f = body.querySelector('#po-auth');
+    if (!r.ok) return showErr(f, r.field, r.error);
+    clearErr(f);
+    if (sent) f.querySelector('#po-err-form').textContent = sent;
+  };
+  let google = null;
+  if (api.OAUTH) {
+    google = h('button', { type: 'button', class: 'po-btn po-btn--ghost po-google', onclick: async () => report(await api.signInWithGoogle(remember())) });
+    google.innerHTML = `${G_ICON}<span>Continue with Google</span>`;
+  }
+
   const form = formView('po-auth', signup ? 'Create your account' : 'Sign in to reserve',
     [
       h('div', { class: 'po-tabs', role: 'tablist', 'aria-label': 'Account' }, tab('signin', 'Sign in'), tab('signup', 'Create account')),
+      google,
+      google ? h('p', { class: 'po-or' }, 'or use email') : null,
       signup ? field('name', 'Name', { type: 'text', autocomplete: 'name', required: true }) : null,
       field('email', 'Email', { type: 'email', autocomplete: 'email', required: true, value: email }),
       field('password', 'Password', {
         type: 'password', autocomplete: signup ? 'new-password' : 'current-password', required: true,
         hint: signup ? 'At least 8 characters.' : null,
       }),
+      h('label', { class: 'po-check' },
+        h('input', { type: 'checkbox', id: 'po-remember', name: 'remember', checked: true }),
+        h('span', {}, 'Keep me signed in')),
+      !signup && api.EMAIL_LINK ? h('button', {
+        type: 'button', class: 'po-link po-maillink',
+        onclick: async () => report(await api.emailLink(body.querySelector('#po-email').value, remember()), 'Check your inbox for the sign-in link.'),
+      }, 'Email me a sign-in link instead') : null,
     ],
     [h('button', { type: 'submit', class: 'po-btn' }, signup ? 'Create account' : 'Sign in'), h('p', { class: 'po-fine' }, NOTE)],
     async (e) => {
@@ -138,7 +162,7 @@ function authView(mode = 'signin', email = '') {
       const v = Object.fromEntries(new FormData(f));
       const btn = f.querySelector('button[type=submit]');
       btn.disabled = true;
-      const r = signup ? await api.signUp(v.name, v.email, v.password) : await api.signIn(v.email, v.password);
+      const r = signup ? await api.signUp(v.name, v.email, v.password, Boolean(v.remember)) : await api.signIn(v.email, v.password, Boolean(v.remember));
       btn.disabled = false;
       if (!r.ok) return showErr(f, r.field, r.error);
       await startView();
@@ -149,7 +173,7 @@ function authView(mode = 'signin', email = '') {
 }
 
 function orderView(prev) {
-  if (prev) { draft = { qty: prev.qty, city: prev.city, pincode: prev.pincode }; set('colorway', prev.colorway); }
+  if (prev) { draft = { qty: prev.qty, city: prev.city, pincode: prev.pincode }; if (COLORWAYS.some((c) => c.id === prev.colorway)) set('colorway', prev.colorway); }
   const total = h('p', { id: 'po-total', class: 'po-total', 'aria-live': 'polite' });
   const qty = h('input', {
     id: 'po-qty', name: 'qty', type: 'number', min: '1', max: String(api.MAX_QTY), step: '1',
@@ -158,7 +182,7 @@ function orderView(prev) {
   });
   const recalc = () => {
     const r = api.validateQty(qty.value);
-    total.textContent = r.ok ? `Total ${fmt(r.value * api.PRICE)} incl. GST` : '';
+    total.replaceChildren(...(r.ok ? [h('span', {}, 'Total '), h('span', {}, `${fmt(r.value * api.PRICE)} incl. GST`)] : []));
   };
   const bump = (d) => () => {
     qty.value = String(Math.min(api.MAX_QTY, Math.max(1, (parseInt(qty.value, 10) || 1) + d)));
@@ -176,24 +200,30 @@ function orderView(prev) {
           h('input', { type: 'radio', name: 'colorway', value: c.id, checked: get('colorway') === c.id, onchange: () => set('colorway', c.id) }),
           h('i', { class: 'po-dot', style: `background:${c.hex}`, 'aria-hidden': 'true' }),
           h('span', {}, c.name))))),
-      h('div', { class: 'po-field' },
-        h('label', { for: 'po-qty' }, 'Quantity'),
+      h('div', { class: 'po-field po-qtyrow' },
+        h('div', {},
+          h('label', { for: 'po-qty' }, 'Quantity'),
+          h('p', { class: 'po-hint' }, `${fmt(api.PRICE)} each incl. GST (pre-order price)`)),
         h('div', { class: 'po-qty' },
           h('button', { type: 'button', 'aria-label': 'Decrease quantity', onclick: bump(-1) }, '−'),
           qty,
           h('button', { type: 'button', 'aria-label': 'Increase quantity', onclick: bump(1) }, '+')),
-        h('p', { class: 'po-hint' }, `${fmt(api.PRICE)} each incl. GST (pre-order price)`),
-        total,
         h('p', { class: 'po-err', id: 'po-err-qty', 'aria-live': 'polite' })),
-      field('city', 'Shipping city', { type: 'text', autocomplete: 'address-level2', required: true, value: draft.city }),
+      h('div', { class: 'po-field' },
+        h('label', { for: 'po-city' }, 'Shipping city'),
+        h('select', { id: 'po-city', name: 'city', autocomplete: 'address-level2', required: true,
+          onchange: (e) => clearErr(e.target.form, 'pincode') }, // a mismatch error is stale once the city changes
+          h('option', { value: '' }, 'Choose your city'),
+          ...Object.keys(api.CITIES).map((c) => h('option', { value: c, selected: c === draft.city }, c))),
+        h('p', { class: 'po-err', id: 'po-err-city', 'aria-live': 'polite' })),
       field('pincode', 'Pincode', { type: 'text', inputmode: 'numeric', autocomplete: 'postal-code', maxlength: '6', required: true, value: draft.pincode }),
     ],
-    [h('button', { type: 'submit', class: 'po-btn' }, 'Continue to review'), h('p', { class: 'po-fine' }, NOTE)],
+    [total, h('button', { type: 'submit', class: 'po-btn' }, 'Continue to review'), h('p', { class: 'po-fine' }, NOTE)],
     (e) => {
       e.preventDefault();
       const f = e.currentTarget;
       const v = Object.fromEntries(new FormData(f));
-      const bad = [api.validateQty(v.qty), api.validateCity(v.city), api.validatePincode(v.pincode)].find((r) => !r.ok);
+      const bad = [api.validateQty(v.qty), api.validateCity(v.city), api.validatePincode(v.pincode, v.city)].find((r) => !r.ok);
       if (bad) return showErr(f, bad.field, bad.error);
       draft = { qty: Number(v.qty), city: api.validateCity(v.city).value, pincode: v.pincode.trim() };
       render('review');
@@ -230,16 +260,43 @@ function reviewView() {
     });
 }
 
+// Interface only: no card or bank details are ever typed into this site.
+function paymentPanel(order) {
+  const status = h('p', { class: 'po-fine', 'aria-live': 'polite' });
+  return h('fieldset', { class: 'po-field po-pay' },
+    h('legend', {}, 'Payment'),
+    h('div', { class: 'po-methods' },
+      ...['UPI', 'Credit or debit card', 'Net banking'].map((m, i) => h('label', { class: 'po-method' },
+        h('input', { type: 'radio', name: 'po-method', checked: i === 0 }), h('span', {}, m)))),
+    h('button', { type: 'button', class: 'po-btn po-btn--ghost', onclick: async () => { status.textContent = (await api.startPayment()).error; } },
+      `Pay ${fmt(order.qty * api.PRICE)}`),
+    status);
+}
+
+// Boarding-pass receipt: details on top, a tear line, then the reference stub.
+function boardingPass(order) {
+  const item = (label, value, cls) => h('div', { class: cls }, h('dt', {}, label), h('dd', {}, value));
+  return h('div', { class: 'po-pass' },
+    h('p', { class: 'po-pass-head' }, h('strong', {}, 'CLASP'), h('span', {}, 'Reserved, not paid')),
+    h('dl', { class: 'po-pass-main' },
+      item('Passenger', get('user').name, 'po-wide'),
+      item('Ship to', `${order.city} ${order.pincode}`, 'po-wide po-big'),
+      item('Colorway', cwName(order.colorway)),
+      item('Quantity', String(order.qty)),
+      item('Price each', fmt(api.PRICE)),
+      item('Total incl. GST', fmt(order.qty * api.PRICE), 'po-total-cell')),
+    h('div', { class: 'po-tear', 'aria-hidden': 'true' }),
+    h('dl', { class: 'po-stub' }, h('dt', {}, 'Reference'), h('dd', { class: 'po-ref' }, order.ref)));
+}
+
 function doneView(order) {
   return h('div', { class: 'po-form' },
     h('div', { class: 'po-scroll' },
-      h('p', { class: 'po-who' }, `Thanks, ${get('user').name}.`),
       h('h3', { class: 'po-h3', id: 'po-step-title', tabindex: '-1' }, 'Reservation received.'),
-      h('p', { class: 'po-refl' }, 'Reference'),
-      h('p', { class: 'po-ref' }, order.ref),
-      summary(order),
+      boardingPass(order),
+      paymentPanel(order),
       h('p', { class: 'po-fine' }, `${NOTE} Shipping dates are estimates.`)),
-    h('div', { class: 'po-foot' },
+    h('div', { class: 'po-foot po-foot--row' },
       h('button', { type: 'button', class: 'po-btn', onclick: () => render('order', order) }, 'Edit reservation'),
       h('button', { type: 'button', class: 'po-btn po-btn--ghost', onclick: signOutNow }, 'Sign out')));
 }
@@ -324,7 +381,7 @@ export default function mount(el) {
   mineEl = h('div', { class: 'po-mine' });
   el.append(h('div', { class: 'wrap po-wrap' },
     h('div', { class: 'po-offer' },
-      h('h2', {}, 'Reserve yours.'),
+      h('h2', {}, 'Pre-order'),
       h('p', { class: 'po-price' },
         h('span', { class: 'po-amt' }, fmt(api.PRICE)),
         h('span', { class: 'po-amt-note' }, 'incl. GST. Pre-order price, may change.')),
@@ -334,10 +391,10 @@ export default function mount(el) {
     h('div', { class: 'po-incl' },
       h('h3', {}, 'What is included'),
       h('ul', {},
-        h('li', {}, 'CLASP, the smart buddy for your keys'),
-        h('li', {}, 'Built-in 500 mAh battery'),
+        h('li', {}, 'CLASP keychain device'),
+        h('li', {}, 'Built-in rechargeable battery'),
         h('li', {}, 'Accessories to be confirmed'),
-        h('li', {}, 'Your choice of Charcoal, Cream or Coral')))));
+        h('li', {}, 'Your choice of Black or White')))));
 
   stepsEl = h('ol', { class: 'po-steps', 'aria-label': 'Progress' },
     ...STEPS.map((t) => h('li', {}, h('span', { class: 'po-num', 'aria-hidden': 'true' }), h('span', { class: 'po-steplbl' }, t), h('span', { class: 'po-sr' }))));

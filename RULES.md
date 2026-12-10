@@ -3,20 +3,28 @@
 Whenever the user gives a new standing condition or preference, append it here in the same turn.
 
 ## Git and GitHub
-- Repo: https://github.com/GVishwasReddy/casp_blip (public for now, do not make it private unless asked).
-- Keep committing all new changes and push them to `origin main` after each batch of work.
+- Repos (both public for now, do not make either private unless asked): `origin` = https://github.com/meghmavani/CLASP and `parent` = https://github.com/GVishwasReddy/casp_blip.
+- Keep committing all new changes and push `main` to BOTH `origin` and `parent` after each batch of work, and keep both up to date. Never force-push.
 - Never add `Co-Authored-By: Claude` or any "Generated with Claude" line to commits or PRs.
 - Commit author email is the GitHub no-reply address (`219548227+GVishwasReddy@users.noreply.github.com`). Never publish the real email.
 - Never commit `node_modules`, `dist`, `tests/shots`, `.claude`, `.impeccable`, secrets or `.env` files (see `.gitignore`).
 
 ## Product
+- Clasp goes on bags and on keys; show both uses, not only bags.
 - Product name: Clasp. Character on the screen: Blip. Visible text says Clasp and Blip (some internal names still say "pip").
+- Never publish hardware internals on the site (it is a product we sell): no teardown or exploded view, no parts list, chip or sensor names, or battery capacity.
 - Stack: Vite, vanilla JS, three.js. Dev server: `npm run dev`. Build check: `npx vite build`.
+- Backends: Supabase AND Firebase are both set up and both supported (see `docs/BACKEND.md`); `VITE_BACKEND` picks one, Supabase wins when both are configured. Razorpay for payments later. Until then no payment is taken and no card details are typed into the site.
+
+- Look: minimalist and monochrome. Only black, white and neutral grey (R=G=B), with no other colour anywhere, including Google's "G" on the sign-in button. Flat: hairlines and spacing instead of card fills, side bars, gradients or hover tilts. Colorways are Black and White (ids stay `charcoal` and `cream`).
+- Layout: the 3D device never sits over or under another section; no repeated price or Pre-order blocks back to back.
+- Music: shows as a spinning record, and Spotify and Apple Music must look clearly different (shape and light/dark, not just the name).
 
 ## Working style
 - When the user says to use subagents, use them (split by file so they do not collide).
 - Check UI changes in the browser (1440x900 and a phone width) before calling them done.
-- Keep Rs prices, colorways and legal copy consistent across `api.js`, `colors.js`, `preorder.js` and `firestore.rules`.
-- Backend: Firebase (Auth + Firestore) via `src/lib/firebase-adapter.js`, used only when `VITE_FIREBASE_*` env vars are set; otherwise the localStorage mock. Run `npm test` and `npm run test:backend` after changing `api.js`, the adapter or the rules.
-- Run `tests/qa.mjs` only against a dev server started in mock mode (`VITE_FIREBASE_API_KEY= npm run dev`). It signs up accounts and reserves orders, and refuses to run if the server uses the live Firebase project from `.env.local`.
-- Never deploy the site (Firebase Hosting) without the user saying so; it makes the site public.
+- Keep Rs prices, colorways, cities and legal copy consistent across `api.js`, `colors.js`, `preorder.js`, `supabase/schema.sql` (plus its migrations) and `firestore.rules`.
+- Run `node tests/auth.check.mjs`, `node tests/rig.check.mjs` and `node tests/swing.check.mjs` (CI runs the same; `npm test` runs all three) after changing `api.js`, the rig or the swing. After changing the Firebase adapter or `firestore.rules`, run `npm run test:firebase` (needs Java 21).
+- Run `tests/qa.mjs` only against a dev server started in mock mode (`VITE_BACKEND=mock npm run dev`). It signs up accounts and reserves orders, and refuses to run if the server is wired to a real backend from `.env.local`.
+- Never deploy the site (Firebase Hosting, `clasp-preorders`) without the user saying so; a deploy makes the site public. Temporary preview channels (`npm run deploy:preview`) are fine when asked. 
+- README and docs are public too: apply the same hardware-internals rule to them (no chip or sensor names, battery capacity, parts list or teardown images).

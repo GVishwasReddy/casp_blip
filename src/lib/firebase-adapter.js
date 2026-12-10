@@ -7,7 +7,8 @@
 import { initializeApp, getApps } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut as fbSignOut, updateProfile,
+  signOut as fbSignOut, updateProfile, GoogleAuthProvider, signInWithPopup, onAuthStateChanged,
+  setPersistence, browserLocalPersistence, browserSessionPersistence,
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, runTransaction, getDoc, serverTimestamp,
@@ -31,6 +32,11 @@ const AUTH_ERRORS = {
   'auth/user-disabled': [null, 'This account is disabled.'],
   'auth/too-many-requests': [null, 'Too many attempts. Wait a minute and try again.'],
   'auth/network-request-failed': [null, 'No connection. Check your internet and try again.'],
+  'auth/popup-blocked': [null, 'Your browser blocked the Google window. Allow pop-ups for this site and try again.'],
+  'auth/popup-closed-by-user': [null, 'Google sign-in was closed before it finished.'],
+  'auth/cancelled-popup-request': [null, 'Google sign-in was cancelled.'],
+  'auth/operation-not-allowed': [null, 'This sign-in method is not turned on yet.'],
+  'auth/unauthorized-domain': [null, 'Google sign-in is not allowed on this web address yet.'],
 };
 const mapAuthError = (e) => {
   const hit = AUTH_ERRORS[e?.code];
@@ -63,19 +69,39 @@ export function createFirebaseAdapter(config, { emulatorHost = null, newRef, app
     connectFirestoreEmulator(db, emulatorHost, 8080);
   }
   const ready = () => auth.authStateReady();
+  // "Keep me signed in": api.js stores the choice in localStorage before every sign-in call.
+  const remember = async () => {
+    let keep = true;
+    try { keep = localStorage.getItem('clasp-remember') !== '0'; } catch { /* storage blocked: keep the default */ }
+    await setPersistence(auth, keep ? browserLocalPersistence : browserSessionPersistence);
+  };
 
   return {
     async signUp({ name, email, password }) {
       let cred;
+      await remember();
       try { cred = await createUserWithEmailAndPassword(auth, email, password); } catch (e) { return mapAuthError(e); }
       await updateProfile(cred.user, { displayName: name });
       return ok({ user: { email: cred.user.email, name } });
     },
     async signIn({ email, password }) {
+      await remember();
       try {
         const cred = await signInWithEmailAndPassword(auth, email, password);
         return ok({ user: toUser(cred.user) });
       } catch (e) { return mapAuthError(e); }
+    },
+    // Google opens a pop-up. The signed-in user then arrives through onChange, as with Supabase's redirect.
+    async signInWithGoogle() {
+      await remember();
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { return mapAuthError(e); }
+      return ok();
+    },
+    async emailLink() {
+      return fail(null, 'Email links are not available yet. Use your password or Google.');
+    },
+    async onChange(cb) {
+      onAuthStateChanged(auth, (u) => cb(toUser(u)));
     },
     async signOut() {
       await fbSignOut(auth);

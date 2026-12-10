@@ -43,7 +43,7 @@ assert.equal((await api.currentUser()).user.name, 'Asha', 'display name survives
 
 // Reservations
 assert.equal((await api.getOrder()).order, null);
-const order = { colorway: 'coral', qty: 2, city: 'Bengaluru', pincode: '560001', total: 1 };
+const order = { colorway: 'charcoal', qty: 2, city: 'Bengaluru', pincode: '560001', total: 1 };
 const saved = await api.saveOrder(order);
 assert.equal(saved.ok, true, saved.error);
 assert.match(saved.order.ref, /^CLASP-[A-HJ-NP-Z2-9]{6}$/);

@@ -8,6 +8,7 @@ tests/shots/
 .DS_Store
 *.log
 .env*
-.videos-git-backup/
 !.env.example
 .firebase/
+.videos-git-backup/
+tools/walk/out/

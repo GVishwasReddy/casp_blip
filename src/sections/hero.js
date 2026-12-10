@@ -1,25 +1,25 @@
 import './hero.css';
-import { set, bump } from '../state.js';
+import { get, set, subscribe } from '../state.js';
 
-const words = (t, o = 0) => t.split(' ').map((w, i) => `<span class="hw"><span style="--i:${i + o}">${w}</span></span>`).join(' ');
+const WAYS = [['charcoal', 'Black', '#1c1c1c'], ['cream', 'White', '#f2f2f2']];
 
 export default function mount(el) {
   el.setAttribute('aria-labelledby', 'hero-title');
   el.innerHTML = `
     <div class="hero-inner">
       <div class="hero-text">
-        <h1 id="hero-title" class="hero-h1"><span class="hl hl-a">${words('The smart buddy')}</span> <span class="hl hl-b">${words('for your keys.', 3)}</span></h1>
+        <h1 id="hero-title" class="hero-h1 hero-in" style="--d:1">A connected display for your <em>key ring</em></h1>
         <div class="hero-low">
-        <p class="hero-fact hero-in" style="--d:6">1.69-inch color screen. Motion aware. About a week per charge, estimated.</p>
-        <div class="hero-actions hero-in" style="--d:7">
+        <p class="hero-fact hero-in" style="--d:2">Phone notifications and now-playing details on a 1.69-inch color screen. About a week per charge, estimated.</p>
+        <div class="hero-actions hero-in" style="--d:3">
           <a class="btn btn-primary btn-lg" href="#preorder" data-preorder>Pre-order CLASP</a>
-          <a class="link" href="#explode">See how it works</a>
+          <a class="btn btn-ghost btn-lg" href="#explode">View specifications</a>
         </div>
-        <div class="hero-play hero-in" style="--d:8">
-          <button class="btn btn-ghost" type="button" data-pet>Pet Blip</button>
-          <button class="btn btn-ghost" type="button" data-shake>Shake it</button>
+        <p class="hero-price hero-in" style="--d:4">Rs 4,999 incl. GST. No payment is taken now.</p>
         </div>
-        </div>
+      </div>
+      <div class="hero-ways hero-in" style="--d:5" role="group" aria-label="Device color">
+        ${WAYS.map(([id, name, hex]) => `<button type="button" data-way="${id}" style="--c:${hex}"><i aria-hidden="true"></i>${name}</button>`).join('')}
       </div>
       <div class="hero-device" aria-hidden="true">
         <div class="hero-screen"><div class="hero-eyes"><span></span><span></span></div><div class="hero-mouth"></div></div>
@@ -27,10 +27,27 @@ export default function mount(el) {
     </div>`;
 
   el.querySelector('[data-preorder]').addEventListener('click', (e) => { e.preventDefault(); set('drawer', true); });
-  el.querySelector('[data-pet]').addEventListener('click', () => bump('pet'));
-  el.querySelector('[data-shake]').addEventListener('click', () => bump('shake'));
 
-  // wordmark shimmer runs only while the pointer is over the hero
+  // swatches recolour the 3D device, and the backdrop picks a colour that contrasts with it
   const bg = document.getElementById('hero-bg');
-  if (bg) { el.addEventListener('pointerenter', () => bg.classList.add('is-hot')); el.addEventListener('pointerleave', () => bg.classList.remove('is-hot')); }
+  const ways = [...el.querySelectorAll('[data-way]')];
+  const paint = (way) => {
+    ways.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.way === way)));
+    if (bg) bg.dataset.way = way;
+  };
+  ways.forEach((b) => b.addEventListener('click', () => set('colorway', b.dataset.way)));
+  subscribe((k, v) => { if (k === 'colorway') paint(v); });
+  paint(get('colorway') || 'charcoal');
+
+  // the device is fixed on screen, so a stage that scrolled would slice it: fade stage and swatches instead
+  const group = el.querySelector('.hero-ways');
+  const fade = (node, range) => {
+    const o = Math.max(0, 1 - scrollY / (innerHeight * range));
+    node.style.opacity = o;
+    node.style.visibility = o ? '' : 'hidden';
+  };
+  const onScroll = () => { if (bg) fade(bg, 0.45); fade(group, 0.15); };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
 }
