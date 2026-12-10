@@ -25,13 +25,13 @@ const OFF_X = 3; // in half-widths of the viewport
 const TINY = 0.0001;
 
 // wideOnly: the copy is full width and vertically centred when stacked, so there is no text-free band; go off-frame there.
-// foot = horizontal footprint in device widths (tile ring 1.2, exploded side view 1.4), rot = pose, tiles = ring allowed
+// foot = horizontal footprint in device widths (tile ring 1.2), rot = pose, tiles = ring allowed
 export const ANCHORS = {
   hero: { on: true, foot: 1.2, tiles: 1, rot: { x: 0, y: -0.35, z: 0 } },
   pip: { on: true, foot: 1.2, tiles: 0.7, rot: { x: 0, y: 0, z: 0 } },
   film: { on: false },
   music: { on: false },
-  explode: { on: true, wideOnly: true, foot: 1.75, tiles: 0, rot: { x: 0.2, y: -0.95, z: 0.04 } },
+  explode: { on: true, wideOnly: true, foot: 1.2, tiles: 0, rot: { x: 0.1, y: -0.5, z: 0 } },
   colors: { on: true, foot: 1, tiles: 0, rot: { x: 0, y: 0, z: 0 } },
   preorder: { on: false },
   faq: { on: false },
@@ -51,7 +51,7 @@ function boxFor(layout, id, w, h) {
   let x0, x1, y0, y1;
   if (layout === 'wide') {
     x0 = wrapL + (exp ? Math.min(0.45 * wrapW, 520) + 16 : 0.52 * wrapW);
-    x1 = Math.min(w - gut / 2, wrapL + wrapW * 1.06) - (exp ? 170 : 0); // explode leaves room for leader labels
+    x1 = Math.min(w - gut / 2, wrapL + wrapW * 1.06);
     y0 = NAV + 8; y1 = h - 24;
   } else if (layout === 'land') {
     x0 = w * 0.6; x1 = w - 20; y0 = NAV; y1 = h - 8;

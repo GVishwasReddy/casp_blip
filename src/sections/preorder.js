@@ -335,7 +335,7 @@ export default function mount(el) {
       h('h3', {}, 'What is included'),
       h('ul', {},
         h('li', {}, 'CLASP, the smart buddy for your keys'),
-        h('li', {}, 'Built-in 500 mAh battery'),
+        h('li', {}, 'Built-in rechargeable battery'),
         h('li', {}, 'Accessories to be confirmed'),
         h('li', {}, 'Your choice of Charcoal, Cream or Coral')))));
 

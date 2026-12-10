@@ -9,9 +9,9 @@ const MOODS = {
 const KEYS = Object.keys(MOODS);
 
 const FEATURES = [
-  { title: 'Motion aware', text: 'An accelerometer wakes Blip when you move.', icon: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>' },
+  { title: 'Motion aware', text: 'Blip wakes up when you move.', icon: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>' },
   { title: 'Notifications over Bluetooth', text: 'Messages from your phone show on Blip’s screen.', icon: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>' },
-  { title: 'About a week of battery', text: 'Estimated, from a 500 mAh cell.', icon: '<rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2M6 11h7"/>' },
+  { title: 'About a week of battery', text: 'Estimated, on a single charge.', icon: '<rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2M6 11h7"/>' },
 ];
 
 const clamp = (n) => Math.max(0, Math.min(100, n));

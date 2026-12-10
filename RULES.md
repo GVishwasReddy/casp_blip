@@ -11,6 +11,7 @@ Whenever the user gives a new standing condition or preference, append it here i
 
 ## Product
 - Product name: Clasp. Character on the screen: Blip. Visible text says Clasp and Blip (some internal names still say "pip").
+- Never publish hardware internals on the site (it is a product we sell): no teardown or exploded view, no parts list, chip or sensor names, or battery capacity.
 - Stack: Vite, vanilla JS, three.js. Dev server: `npm run dev`. Build check: `npx vite build`.
 
 ## Working style

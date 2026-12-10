@@ -9,7 +9,6 @@ import { createTiles } from './tiles.js';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOW_POWER = REDUCED || navigator.connection?.saveData || (navigator.hardwareConcurrency || 8) <= 2;
 const SECTIONS = ['hero', 'pip', 'music', 'film', 'explode', 'colors', 'preorder', 'faq'];
-const PARTS = ['glass', 'screen', 'pcb', 'battery', 'shell'];
 const INTERACTIVE = 'button,a,input,textarea,select,summary,label,[role=button],[role=radio],[role=tab]';
 const damp = (rate, dt) => (REDUCED ? 1 : 1 - Math.exp(-dt * rate));
 
@@ -171,13 +170,12 @@ export default function init(canvas) {
   // ---- frame state
   const cur = { cam: new THREE.Vector3(0, 0, 5), look: new THREE.Vector3(), pos: new THREE.Vector3(), rot: new THREE.Euler(), scale: 1 };
   const tg = new THREE.Vector3();
-  let first = true, e = 0, t = 0, intro = REDUCED ? -1 : 0, started = false;
+  let first = true, t = 0, started = false;
   // hold the device hidden until the loader finishes (clasp:ready / html.is-ready); 6s safety fallback
   let waiting = !REDUCED && !document.documentElement.classList.contains('is-ready');
   const release = () => { waiting = false; };
   if (waiting) { addEventListener('clasp:ready', release, { once: true }); setTimeout(release, 6000); }
   let exposure = 1.05, rimI = 0.4, lastScroll = scrollY, show = 0, spin = 0, vel = REDUCED ? 0 : 1;
-  const pxOut = { x: 0, y: 0 }, lastPx = {};
   let last = performance.now(), raf = 0, onScreen = true;
 
   const tick = (now) => {
@@ -201,9 +199,6 @@ export default function init(canvas) {
     renderer.toneMappingExposure = exposure; rim.intensity = rimI;
     scene.environmentIntensity = dark ? 0.55 : 1;
 
-    // intro: parts assemble over ~1s after the first frame
-    if (waiting) intro = 0; else if (intro >= 0) { intro += dt; if (intro > 1.2) intro = -1; }
-    e += (Math.min(1, Math.max(0, Number(get('explode')) || 0)) - e) * kDamp;
 
     // scroll -> pendulum + tile velocity
     const dS = scrollY - lastScroll; lastScroll = scrollY;
@@ -212,7 +207,7 @@ export default function init(canvas) {
     vel += (velT - vel) * (velT > vel ? damp(25, dt) : damp(3.5, dt));
 
     // rig: ease camera + model to the section anchor
-    const tr = rig.target(camera.aspect, section, get('explode'), view);
+    const tr = rig.target(camera.aspect, section, 0, view);
     const kc = damp(3.2, dt), km = damp(4.5, dt);
     cur.cam.lerp(tg.set(tr.cam.x, tr.cam.y, tr.cam.z), first ? 1 : kc);
     cur.look.lerp(tg.set(tr.look.x, tr.look.y, tr.look.z), first ? 1 : kc);
@@ -239,10 +234,10 @@ export default function init(canvas) {
     root.scale.setScalar(cur.scale);
     root.visible = cur.scale > 0.004 && !waiting;
 
-    model.update(dt, { e, intro, t });
+    model.update(dt, { e: 0, intro: -1, t });
 
     // shadow + wall blob follow the device
-    const s = cur.scale, fade = (1 - 0.7 * e) * Math.min(1, s * 2);
+    const s = cur.scale, fade = Math.min(1, s * 2);
     shadow.visible = wall.visible = root.visible;
     shadow.position.set(cur.pos.x, cur.pos.y - 0.42 * s, 0.05);
     shadow.scale.set(1.3 * s, 0.7 * s, 1); shadow.material.opacity = (dark ? 0.35 : 0.3) * fade;
@@ -257,7 +252,7 @@ export default function init(canvas) {
 
     // tiles: only hero/pip, wide layouts; tumble + RGB split follow scroll/pointer speed
     if (tiles) {
-      const want = e < 0.05 ? tr.tiles : 0; // rig allows the ring in wide layouts only
+      const want = tr.tiles; // rig allows the ring in wide layouts only
       show += (want - show) * damp(3, dt);
       const m = tiles.mesh, u = tiles.uniforms;
       m.visible = show > 0.01 && root.visible;
@@ -268,18 +263,6 @@ export default function init(canvas) {
     }
 
     face.update(dt * 1000, now, pointer);
-
-    // projected part positions for the annotated explosion
-    if (section === 'explode') {
-      scene.updateMatrixWorld(); camera.updateMatrixWorld();
-      const st = document.documentElement.style;
-      for (const n of PARTS) {
-        model.project(n, camera, pxOut, view.w, view.h);
-        const x = Math.round(pxOut.x * 2) / 2, y = Math.round(pxOut.y * 2) / 2;
-        if (lastPx[n + 'x'] !== x) { lastPx[n + 'x'] = x; st.setProperty(`--part-${n}-x`, `${x}px`); }
-        if (lastPx[n + 'y'] !== y) { lastPx[n + 'y'] = y; st.setProperty(`--part-${n}-y`, `${y}px`); }
-      }
-    }
 
     renderer.render(scene, camera);
     if (!started) { started = true; document.documentElement.dataset.sceneReady = ''; }

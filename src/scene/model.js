@@ -55,8 +55,6 @@ function drawBoard(x, W, H, bump) {
   x.stroke();
   if (bump) return;
   x.fillStyle = '#e6e9e4'; x.strokeStyle = '#e6e9e4'; x.lineWidth = 0.12 * S;
-  x.font = `${1.6 * S}px ui-monospace, Menlo, monospace`; x.fillText('CLASP-S3  REV B', X(2), Y(-10.5));
-  x.font = `${1.1 * S}px ui-monospace, Menlo, monospace`; x.fillText('BAT+  BAT-', X(14), Y(-11.6)); x.fillText('SDA SCL 3V3 GND', X(-5), Y(11.6));
   x.strokeRect(X(-21.8), Y(7.4), 15.6 * S, 13 * S); x.strokeRect(X(3), Y(7.2), 6.6 * S, 6.4 * S); // outlines under the big parts
   for (const [mx, my] of [[-24.5, -11], [-22.5, -11], [22, 11], [24, 11]]) { x.beginPath(); x.arc(X(mx), Y(my), 0.5 * S, 0, 7); x.stroke(); }
 }
@@ -64,8 +62,7 @@ function drawBattery(x, W, H) {
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#565b69'); g.addColorStop(0.5, '#3f4350'); g.addColorStop(1, '#30333d');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = '#e9ebef'; x.beginPath(); x.roundRect(W * 0.17, H * 0.17, W * 0.66, H * 0.66, 10); x.fill();
-  x.fillStyle = '#1c1f26'; x.font = `700 ${H * 0.13}px system-ui, sans-serif`; x.fillText('Li-Po  3.7 V', W * 0.21, H * 0.37);
-  x.font = `500 ${H * 0.085}px ui-monospace, Menlo, monospace`; x.fillText('400 mAh  1.48 Wh', W * 0.21, H * 0.52); x.fillText('PCM protected  RoHS', W * 0.21, H * 0.64);
+  x.fillStyle = '#1c1f26';
   const r = rng(3); for (let i = 0, bx = W * 0.5; i < 34; i++) { const w = 1 + r() * 3.4; x.fillRect(bx, H * 0.7, w, H * 0.1); bx += w + 1.5 + r() * 2; }
   x.fillStyle = '#e0a526'; x.beginPath(); x.moveTo(W * 0.73, H * 0.27); x.lineTo(W * 0.8, H * 0.27); x.lineTo(W * 0.765, H * 0.2); x.fill(); // warning triangle
 }
@@ -73,8 +70,7 @@ function drawChip(x, W, H) {
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#d9dce1'); g.addColorStop(0.5, '#b9bdc4'); g.addColorStop(1, '#cfd2d8');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   const r = rng(11); x.strokeStyle = 'rgb(255 255 255/.18)'; for (let i = 0; i < 160; i++) { x.beginPath(); const y = r() * H; x.moveTo(0, y); x.lineTo(W, y + (r() - 0.5) * 3); x.stroke(); }
-  x.fillStyle = '#2b2e35'; x.font = `700 ${H * 0.2}px system-ui, sans-serif`; x.fillText('ESP32-S3', W * 0.1, H * 0.4);
-  x.font = `500 ${H * 0.12}px ui-monospace, Menlo, monospace`; x.fillText('FN8  2602', W * 0.1, H * 0.62); x.fillText('R2  QFN', W * 0.1, H * 0.78);
+  x.fillStyle = '#2b2e35';
   x.beginPath(); x.arc(W * 0.9, H * 0.14, H * 0.05, 0, 7); x.fill();
 }
 function grainTex(aniso) {
