@@ -122,4 +122,10 @@ assert.deepEqual(await db.currentUser(), { email: 'g@example.com', name: 'Gita' 
 await db.saveOrder(null, { colorway: 'cream', qty: 2, city: 'Pune', pincode: '411001', total: 1 });
 assert.deepEqual(calls[0], [{ colorway: 'cream', qty: 2, city: 'Pune', pincode: '411001' }, { onConflict: 'user_id' }], 'total is never sent');
 
+// The database must offer exactly what the form offers.
+const sql = (await import('node:fs')).readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
+const quoted = (re) => [...sql.match(re)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+assert.deepEqual(quoted(/colorway in \(([^)]*)\)/), auth.COLORWAYS);
+assert.deepEqual(quoted(/array\[([^\]]*)\]/), Object.entries(auth.CITIES).flatMap(([c, ps]) => ps.map((p) => `${c}=${p}`)));
+
 console.log('auth.check: all assertions passed');

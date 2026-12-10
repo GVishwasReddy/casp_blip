@@ -4,7 +4,7 @@ Supabase (Postgres, Auth). Without the two keys below the site runs on a local m
 
 ## Connect it (once)
 1. Create a project at https://supabase.com (region: Mumbai).
-2. SQL Editor: paste `supabase/schema.sql` and run it.
+2. SQL Editor: paste `supabase/schema.sql` and run it. Database already set up from an older schema? Run the files in `supabase/migrations/` instead.
 3. Create `.env.local` in the project root (git ignores it), then restart `npm run dev`:
    ```
    VITE_SUPABASE_URL=https://YOUR-REF.supabase.co
