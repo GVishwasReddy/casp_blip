@@ -58,7 +58,7 @@ html.po-lock { overflow: hidden; padding-right: var(--po-sbw, 0); }
 [data-state=current] .po-num { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 [data-state=done] .po-num { background: var(--c-mint, #5FD9A8); border-color: var(--c-mint, #5FD9A8); color: #1d1d1f; }
 .po-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 420px) { .po-steps li:not([data-state=current]) .po-steplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.po-steps li:not([data-state=current]) .po-steplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* four steps do not fit with every label */
 
 .po-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .po-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -130,3 +130,13 @@ html.po-lock { overflow: hidden; padding-right: var(--po-sbw, 0); }
 @media (prefers-reduced-motion: reduce) {
   .po-sheet, .po-backdrop, .po-btn, .po-close, .po-qty button, .po-tab { transition: none; }
 }
+
+/* sign-in options and payment preview */
+.po-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0 0 4px; }
+.po-or { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; font-size: var(--t-small); color: var(--fg2); }
+.po-or::before, .po-or::after { content: ""; flex: 1; height: 1px; background: var(--po-line); }
+.po-maillink { justify-self: start; }
+.po-pay { margin-top: 20px; }
+.po-field .po-method { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; cursor: pointer; }
+.po-method input { accent-color: var(--fg); width: 20px; height: 20px; margin: 0; }
+.po-method input:focus-visible, .po-maillink:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }

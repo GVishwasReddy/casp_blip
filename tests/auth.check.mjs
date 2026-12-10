@@ -8,6 +8,12 @@ globalThis.localStorage = {
   removeItem: (k) => mem.delete(k),
 };
 
+const tab = new Map();
+globalThis.sessionStorage = {
+  getItem: (k) => (tab.has(k) ? tab.get(k) : null),
+  setItem: (k, v) => tab.set(k, String(v)),
+  removeItem: (k) => tab.delete(k),
+};
 globalThis.document = { documentElement: { dataset: {} } }; // state.js reads the theme at import
 const auth = await import('../src/lib/api.js');
 const state = await import('../src/state.js');
@@ -75,5 +81,40 @@ state.set('user', null);
 await import('../src/lib/api.js?restore');
 await new Promise((r) => setTimeout(r, 0));
 assert.equal(state.get('user')?.email, 'asha@example.com', 'session restored into state.user on load');
+
+// Remember me: unticked keeps the session in the tab only
+await auth.signOut();
+assert.equal((await auth.signIn('asha@example.com', 'correct-horse', false)).ok, true);
+assert.ok(tab.has('clasp-session') && !mem.has('clasp-session'), 'not remembered');
+assert.equal((await auth.signIn('asha@example.com', 'correct-horse', true)).ok, true);
+assert.ok(mem.has('clasp-session') && !tab.has('clasp-session'), 'remembered');
+
+// Without a backend these say so instead of failing silently
+assert.equal((await auth.signInWithGoogle()).ok, false);
+assert.equal(tab.has('clasp-resume'), false);
+assert.equal((await auth.emailLink('bad')).field, 'email');
+assert.equal((await auth.startPayment()).ok, false);
+
+// Supabase adapter against a stand-in client
+const { supabaseAdapter } = await import('../src/lib/supabase.js');
+const calls = [];
+const row = { ref: 'CLASP-1A2B3C4D', colorway: 'coral', qty: 2, total: 9998, city: 'Pune', pincode: '411001' };
+const user = { email: 'g@example.com', user_metadata: { full_name: 'Gita' } };
+let session = null;
+const db = supabaseAdapter(Promise.resolve({
+  auth: {
+    signUp: async () => ({ data: { user, session }, error: null }),
+    signInWithPassword: async () => ({ data: {}, error: { code: 'invalid_credentials' } }),
+    getSession: async () => ({ data: { session } }),
+  },
+  from: () => ({ upsert: (values, opts) => (calls.push([values, opts]), { select: () => ({ single: async () => ({ data: row, error: null }) }) }) }),
+}), 'https://example.test/');
+assert.match((await db.signUp({ name: 'Gita', email: user.email, password: 'x'.repeat(8) })).error, /Check your email/);
+assert.equal((await db.signIn({ email: user.email, password: 'nope' })).field, 'password');
+assert.equal(await db.currentUser(), null);
+session = { user };
+assert.deepEqual(await db.currentUser(), { email: 'g@example.com', name: 'Gita' });
+await db.saveOrder(null, { colorway: 'coral', qty: 2, city: 'Pune', pincode: '411001', total: 1 });
+assert.deepEqual(calls[0], [{ colorway: 'coral', qty: 2, city: 'Pune', pincode: '411001' }, { onConflict: 'user_id' }], 'total is never sent');
 
 console.log('auth.check: all assertions passed');

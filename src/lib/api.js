@@ -2,16 +2,10 @@
 // Every function is async and resolves to { ok: true, ... } or { ok: false, field, error }.
 // Validation lives here (trust boundary) so it also holds when the adapter is swapped.
 //
-// BACKEND SWAP: replace the `adapter` object below (the only place that touches storage).
-//   Firebase: signUp -> createUserWithEmailAndPassword + updateProfile({displayName}); signIn ->
-//     signInWithEmailAndPassword; signOut -> signOut(auth); currentUser -> resolve auth.currentUser
-//     via onAuthStateChanged; saveOrder/getOrder -> setDoc/getDoc on `orders/{uid}` (enforce owner-only
-//     reads and the price/qty rules in Firestore security rules; never trust the client total).
-//   Supabase: supabase.auth.signUp / signInWithPassword / signOut / getUser, and upsert/select on an
-//     `orders` table with row-level security (user_id = auth.uid()).
-//   Map errors to { ok:false, field, error } and return users as { email, name }. Hash/salt code goes away.
-// The default adapter is a localStorage MOCK: no server, no real security, no payment.
-import { set } from '../state.js';
+// Backend: Supabase when VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set (docs/BACKEND.md),
+// otherwise a localStorage MOCK with no server and no real security. No payment is taken in either.
+import { get, set } from '../state.js';
+import { supabaseAdapter } from './supabase.js';
 
 export const PRICE = 4999;
 export const MAX_QTY = 5;
@@ -52,12 +46,27 @@ export function validateCity(city) {
 const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 symbols, no look-alikes, so byte % 32 is unbiased
 export const newRef = () => 'CLASP-' + [...crypto.getRandomValues(new Uint8Array(6))].map((b) => REF_CHARS[b % 32]).join('');
 
-// ---- adapter: localStorage mock. Swap this whole object for Firebase/Supabase (see top of file). ----
+// "Keep me signed in": the session lives in localStorage, or in sessionStorage (gone when the tab closes).
+const REMEMBER = 'clasp-remember';
+export const setRemember = (on) => { try { localStorage.setItem(REMEMBER, on ? '1' : '0'); } catch {} };
+export const rememberStore = {
+  getItem: (k) => globalThis.sessionStorage?.getItem(k) ?? localStorage.getItem(k),
+  setItem: (k, v) => {
+    const keep = localStorage.getItem(REMEMBER) !== '0';
+    (keep ? localStorage : sessionStorage).setItem(k, v);
+    (keep ? globalThis.sessionStorage : localStorage)?.removeItem(k);
+  },
+  removeItem: (k) => { localStorage.removeItem(k); globalThis.sessionStorage?.removeItem(k); },
+};
+
+// ---- adapter: localStorage mock ----
 const KEYS = { users: 'clasp-users', session: 'clasp-session', orders: 'clasp-orders' };
 const read = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
 const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+const writeSession = (user) => rememberStore.setItem(KEYS.session, JSON.stringify(user));
+const readSession = () => { try { return JSON.parse(rememberStore.getItem(KEYS.session)); } catch { return null; } };
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const hashPassword = async (password, salt) =>
   hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${password}`)));
@@ -70,7 +79,7 @@ const sameHash = (a, b) => { // constant-time-ish: no early exit on the first di
 const STORAGE_ERR = 'Could not save. Check that browser storage is enabled.';
 const DUMMY_SALT = '0'.repeat(32);
 
-export const adapter = {
+const mockAdapter = {
   async signUp({ name, email, password }) {
     if (!globalThis.crypto?.subtle) return fail(null, 'This browser cannot create accounts on an insecure page.');
     const users = read(KEYS.users, {});
@@ -78,7 +87,7 @@ export const adapter = {
     const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
     users[email] = { name, email, salt, hash: await hashPassword(password, salt) };
     const user = { email, name };
-    try { write(KEYS.users, users); write(KEYS.session, user); } catch { return fail(null, STORAGE_ERR); }
+    try { write(KEYS.users, users); writeSession(user); } catch { return fail(null, STORAGE_ERR); }
     return ok({ user });
   },
   async signIn({ email, password }) {
@@ -88,15 +97,21 @@ export const adapter = {
     const hash = await hashPassword(password, u?.salt ?? DUMMY_SALT); // hash even for unknown emails, so timing does not reveal them
     if (!u || !sameHash(hash, u.hash)) return fail('password', 'Email or password is incorrect.');
     const user = { email: u.email, name: u.name };
-    try { write(KEYS.session, user); } catch { return fail(null, STORAGE_ERR); }
+    try { writeSession(user); } catch { return fail(null, STORAGE_ERR); }
     return ok({ user });
   },
+  async signInWithGoogle() {
+    return fail(null, 'Google sign-in is not connected yet.');
+  },
+  async emailLink() {
+    return fail(null, 'Email links are not connected yet.');
+  },
   async signOut() {
-    localStorage.removeItem(KEYS.session);
+    rememberStore.removeItem(KEYS.session);
     return ok();
   },
   async currentUser() {
-    return read(KEYS.session, null);
+    return readSession();
   },
   async saveOrder(user, order) {
     const all = read(KEYS.orders, {});
@@ -109,31 +124,64 @@ export const adapter = {
   },
 };
 
+// ---- backend choice ----
+const env = import.meta.env ?? {}; // undefined under plain node
+const live = Boolean(env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY);
+const here = () => location.origin + location.pathname;
+export const adapter = live
+  ? supabaseAdapter(
+      import('@supabase/supabase-js').then(({ createClient }) => createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { storage: rememberStore } })),
+      typeof location === 'undefined' ? '' : here())
+  : mockAdapter;
+// Off in a production build with no backend, so visitors never see a button that cannot work.
+export const OAUTH = live || Boolean(env.DEV);
+
 // ---- public API ----
 const run = async (fn) => {
   try { return await fn(); } catch (e) { console.warn('[clasp] api error:', e?.name); return fail(null, 'Something went wrong. Try again.'); } // name only: never log values
 };
 
-export const signUp = (name, email, password) => run(async () => {
+export const signUp = (name, email, password, remember = true) => run(async () => {
   const n = String(name ?? '').trim().replace(/\s+/g, ' ').slice(0, 80);
   if (!n) return fail('name', 'Enter your name.');
   const e = validateEmail(email);
   if (!e.ok) return e;
   const p = validatePassword(password);
   if (!p.ok) return p;
+  setRemember(remember);
   const r = await adapter.signUp({ name: n, email: e.value, password: String(password) });
   if (r.ok) set('user', r.user);
   return r;
 });
 
-export const signIn = (email, password) => run(async () => {
+export const signIn = (email, password, remember = true) => run(async () => {
   const e = validateEmail(email);
   if (!e.ok) return e;
   if (!password) return fail('password', 'Enter your password.');
+  setRemember(remember);
   const r = await adapter.signIn({ email: e.value, password: String(password) });
   if (r.ok) set('user', r.user);
   return r;
 });
+
+const RESUME = 'clasp-resume'; // reopen the drawer after coming back from Google or an email link
+export const signInWithGoogle = (remember = true) => run(async () => {
+  setRemember(remember);
+  globalThis.sessionStorage?.setItem(RESUME, '1');
+  const r = await adapter.signInWithGoogle();
+  if (!r.ok) globalThis.sessionStorage?.removeItem(RESUME);
+  return r;
+});
+
+export const emailLink = (email, remember = true) => run(async () => {
+  const e = validateEmail(email);
+  if (!e.ok) return e;
+  setRemember(remember);
+  return adapter.emailLink(e.value);
+});
+
+// Payment gateway goes here (create the order and verify the signature on the server, never in the browser).
+export const startPayment = async () => fail(null, 'Payments are not open yet. Nothing was charged.');
 
 export const signOut = () => run(async () => {
   const r = await adapter.signOut();
@@ -163,4 +211,11 @@ export const getOrder = () => run(async () => {
 });
 
 // Restore the session into state.user as soon as this module loads (not only when the section mounts).
-if (typeof localStorage !== 'undefined') currentUser().then((r) => { if (r.ok && r.user) set('user', r.user); });
+const adopt = (user) => {
+  if (get('user')?.email !== user?.email) set('user', user);
+  if (user && globalThis.sessionStorage?.getItem(RESUME)) { sessionStorage.removeItem(RESUME); set('drawer', true); }
+};
+if (typeof localStorage !== 'undefined') {
+  if (adapter.onChange) adapter.onChange(adopt).catch((e) => console.warn('[clasp] sign-in unavailable:', e?.name));
+  else currentUser().then((r) => { if (r.ok && r.user) set('user', r.user); });
+}

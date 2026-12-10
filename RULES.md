@@ -13,7 +13,7 @@ Whenever the user gives a new standing condition or preference, append it here i
 - Clasp goes on bags and on keys; show both uses, not only bags.
 - Product name: Clasp. Character on the screen: Blip. Visible text says Clasp and Blip (some internal names still say "pip").
 - Never publish hardware internals on the site (it is a product we sell): no teardown or exploded view, no parts list, chip or sensor names, or battery capacity.
-- Stack: Vite, vanilla JS, three.js. Dev server: `npm run dev`. Build check: `npx vite build`.
+- Stack: Vite, vanilla JS, three.js. Dev server: `npm run dev`. Build check: `npx vite build`. - Backend: Supabase (see `docs/BACKEND.md`), Razorpay for payments later. Until then no payment is taken and no card details are typed into the site.
 
 - Look: professional, colourful and attractive to customers; never plain, boring or "AI-made". The colour layer is `src/styles/pop.css`.
 

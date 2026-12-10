@@ -8,11 +8,12 @@ const COLORWAYS = [
   { id: 'coral', name: 'Coral', hex: '#ff6b57' },
 ];
 const cwName = (id) => COLORWAYS.find((c) => c.id === id)?.name ?? id;
-const STEPS = ['Account', 'Your CLASP', 'Review'];
+const STEPS = ['Account', 'Your CLASP', 'Review', 'Payment'];
 const STEP_OF = { auth: 1, order: 2, review: 3, done: 4 };
 const fmt = (n) => `Rs ${n.toLocaleString('en-IN')}`;
 const NOTE = 'Reservation only. No payment is taken.';
 const X_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const G_ICON = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
 const CHECK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex="0"]';
 
@@ -72,7 +73,7 @@ function formView(id, title, scroll, foot, onsubmit) {
   return form;
 }
 
-const who = () => h('p', { class: 'po-who' }, `Signed in as ${get('user').name}. `,
+const who = () => h('p', { class: 'po-who' }, `Signed in as ${get('user')?.name}. `,
   h('button', { type: 'button', class: 'po-link', onclick: signOutNow }, 'Sign out'));
 
 const summary = (o) => h('dl', { class: 'po-summary' },
@@ -121,15 +122,38 @@ function authView(mode = 'signin', email = '') {
     body.querySelector(`#po-tab-${m}`).focus();
   };
 
+  const remember = () => body.querySelector('#po-remember')?.checked ?? true;
+  // r is an api result; a form-level message goes in the footer slot
+  const report = (r, sent) => {
+    const f = body.querySelector('#po-auth');
+    if (!r.ok) return showErr(f, r.field, r.error);
+    clearErr(f);
+    if (sent) f.querySelector('#po-err-form').textContent = sent;
+  };
+  let google = null;
+  if (api.OAUTH) {
+    google = h('button', { type: 'button', class: 'po-btn po-btn--ghost po-google', onclick: async () => report(await api.signInWithGoogle(remember())) });
+    google.innerHTML = `${G_ICON}<span>Continue with Google</span>`;
+  }
+
   const form = formView('po-auth', signup ? 'Create your account' : 'Sign in to reserve',
     [
       h('div', { class: 'po-tabs', role: 'tablist', 'aria-label': 'Account' }, tab('signin', 'Sign in'), tab('signup', 'Create account')),
+      google,
+      google ? h('p', { class: 'po-or' }, 'or use email') : null,
       signup ? field('name', 'Name', { type: 'text', autocomplete: 'name', required: true }) : null,
       field('email', 'Email', { type: 'email', autocomplete: 'email', required: true, value: email }),
       field('password', 'Password', {
         type: 'password', autocomplete: signup ? 'new-password' : 'current-password', required: true,
         hint: signup ? 'At least 8 characters.' : null,
       }),
+      h('label', { class: 'po-check' },
+        h('input', { type: 'checkbox', id: 'po-remember', name: 'remember', checked: true }),
+        h('span', {}, 'Keep me signed in')),
+      !signup && api.OAUTH ? h('button', {
+        type: 'button', class: 'po-link po-maillink',
+        onclick: async () => report(await api.emailLink(body.querySelector('#po-email').value, remember()), 'Check your inbox for the sign-in link.'),
+      }, 'Email me a sign-in link instead') : null,
     ],
     [h('button', { type: 'submit', class: 'po-btn' }, signup ? 'Create account' : 'Sign in'), h('p', { class: 'po-fine' }, NOTE)],
     async (e) => {
@@ -138,7 +162,7 @@ function authView(mode = 'signin', email = '') {
       const v = Object.fromEntries(new FormData(f));
       const btn = f.querySelector('button[type=submit]');
       btn.disabled = true;
-      const r = signup ? await api.signUp(v.name, v.email, v.password) : await api.signIn(v.email, v.password);
+      const r = signup ? await api.signUp(v.name, v.email, v.password, Boolean(v.remember)) : await api.signIn(v.email, v.password, Boolean(v.remember));
       btn.disabled = false;
       if (!r.ok) return showErr(f, r.field, r.error);
       await startView();
@@ -230,6 +254,18 @@ function reviewView() {
     });
 }
 
+// Interface only: no card or bank details are ever typed into this site.
+function paymentPanel(order) {
+  const status = h('p', { class: 'po-fine', 'aria-live': 'polite' }, 'Payments open later. Nothing is charged now.');
+  return h('fieldset', { class: 'po-field po-pay' },
+    h('legend', {}, 'Payment'),
+    ...['UPI', 'Credit or debit card', 'Net banking'].map((m, i) => h('label', { class: 'po-method' },
+      h('input', { type: 'radio', name: 'po-method', checked: i === 0 }), h('span', {}, m))),
+    h('button', { type: 'button', class: 'po-btn po-btn--ghost', onclick: async () => { status.textContent = (await api.startPayment()).error; } },
+      `Pay ${fmt(order.qty * api.PRICE)}`),
+    status);
+}
+
 function doneView(order) {
   return h('div', { class: 'po-form' },
     h('div', { class: 'po-scroll' },
@@ -238,6 +274,7 @@ function doneView(order) {
       h('p', { class: 'po-refl' }, 'Reference'),
       h('p', { class: 'po-ref' }, order.ref),
       summary(order),
+      paymentPanel(order),
       h('p', { class: 'po-fine' }, `${NOTE} Shipping dates are estimates.`)),
     h('div', { class: 'po-foot' },
       h('button', { type: 'button', class: 'po-btn', onclick: () => render('order', order) }, 'Edit reservation'),
