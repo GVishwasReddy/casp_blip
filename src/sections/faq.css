@@ -6,26 +6,11 @@
 #faq .wrap { max-width: clamp(1120px, 60vw, 2000px); }
 #faq h2 { font-size: min(128px, max(var(--fs-h2), 3vw)); margin-bottom: clamp(40px, 6vw, 72px); }
 
-.faq-list { display: grid; gap: 12px; max-width: 70ch; font-size: var(--t-body); }
+.faq-list { display: grid; max-width: 70ch; font-size: var(--t-body); border-top: 1px solid var(--line); }
 
-/* each question is a card with a grey edge, light to dark; the open one fills with it */
-.faq-item { --c: var(--c-yellow); background: var(--surface); border-left: 10px solid var(--c); border-radius: 18px; padding-left: 20px; padding-right: 16px; transition: background .35s var(--ease), transform .35s var(--spring); }
-.faq-item:nth-child(4n+2) { --c: var(--c-pink); }
-.faq-item:nth-child(4n+3) { --c: var(--c-sky); }
-.faq-item:nth-child(4n) { --c: var(--c-mint); }
-.faq-item:hover { transform: translateX(6px); }
-.faq-item[open] { background: var(--c); }
-.faq-item[open] summary, .faq-item[open] .faq-a p { color: #181818; }
-.faq-item[open] summary::before { background: #181818; }
+.faq-item { border-bottom: 1px solid var(--line); }
 
 .faq-head { display: grid; align-content: start; justify-items: start; }
-.faq-blip { width: clamp(96px, 12vw, 180px); height: auto; margin-bottom: 32px; animation: faq-bob 3.2s ease-in-out infinite; }
-.faq-blip rect { fill: var(--fg); }
-.faq-blip path { fill: none; stroke: var(--bg); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-.faq-blip .f-grin { fill: var(--bg); display: none; }
-#faq:has(details[open]) .f-smile { display: none; }
-#faq:has(details[open]) .f-grin { display: inline; }
-@keyframes faq-bob { 50% { transform: translateY(-10px) rotate(5deg); } }
 @media (min-width: 900px) {
   #faq .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; }
   .faq-head { position: sticky; top: calc(var(--nav-h) + 32px); }
@@ -82,7 +67,5 @@
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .faq-item[open] .faq-a, .faq-blip { animation: none; }
-  .faq-item { transition: none; }
-  .faq-item:hover { transform: none; }
+  .faq-item[open] .faq-a { animation: none; }
 }

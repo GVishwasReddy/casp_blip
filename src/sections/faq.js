@@ -23,12 +23,6 @@ export default function mount(el) {
     <div class="wrap faq">
       <div class="faq-head">
         <h2>Frequently asked questions</h2>
-        <svg class="faq-blip" viewBox="0 0 120 120" aria-hidden="true">
-          <rect x="4" y="4" width="112" height="112" rx="32"/>
-          <path d="M38 44v14M82 44v14"/>
-          <path class="f-smile" d="M46 76q14 12 28 0"/>
-          <path class="f-grin" d="M42 74q18 26 36 0Z"/>
-        </svg>
       </div>
       <div class="faq-list">
         ${items.map(([q, a]) => `

@@ -4,27 +4,25 @@
 @media (min-width: 900px) { .mu { grid-template-columns: 1fr minmax(320px, 440px); } }
 .mu h2 { margin: 0 0 16px; }
 .mu .lead { margin: 0 0 28px; max-width: 34ch; }
-.mu-seg { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-pill); max-width: 100%; }
+.mu-seg { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: transparent; border: 1px solid var(--line); border-radius: var(--r-pill); max-width: 100%; }
 .mu-seg button { font: inherit; font-weight: 500; color: var(--fg2); background: transparent; border: 1px solid transparent; border-radius: var(--r-pill); min-height: 44px; padding: 10px 20px; cursor: pointer; transition: color .3s var(--ease), background .3s var(--ease); }
 .mu-seg button[aria-checked=true] { color: var(--bg); background: var(--fg); }
 .mu-seg button:focus-visible, .mu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mu-hint { margin: 14px 0 0; color: var(--fg); }
 .mu-demo { margin: 8px 0 0; font-size: 13px; color: var(--fg2); }
 
-.mu-list { display: grid; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; max-width: 44ch; }
-.mu-list button { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; width: 100%; padding: 10px 14px; font: inherit; text-align: left; color: var(--fg); background: var(--surface); border: 0; border-radius: 14px; cursor: pointer; transition: transform .3s var(--spring), background .3s var(--ease); }
-.mu-list button:hover { transform: translateX(6px); }
+.mu-list { display: grid; gap: 0; margin: 24px 0 0; padding: 0; list-style: none; max-width: 44ch; }
+.mu-list button { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; width: 100%; padding: 10px 14px; font: inherit; text-align: left; color: var(--fg); background: transparent; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.mu-list button:hover { background: var(--surface); }
 .mu-list button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .mu-list i { grid-row: span 2; width: 40px; height: 40px; border-radius: 10px; background: var(--a); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .mu-list span { font-size: 13px; color: var(--fg2); }
-.mu-list button[aria-pressed=true] { background: var(--a); color: #181818; }
-.mu-list button[aria-pressed=true] span { color: #181818; }
-.mu-list button[aria-pressed=true] i { background: #181818; }
+.mu-list button[aria-pressed=true] { background: var(--surface); }
+.mu-list button[aria-pressed=true] i { background: var(--fg); }
 
-/* the preview sits on a solid card in the playing track's colour */
-.mu-device { display: grid; gap: 20px; justify-items: center; padding: clamp(20px, 3vw, 32px); border-radius: 32px; background: var(--a, var(--c-yellow)); transition: background .5s var(--ease); }
+.mu-device { display: grid; gap: 20px; justify-items: center; }
 .mu-wave { display: flex; align-items: flex-end; gap: 4px; width: 100%; height: 40px; }
-.mu-wave i { flex: 1; height: 100%; border-radius: 3px; background: #181818; transform: scaleY(.15); transform-origin: bottom; }
+.mu-wave i { flex: 1; height: 100%; border-radius: 3px; background: var(--fg); transform: scaleY(.15); transform-origin: bottom; }
 .mu-wave i:nth-child(3n) { --d: .25s; } .mu-wave i:nth-child(4n) { --d: .5s; } .mu-wave i:nth-child(5n) { --d: .65s; }
 .mu-device.is-playing .mu-wave i { animation: mu-eq .9s var(--d, 0s) ease-in-out infinite; }
 .mu-screen { position: relative; width: 100%; aspect-ratio: 1.45; display: grid; grid-template-columns: auto 1fr; gap: 6%; align-items: center; padding: 8%; background: #0d0d0d; color: #f1f1f1; border: 6px solid #262626; border-radius: 28px; overflow: hidden; }
@@ -46,9 +44,9 @@
 .mu-eq i:nth-child(3) { animation-delay: .6s !important; }
 
 .mu-ctl { display: flex; gap: 12px; }
-.mu-btn { width: 48px; height: 48px; font: inherit; font-size: 16px; color: #181818; background: #fff; border: 0; border-radius: 50%; cursor: pointer; transition: transform .3s var(--spring); }
+.mu-btn { width: 48px; height: 48px; font: inherit; font-size: 16px; color: var(--fg); background: transparent; border: 1px solid var(--line-strong); border-radius: 50%; cursor: pointer; transition: transform .3s var(--spring); }
 .mu-btn:hover { transform: scale(1.1); }
-.mu-play { width: 60px; height: 60px; background: #181818; color: #fff; }
+.mu-play { width: 60px; height: 60px; background: var(--fg); color: var(--bg); }
 .mu-ctl { align-items: center; }
 
 @keyframes mu-bob { 50% { transform: translateY(-4px) scaleY(.92); } }

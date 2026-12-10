@@ -6,13 +6,8 @@
 /* font size derives from the text column width (cqi) so the longest line always fits, capped by height */
 .hero-h1{font-size:clamp(34px,5.6vw,calc(84px*var(--u)));line-height:1.02;letter-spacing:-.035em;max-width:11ch;text-wrap:balance}
 .hero-h1 em{font-style:normal;color:var(--line-strong)}
-.hero-facts{display:flex;max-width:calc(460px*var(--u));white-space:nowrap;margin:0;padding-top:calc(20px*var(--u));border-top:1px solid var(--line)}
-.hero-facts div{display:flex;flex-direction:column;padding:0 clamp(12px,3.5vw,calc(20px*var(--u)));border-left:1px solid var(--line)}
-.hero-facts div:first-child{padding-left:0;border:0}
-.hero-facts dt{font-size:calc(24px*var(--u));font-weight:600;line-height:1.2}
-.hero-facts dd{margin:0;font-size:var(--fs-small);color:var(--fg2)}
 /* backdrop: a body-level layer behind the 3D canvas, so the device sits on solid colour. Its shade contrasts with the device colorway. */
-#hero-bg{position:fixed;z-index:-1;top:0;left:0;right:0;height:calc(38svh + 76px);background:radial-gradient(70% 60% at 50% 45%,color-mix(in srgb,var(--stage),#fff 22%),var(--stage) 100%);transition:--stage .5s var(--ease);pointer-events:none}
+#hero-bg{position:fixed;z-index:-1;top:0;left:0;right:0;height:calc(38svh + 76px);background:var(--stage,#E8E8E8);transition:background-color .5s var(--ease);pointer-events:none}
 #hero-bg[data-way=cream]{--stage:var(--stage-alt)}
 .hero-ways{display:flex;justify-content:center;gap:8px;order:-1;margin-bottom:12px}
 .hero-ways button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);font:500 14px/1 var(--font);cursor:pointer}
@@ -46,7 +41,7 @@
   .hero-h1{font-size:28px}
   .hero-low{gap:8px;max-width:none}
   .hero-fact{font-size:14px;line-height:1.35}
-  .hero-price,.hero-facts,.hero-ways{display:none}
+  .hero-price,.hero-ways{display:none}
 }
 
 /* no-WebGL fallback: flat device */

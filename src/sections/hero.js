@@ -2,7 +2,6 @@ import './hero.css';
 import { get, set, subscribe } from '../state.js';
 
 const WAYS = [['charcoal', 'Black', '#1c1c1c'], ['cream', 'White', '#f2f2f2']];
-const FACTS = [['1.69"', 'color screen'], ['7 days', 'per charge, estimated'], ['USB-C', 'charging']];
 
 export default function mount(el) {
   el.setAttribute('aria-labelledby', 'hero-title');
@@ -18,7 +17,6 @@ export default function mount(el) {
         </div>
         <p class="hero-price hero-in" style="--d:4">Rs 4,999 incl. GST. No payment is taken now.</p>
         </div>
-        <dl class="hero-facts hero-in" style="--d:5">${FACTS.map(([v, k]) => `<div><dt>${v}</dt><dd>${k}</dd></div>`).join('')}</dl>
       </div>
       <div class="hero-ways hero-in" style="--d:5" role="group" aria-label="Device color">
         ${WAYS.map(([id, name, hex]) => `<button type="button" data-way="${id}" style="--c:${hex}"><i aria-hidden="true"></i>${name}</button>`).join('')}

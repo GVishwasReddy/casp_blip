@@ -1,8 +1,6 @@
-/* CLASP design tokens v4: monochrome. Off-white, black and a ramp of barely warm greys. No hues. */
+/* CLASP design tokens v4: monochrome. Black, white and neutral greys only (R=G=B), flat. */
 @property --tint{syntax:'<color>';inherits:true;initial-value:transparent}
 :root{
-  /* card fills, light to dark, same in both themes: text on them is always dark ink. The four names are historic. */
-  --c-yellow:#E5E4DF;--c-pink:#D5D4CF;--c-sky:#C6C5C0;--c-mint:#B6B5B0;
   --font:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
   /* --u: layout scale. 1 up to 1799px wide, grows in steps on TV/4K/ultrawide (width steps, capped by height steps so
@@ -31,16 +29,16 @@
 @media (max-height:1100px){:root{--uh:1.2}}
 @media (max-height:500px){:root{--nav-h:52px;--nav-top:env(safe-area-inset-top,0px)}}
 :root[data-theme=light]{
-  --bg:#F4F3EF;--bg2:#EAE9E4;--bg3:#DFDED9;--surface:#FBFAF7;--surface-2:#EAE9E4;
-  --fg:#141413;--fg2:#53524E;--line:#D9D8D3;--line-strong:#85847F;--glass:#F4F3EF;
-  --stage:#DBDAD5;--stage-alt:#191918;
-  --brand:#141413;--accent:#141413;--accent-press:#353533;--accent-text:#141413;--on-accent:#FBFAF7;
+  --bg:#F3F3F3;--bg2:#E9E9E9;--surface:#FAFAFA;--surface-2:#E9E9E9;
+  --fg:#141414;--fg2:#525252;--line:#D8D8D8;--line-strong:#848484;--glass:#F3F3F3;
+  --stage:#DADADA;--stage-alt:#191919;
+  --brand:#141414;--accent:#141414;--accent-press:#353535;--accent-text:#141414;--on-accent:#FAFAFA;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#0C0C0B;--bg2:#141413;--bg3:#1D1D1C;--surface:#222221;--surface-2:#191918;
-  --fg:#F4F3EF;--fg2:#B0AFAA;--line:#2E2E2C;--line-strong:#75746F;--glass:#0C0C0B;
-  --stage:#DBDAD5;--stage-alt:#1D1D1C;
-  --brand:#F4F3EF;--accent:#F4F3EF;--accent-press:#D5D4CF;--accent-text:#F4F3EF;--on-accent:#0C0C0B;
+  --bg:#0C0C0C;--bg2:#141414;--surface:#222222;--surface-2:#191919;
+  --fg:#F3F3F3;--fg2:#AFAFAF;--line:#2E2E2E;--line-strong:#747474;--glass:#0C0C0C;
+  --stage:#DADADA;--stage-alt:#1D1D1D;
+  --brand:#F3F3F3;--accent:#F3F3F3;--accent-press:#D4D4D4;--accent-text:#F3F3F3;--on-accent:#0C0C0C;
   color-scheme:dark;
 }

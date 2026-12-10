@@ -1,14 +1,12 @@
-/* Specs: tinted tiles in the left half; the 3D device sits beside them on wide screens (rig.js). */
+/* Specs: a hairline list in the left half; the 3D device sits beside them on wide screens (rig.js). */
 #explode{min-height:100svh;display:flex;align-items:center}
 .explode-wrap{width:100%;max-width:var(--max);margin:0 auto}
 .explode-copy{width:min(45%,520px);display:flex;flex-direction:column;gap:clamp(16px,3vh,32px)}
-.explode-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
-.explode-specs>div{padding:16px;border-radius:calc(18px*var(--u));background:var(--surface-2);transition:transform .25s var(--spring)}
-.explode-specs>div:hover{transform:translateY(-4px) rotate(-1deg)}
+.explode-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;margin:0}
+.explode-specs>div{padding:16px 0;border-top:1px solid var(--line)}
 .explode-specs dt{font-size:var(--fs-small);color:var(--fg)}
 .explode-specs dd{margin:6px 0 0;display:grid;gap:2px}
 .explode-specs b{font-size:calc(26px*var(--u));font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .explode-specs span{font-size:var(--fs-small);color:var(--fg)}
 .explode-note{margin:0;font-size:var(--fs-small);color:var(--fg2)}
 @media (max-width:899px){.explode-copy{width:100%}}
-@media (prefers-reduced-motion:reduce){.explode-specs>div{transition:none}.explode-specs>div:hover{transform:none}}

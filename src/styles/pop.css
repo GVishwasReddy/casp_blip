@@ -1,42 +1,30 @@
-/* Section blocks on top of the base theme. Monochrome: colours come from tokens.css. */
+/* Section layout on top of the base theme. Monochrome and flat: colours come from tokens.css. */
 main{z-index:auto}
 /* optional section backdrop (--light); it sits under the #stage canvas so it never washes over the 3D device */
 :is(#pip,#music,#colors,#faq){position:relative}
-#music{--light:linear-gradient(var(--bg2),var(--bg2))}
-#faq{--light:linear-gradient(var(--bg2),var(--bg2))}
+#music,#faq{--light:linear-gradient(var(--bg2),var(--bg2))}
 :is(#pip,#music,#colors,#faq)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--light)}
 
-/* Blip section: feature rows become solid grey cards, under the expression cards */
-#pip .pip-features{gap:12px}
-#pip .pip-features li,#pip .pip-features li:last-child{border:0;border-radius:20px;padding:18px 20px;background:var(--c-yellow);transition:transform .3s var(--spring)}
-#pip .pip-features li:nth-child(2){background:var(--c-sky)}
-#pip .pip-features li:nth-child(3){background:var(--c-mint)}
-#pip .pip-features li:hover{transform:translateX(6px)}
-/* the whole card is the button: the title's hit area is stretched over it */
+/* Blip section: the whole feature row is the button, the title's hit area is stretched over it */
 #pip .pip-features li{position:relative;cursor:pointer}
 #pip .pip-features button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
-#pip .pip-features button::after{content:"";position:absolute;inset:0;border-radius:20px}
+#pip .pip-features button::after{content:"";position:absolute;inset:0}
 #pip .pip-features button:focus-visible{outline:0}
-#pip .pip-features button:focus-visible::after{outline:3px solid var(--fg);outline-offset:3px}
-#pip .pip-features li:active{transform:scale(.98)}
-#pip .pip-cta{display:inline-block;margin-top:10px;font-size:var(--t-small);font-weight:600;color:#181818;text-decoration:underline;text-underline-offset:3px}
-#pip .pip-features :is(h3,p){color:#181818}
-#pip .pip-features svg{box-sizing:content-box;padding:8px;border-radius:12px;background:#181818;color:#fff;stroke-width:1.6}
-@media (prefers-reduced-motion:reduce){#pip .pip-features li{transition:none}#pip .pip-features li:hover{transform:none}}
+#pip .pip-features button:focus-visible::after{outline:2px solid var(--fg);outline-offset:3px}
+#pip .pip-features li:hover h3{text-decoration:underline;text-underline-offset:3px}
+#pip .pip-cta{display:inline-block;margin-top:10px;font-size:var(--t-small);font-weight:600;color:var(--fg);text-decoration:underline;text-underline-offset:3px}
 
 /* pre-order: one solid inverted block, so the offer cannot be missed */
-:root[data-theme=light] #preorder{--bg:#141413;--bg2:#232322;--fg:#F4F3EF;--fg2:#B9B8B3;--line:#33332F;--line-strong:#75746F;--accent:#F4F3EF;--accent-press:#D5D4CF;--on-accent:#141413}
-:root[data-theme=dark] #preorder{--bg:#E5E4DF;--bg2:#D5D4CF;--fg:#141413;--fg2:#44433F;--line:#C0BFBA;--line-strong:#75746F;--accent:#141413;--accent-press:#353533;--on-accent:#F4F3EF}
+:root[data-theme=light] #preorder{--bg:#141414;--bg2:#232323;--fg:#F3F3F3;--fg2:#B8B8B8;--line:#333333;--line-strong:#747474;--accent:#F3F3F3;--accent-press:#D4D4D4;--on-accent:#141414}
+:root[data-theme=dark] #preorder{--bg:#E4E4E4;--bg2:#D4D4D4;--fg:#141414;--fg2:#434343;--line:#BFBFBF;--line-strong:#747474;--accent:#141414;--accent-press:#353535;--on-accent:#F3F3F3}
 #preorder{--po-line:color-mix(in srgb,var(--fg) 55%,var(--bg));background:var(--bg);color:var(--fg)}
 
-/* moment cards under the key ring */
+/* moments under the key ring: four columns under a hairline each */
 #film{flex-direction:column;gap:clamp(40px,6vw,88px)}
-#film .moments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%;padding:0;margin:0;list-style:none}
-#film .moments li{display:flex;flex-direction:column;gap:12px;padding:28px 24px;border-radius:24px;background:var(--c);color:#181818;transition:transform .3s var(--spring)}
-#film .moments li:hover{transform:translateY(-6px) rotate(-1deg)}
-#film .moments svg{width:96px;height:60px;margin-bottom:20px;border-radius:16px;background:#181818;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}
-#film .moments h3{font-size:calc(21px*var(--u));line-height:1.2;color:inherit}
-#film .moments p{font-size:calc(15px*var(--u));line-height:1.45;color:inherit}
+#film .moments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;width:100%;padding:0;margin:0;list-style:none}
+#film .moments li{display:flex;flex-direction:column;gap:12px;padding-top:24px;border-top:1px solid var(--line)}
+#film .moments svg{width:64px;height:40px;margin-bottom:12px;border-radius:10px;background:#181818;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}
+#film .moments h3{font-size:calc(19px*var(--u));line-height:1.2}
+#film .moments p{font-size:calc(15px*var(--u));line-height:1.45;color:var(--fg2)}
 @media (max-width:899px){#film .moments{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){#film .moments{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion:reduce){#film .moments li{transition:none}#film .moments li:hover{transform:none}}

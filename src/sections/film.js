@@ -33,10 +33,10 @@ const eye = (x) => `
 
 // a moment on your keys: [colour, face paths, title, text]
 const MOMENTS = [
-  ['var(--c-yellow)', 'M26 24v10M70 24v10M40 42q8 8 16 0', 'A message lands', 'Blip perks up and shows it, so your phone can stay in your pocket.'],
-  ['var(--c-pink)', 'M20 30q7-10 14 0M62 30q7-10 14 0M40 40q8 10 16 0', 'Your song is on', 'See the track from Spotify or Apple Music at a glance.'],
-  ['var(--c-sky)', 'M26 22v14M70 22v14M45 44a3 4 0 1 0 6 0a3 4 0 1 0-6 0', 'You grab your keys', 'Move it and Blip wakes up to say hello.'],
-  ['var(--c-mint)', 'M20 30q7-8 14 0M62 30q7 8 14 0M38 40q10 12 20 0', 'You give it a tap', 'Blip bounces and grins right back at you.'],
+  ['M26 24v10M70 24v10M40 42q8 8 16 0', 'A message lands', 'Blip perks up and shows it, so your phone can stay in your pocket.'],
+  ['M20 30q7-10 14 0M62 30q7-10 14 0M40 40q8 10 16 0', 'Your song is on', 'See the track from Spotify or Apple Music at a glance.'],
+  ['M26 22v14M70 22v14M45 44a3 4 0 1 0 6 0a3 4 0 1 0-6 0', 'You grab your keys', 'Move it and Blip wakes up to say hello.'],
+  ['M20 30q7-8 14 0M62 30q7 8 14 0M38 40q10 12 20 0', 'You give it a tap', 'Blip bounces and grins right back at you.'],
 ];
 
 export default function mount(el) {
@@ -73,8 +73,8 @@ export default function mount(el) {
         </g>
       </svg>
     </div>
-    <ul class="wrap moments">${MOMENTS.map(([c, face, title, text]) => `
-      <li style="--c:${c}"><svg viewBox="0 0 96 60" aria-hidden="true"><path d="${face}"/></svg><h3>${title}</h3><p>${text}</p></li>`).join('')}
+    <ul class="wrap moments">${MOMENTS.map(([face, title, text]) => `
+      <li><svg viewBox="0 0 96 60" aria-hidden="true"><path d="${face}"/></svg><h3>${title}</h3><p>${text}</p></li>`).join('')}
     </ul>`;
 
   const svg = el.querySelector('.film-keys');

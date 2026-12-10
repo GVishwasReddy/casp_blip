@@ -9,7 +9,7 @@
 :root { transition: --tint .6s var(--ease); }
 
 /* the device side takes a shade that contrasts with the chosen colorway (same pairs as the hero stage) */
-@property --stage { syntax: '<color>'; inherits: true; initial-value: #DBDAD5; }
+@property --stage { syntax: '<color>'; inherits: true; initial-value: #DADADA; }
 html #colors { transition: --stage .6s var(--ease);
   --light: linear-gradient(var(--stage), var(--stage)); }
 html #colors[data-way=cream] { --stage: var(--stage-alt); }
@@ -26,7 +26,7 @@ html #colors[data-way=cream] { --stage: var(--stage-alt); }
 
 @media (min-aspect-ratio: 6/5) {
   #colors { min-height: 100svh; display: grid; align-content: center; }
-  html #colors { --light: radial-gradient(25% 45% at 75% 50%, color-mix(in srgb, var(--stage), #fff 22%), transparent 100%), linear-gradient(90deg, transparent 50%, var(--stage) 50%); }
+  html #colors { --light: linear-gradient(90deg, transparent 50%, var(--stage) 50%); }
   .colors-wrap { padding-top: 0; margin-left: var(--sx); }
   .colors-copy { width: min(100%, calc(50vw - var(--sx) - var(--gut))); }
 }
@@ -43,22 +43,18 @@ html #colors[data-way=cream] { --stage: var(--stage-alt); }
 
 .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 320px; }
 .swatch {
-  background: var(--bg); border: 3px solid transparent; padding: 18px 8px; cursor: pointer;
+  background: transparent; border: 0; padding: 12px 8px; cursor: pointer;
   font: inherit; color: var(--fg2);
   display: grid; justify-items: center; gap: 12px; min-width: 44px; min-height: 44px;
-  border-radius: 20px; transition: transform .35s var(--spring), border-color .3s var(--ease);
+  border-radius: 12px;
 }
-.swatch:hover { transform: translateY(-6px) rotate(-1.5deg); }
-.swatch[aria-checked="true"] { border-color: var(--fg); }
 .swatch:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 .swatch-dot {
   width: clamp(56px, 4.5vw, 96px); height: clamp(56px, 4.5vw, 96px); border-radius: 50%;
   background: var(--c);
   box-shadow: inset 0 0 0 1px var(--line-strong); /* hairline: white reads on light bg */
-  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+  transition: box-shadow .4s var(--ease);
 }
-.swatch:hover .swatch-dot { transform: scale(1.06); }
-.swatch:active .swatch-dot { transform: scale(.97); }
 .swatch[aria-checked="true"] .swatch-dot {
   box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 0 3px var(--bg), 0 0 0 6px var(--fg);
 }
@@ -102,5 +98,5 @@ html #colors[data-way=cream] { --stage: var(--stage-alt); }
 
 @media (prefers-reduced-motion: reduce) {
   :root, html #colors, .swatch, .swatch-dot, .swatch-label, .cta, .ghost::after { transition: none; }
-  .swatch:hover, .swatch:hover .swatch-dot, .swatch:active .swatch-dot, .cta:hover, .cta:active { transform: none; }
+  .cta:hover, .cta:active { transform: none; }
 }

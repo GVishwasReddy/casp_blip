@@ -22,12 +22,12 @@
 .pip-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .pip-face {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 10px 14px; min-width: 0;
-  font: inherit; text-align: left; color: var(--fg); background: var(--surface); border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
-  transition: border-color .25s var(--ease), transform .25s var(--ease);
+  font: inherit; text-align: left; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+  transition: border-color .25s var(--ease);
 }
-.pip-face:hover { transform: translateY(-3px); border-color: var(--line-strong); }
+.pip-face:hover { border-color: var(--line-strong); }
 .pip-face:active { transform: scale(.98); }
-.pip-face[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
+.pip-face[aria-pressed="true"] { border-color: var(--fg); background: var(--surface-2); }
 .pip-face svg { width: 100%; height: auto; margin-bottom: 8px; }
 .pip-face b { font-size: var(--t-body); font-weight: 600; padding-left: 4px; }
 .pip-face span { font-size: var(--t-small); line-height: 1.35; color: var(--fg2); padding-left: 4px; }
