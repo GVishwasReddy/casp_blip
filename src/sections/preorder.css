@@ -4,6 +4,7 @@
   --t-body: clamp(17px, calc(13px + .3vw), 26px);
   --t-small: clamp(14px, calc(11px + .2vw), 20px);
 }
+@media (max-aspect-ratio: 6/5) { #preorder { min-height: 0; } }
 #preorder .po-wrap { width: 100%; max-width: clamp(1120px, 60vw, 2000px); margin: 0 auto; display: grid; gap: clamp(32px, 6vw, 96px); align-items: start; }
 @media (min-width: 900px) { #preorder .po-wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; } }
 #preorder h2 { margin-bottom: 24px; font-size: min(128px, max(var(--fs-h2), 3vw)); }

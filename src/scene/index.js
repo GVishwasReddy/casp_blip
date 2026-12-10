@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { get, subscribe, set, bump } from '../state.js';
 import { createPipFace } from './pip-face.js';
-import { createRig } from './rig.js';
+import { createRig, deviceRect, isOn, layoutFor, shiftFor, D, FOV_HALF } from './rig.js';
 import { createModel, COLORWAYS } from './model.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -128,6 +128,9 @@ export default function init(canvas) {
   let compiled = false;
   renderer.compileAsync(scene, camera).catch(() => {}).then(() => { compiled = true; });
   let exposure = 1.05, rimI = 0.4, lastScroll = scrollY;
+  let host = 'hero'; // the section the device belongs to
+  const els = SECTIONS.map((id) => document.getElementById(id));
+  const box = (id) => els[SECTIONS.indexOf(id)].getBoundingClientRect();
   let last = performance.now(), raf = 0, onScreen = true;
 
   const tick = (now) => {
@@ -154,7 +157,13 @@ export default function init(canvas) {
     model.swing(Math.max(-60, Math.min(60, dS)) * 0.05);
 
     // rig: ease camera + model to the section anchor
-    const tr = rig.target(camera.aspect, section, 0, view);
+    const layout = layoutFor(view.w, view.h);
+    let next = isOn(section, layout) ? section : host;
+    // stacked: the section whose top band is nearest the screen, so the device scrolls in with it
+    if (layout === 'stack') next = SECTIONS.filter((id) => isOn(id, layout)).reduce((a, b) => (Math.abs(box(b).top) < Math.abs(box(a).top) ? b : a));
+    if (!isOn(next, layout)) next = 'hero';
+    if (next !== host) { host = next; if (layout === 'stack') cur.scale *= 0.6; }
+    const tr = rig.target(camera.aspect, host, 0, view);
     const kc = damp(3.2, dt), km = damp(4.5, dt);
     cur.cam.lerp(tg.set(tr.cam.x, tr.cam.y, tr.cam.z), first ? 1 : kc);
     cur.look.lerp(tg.set(tr.look.x, tr.look.y, tr.look.z), first ? 1 : kc);
@@ -164,6 +173,13 @@ export default function init(canvas) {
     cur.scale += (Math.max(tr.scale, 1e-4) - cur.scale) * k2;
     first = false;
     camera.position.copy(cur.cam); camera.lookAt(cur.look);
+
+    // wide: the run of neighbouring sections that all show the device
+    let from = SECTIONS.indexOf(host), to = from;
+    while (layout !== 'stack' && from > 0 && isOn(SECTIONS[from - 1], layout)) from--;
+    while (layout !== 'stack' && to < SECTIONS.length - 1 && isOn(SECTIONS[to + 1], layout)) to++;
+    const dy = shiftFor(layout, deviceRect(view, tr), box(SECTIONS[from]).top, box(SECTIONS[to]).bottom);
+    const y = cur.pos.y - dy * ((2 * D * Math.tan(FOV_HALF)) / view.h);
 
     // drag with inertia, slow return to the rig pose
     if (!drag.on) {
@@ -176,7 +192,7 @@ export default function init(canvas) {
     const par = REDUCED ? 0 : 1;
     const float = REDUCED ? 0 : Math.sin(t * 1.1) * 0.012;
     const root = model.root;
-    root.position.set(cur.pos.x, cur.pos.y + float * cur.scale, cur.pos.z);
+    root.position.set(cur.pos.x, y + float * cur.scale, cur.pos.z);
     root.rotation.set(cur.rot.x + drag.pitch - smooth.y * 0.08 * par, cur.rot.y + drag.yaw + smooth.x * 0.12 * par, cur.rot.z);
     root.scale.setScalar(cur.scale);
     root.visible = cur.scale > 0.004 && !waiting && compiled;
@@ -186,9 +202,9 @@ export default function init(canvas) {
     // shadow + wall blob follow the device
     const s = cur.scale, fade = Math.min(1, s * 2);
     shadow.visible = wall.visible = root.visible;
-    shadow.position.set(cur.pos.x, cur.pos.y - 0.42 * s, 0.05);
+    shadow.position.set(cur.pos.x, y - 0.42 * s, 0.05);
     shadow.scale.set(1.3 * s, 0.7 * s, 1); shadow.material.opacity = (dark ? 0.35 : 0.3) * fade;
-    wall.position.set(cur.pos.x + 0.03 * s, cur.pos.y - 0.04 * s, -0.4 * s);
+    wall.position.set(cur.pos.x + 0.03 * s, y - 0.04 * s, -0.4 * s);
     wall.scale.set(1.5 * s, 0.8 * s, 1); wall.material.opacity = (dark ? 0.25 : 0.12) * fade;
 
     face.update(dt * 1000, now, pointer);

@@ -1,11 +1,11 @@
 // Self-check for src/scene/rig.js. Run: node tests/rig.check.mjs
 // Asserts the device never enters a text zone across the size matrix (TV .. small phone, portrait + landscape).
 import assert from 'node:assert/strict';
-import { createRig, ANCHORS, layoutFor, deviceRect, NAV, BREAK } from '../src/scene/rig.js';
+import { createRig, ANCHORS, layoutFor, deviceRect, isOn, shiftFor, NAV } from '../src/scene/rig.js';
 
 const rig = createRig();
 const SECTIONS = Object.keys(ANCHORS);
-const OFF = ['film', 'preorder', 'faq'];
+const OFF = ['music', 'film', 'preorder', 'faq'];
 const SIZES = [
   [3840, 2160], [2560, 1440], [3440, 1440], [1920, 1080], [1440, 900], [1280, 720], [1024, 768], [1024, 640],
   [768, 1024], [834, 1194], [1024, 1366], [430, 932], [360, 640], [320, 568], [844, 390], [667, 375],
@@ -44,9 +44,18 @@ for (const [w, h] of SIZES) {
 
 // layout selection
 assert.equal(layoutFor(1440, 900), 'wide');
-assert.equal(layoutFor(BREAK - 1, 1200), 'stack');
+assert.equal(layoutFor(899, 1200), 'stack');
+assert.equal(layoutFor(1000, 900), 'stack'); // the css is one column here
 assert.equal(layoutFor(844, 390), 'land');
 assert.equal(layoutFor(1024, 768), 'wide');
+
+// the device never leaves its own sections
+const rect = { t: 150, b: 600 };
+assert.equal(shiftFor('wide', rect, 0, 2000), 0, 'at rest');
+assert.equal(shiftFor('wide', rect, -900, 500) + rect.b, 500 - 16, 'leaves upwards with the section end');
+assert.equal(shiftFor('wide', rect, 700, 3000) + rect.t, 700, 'arrives with the section start');
+assert.equal(shiftFor('stack', rect, -300, 500), -300, 'stacked: scrolls with its section');
+assert.ok(isOn('explode', 'wide') && !isOn('explode', 'stack') && !isOn('music', 'wide'));
 
 // 4K / ultrawide: device size stays the same as a 1440 desktop's order of magnitude (no unbounded growth)
 const wpx = (w, h) => deviceRect({ w, h }, rig.target(w / h, 'hero', 0, { w, h })).w;

@@ -1,9 +1,6 @@
 import { get, set, subscribe } from '../state.js';
 import './colors.css';
 
-// Pre-order price placeholder, incl. GST. Change here only.
-const PRICE = { amount: 'Rs 4,999', note: 'incl. GST, pre-order price' };
-
 const WAYS = [
   { id: 'charcoal', name: 'Black', hex: '#1c1c1c' },
   { id: 'cream', name: 'White', hex: '#f2f2f2' },
@@ -21,24 +18,11 @@ export default function mount(el) {
           <span class="swatch-label">${w.name}</span>
         </button>`).join('')}
       </div>
-      <div class="colorway-readout" aria-live="polite">
-        <p class="colorway-name"></p>
-      </div>
-      <div class="buy">
-        <p class="price-amount">${PRICE.amount}</p>
-        <p class="price-note">${PRICE.note}</p>
-        <div class="buy-actions">
-          <button type="button" class="cta" data-buy></button>
-          <a class="ghost" href="#explode">Compare specs</a>
-        </div>
-      </div>
     </div>
   </div>`;
 
   const group = el.querySelector('.swatches');
   const buttons = [...group.querySelectorAll('.swatch')];
-  const nameEl = el.querySelector('.colorway-name');
-  const buyEl = el.querySelector('[data-buy]');
 
   const current = () => {
     const c = get('colorway');
@@ -53,8 +37,6 @@ export default function mount(el) {
       b.tabIndex = on ? 0 : -1;
     });
     el.dataset.way = way.id;
-    nameEl.textContent = way.name;
-    buyEl.textContent = `Pre-order in ${way.name}`;
   };
 
   const choose = (id, focus = false) => {
@@ -76,8 +58,6 @@ export default function mount(el) {
     e.preventDefault();
     choose(buttons[next].dataset.way, true);
   });
-
-  buyEl.addEventListener('click', () => set('drawer', true));
 
   subscribe((k, v) => { if (k === 'colorway') render(v); });
   render(current());

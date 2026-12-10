@@ -55,5 +55,7 @@ body.no-3d .hero-device{display:block;position:absolute;right:var(--gut);top:50%
 
 /* stacked: the device stays put at the top, so the copy slides over it as a solid sheet instead of mixing with it */
 @media (max-aspect-ratio:119/100){
+  .hero-inner{align-content:start} /* else the swatch row stretches into tall ovals */
+  #hero-bg{position:absolute} /* scrolls with the device */
   .hero-text{margin:0 calc(-1*var(--gut));padding:8px var(--gut) 0;background:var(--bg)}
 }

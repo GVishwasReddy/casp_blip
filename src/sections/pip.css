@@ -82,4 +82,7 @@
 
 @media (max-aspect-ratio: 6/5) { /* stacked: solid sheet over the fixed device */
   #pip .pip-copy { margin: 0 calc(-1 * var(--gut)); padding: 24px var(--gut) 0; max-width: none; background: var(--bg); }
+  /* one swipeable row, so the device and the expression you tap are on screen together */
+  .pip-faces { display: flex; overflow-x: auto; padding: 4px; scroll-padding: 4px; scroll-snap-type: x proximity; }
+  .pip-face { flex: 0 0 clamp(108px, 28%, 180px); scroll-snap-align: start; }
 }

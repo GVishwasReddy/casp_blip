@@ -9,4 +9,4 @@
 .explode-specs b{font-size:calc(26px*var(--u));font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .explode-specs span{font-size:var(--fs-small);color:var(--fg)}
 .explode-note{margin:0;font-size:var(--fs-small);color:var(--fg2)}
-@media (max-width:899px){.explode-copy{width:100%}}
+@media (max-aspect-ratio:6/5){#explode{min-height:0}.explode-copy{width:100%}}
