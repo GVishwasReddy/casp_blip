@@ -25,14 +25,14 @@ const OFF_X = 3; // in half-widths of the viewport
 const TINY = 0.0001;
 
 // wideOnly: the copy is full width and vertically centred when stacked, so there is no text-free band; go off-frame there.
-// foot = horizontal footprint in device widths (tile ring 1.2), rot = pose, tiles = ring allowed
+// foot = horizontal footprint in device widths (margin 1.2), rot = pose
 export const ANCHORS = {
-  hero: { on: true, foot: 1.2, tiles: 1, rot: { x: 0, y: -0.35, z: 0 } },
-  pip: { on: true, foot: 1.2, tiles: 0.7, rot: { x: 0, y: 0, z: 0 } },
+  hero: { on: true, foot: 1.2, rot: { x: 0, y: -0.35, z: 0 } },
+  pip: { on: true, foot: 1.2, rot: { x: 0, y: 0, z: 0 } },
   film: { on: false },
   music: { on: false },
-  explode: { on: true, wideOnly: true, foot: 1.2, tiles: 0, rot: { x: 0.1, y: -0.5, z: 0 } },
-  colors: { on: true, foot: 1, tiles: 0, rot: { x: 0, y: 0, z: 0 } },
+  explode: { on: true, wideOnly: true, foot: 1.2, rot: { x: 0.1, y: -0.5, z: 0 } },
+  colors: { on: true, foot: 1, rot: { x: 0, y: 0, z: 0 } },
   preorder: { on: false },
   faq: { on: false },
 };
@@ -76,7 +76,7 @@ export function createRig() {
       const zero = { x: 0, y: 0, z: 0 };
       const base = { cam: { x: 0, y: 0, z: D }, look: { ...zero } };
       const layout = layoutFor(w, h);
-      if (!spec.on || (spec.wideOnly && layout !== 'wide')) return { ...base, pos: { x: OFF_X * D * TAN * (w / h), y: 0, z: 0 }, rot: { ...zero }, scale: TINY, tiles: 0 };
+      if (!spec.on || (spec.wideOnly && layout !== 'wide')) return { ...base, pos: { x: OFF_X * D * TAN * (w / h), y: 0, z: 0 }, rot: { ...zero }, scale: TINY };
       const { cx, cy, px } = boxFor(layout, id, w, h);
       const k = (2 * D * TAN) / h; // world units per CSS px at the z = 0 plane
       const scale = px * k;
@@ -85,7 +85,6 @@ export function createRig() {
         pos: { x: (cx - w / 2) * k, y: (h / 2 - cy) * k - BOX_CY * scale, z: 0 },
         rot: { ...spec.rot },
         scale,
-        tiles: layout === 'wide' ? spec.tiles : 0, // ring is wide-layout only
       };
     },
   };

@@ -30,7 +30,7 @@
 .faq-item summary::-webkit-details-marker { display: none; }
 .faq-item summary:focus-visible { outline-offset: 4px; border-radius: 4px; }
 /* open rows get a yellow edge: the open marker (AA safe, decorative) */
-.faq-item[open] summary { box-shadow: inset 4px 0 0 var(--c-yellow, #FFC83D); padding-left: 16px; }
+.faq-item[open] summary { box-shadow: inset 4px 0 0 var(--fg); padding-left: 16px; }
 
 /* plus/minus icon from two absolutely placed bars; the vertical bar collapses when open */
 .faq-item summary::before,

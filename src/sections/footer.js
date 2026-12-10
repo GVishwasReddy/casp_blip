@@ -1,7 +1,7 @@
 import './footer.css';
 
 const COLUMNS = [
-  ['Product', [['Blip', '#pip'], ['Inside', '#explode'], ['Colors', '#colors'], ['Pre-order', '#preorder']]],
+  ['Product', [['Overview', '#pip'], ['Specifications', '#explode'], ['Colors', '#colors'], ['Pre-order', '#preorder']]],
   ['Support', [['FAQ', '#faq'], ['Contact', 'mailto:legal@clasp.example']]],
   ['Legal', [['Privacy', '/legal/privacy.html'], ['Terms', '/legal/terms.html'], ['Shipping and returns', '/legal/shipping-returns.html']]],
 ];

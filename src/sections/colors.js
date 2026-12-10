@@ -5,17 +5,16 @@ import './colors.css';
 const PRICE = { amount: 'Rs 4,999', note: 'incl. GST, pre-order price' };
 
 const WAYS = [
-  { id: 'charcoal', name: 'Charcoal', hex: '#2a2a2d', desc: 'Quiet and sharp.' },
-  { id: 'cream', name: 'Cream', hex: '#efe6d6', desc: 'Soft and warm.' },
-  { id: 'coral', name: 'Coral', hex: '#ff6b57', desc: 'Hard to lose.' },
+  { id: 'charcoal', name: 'Charcoal', hex: '#2a2a2d' },
+  { id: 'cream', name: 'Cream', hex: '#efe6d6' },
+  { id: 'coral', name: 'Coral', hex: '#ff6b57' },
 ];
 
 export default function mount(el) {
   el.innerHTML = `
   <div class="wrap colors-wrap">
     <div class="colors-copy">
-      <p class="colors-eyebrow">Pick your color</p>
-      <h2 id="colors-title">Three colors. One personality.</h2>
+      <h2 id="colors-title">Available in three colors</h2>
       <div class="swatches" role="radiogroup" aria-labelledby="colors-title">
         ${WAYS.map((w) => `
         <button type="button" role="radio" class="swatch" data-way="${w.id}" aria-checked="false" tabindex="-1">
@@ -25,7 +24,6 @@ export default function mount(el) {
       </div>
       <div class="colorway-readout" aria-live="polite">
         <p class="colorway-name"></p>
-        <p class="colorway-desc"></p>
       </div>
       <div class="buy">
         <p class="price-amount">${PRICE.amount}</p>
@@ -41,7 +39,6 @@ export default function mount(el) {
   const group = el.querySelector('.swatches');
   const buttons = [...group.querySelectorAll('.swatch')];
   const nameEl = el.querySelector('.colorway-name');
-  const descEl = el.querySelector('.colorway-desc');
   const buyEl = el.querySelector('[data-buy]');
 
   const current = () => {
@@ -57,13 +54,11 @@ export default function mount(el) {
       b.tabIndex = on ? 0 : -1;
     });
     nameEl.textContent = way.name;
-    descEl.textContent = way.desc;
     buyEl.textContent = `Pre-order in ${way.name}`;
   };
 
   const choose = (id, focus = false) => {
     set('colorway', id);
-    document.documentElement.style.setProperty('--tint', WAYS.find((w) => w.id === id).hex);
     if (focus) group.querySelector(`[data-way="${id}"]`).focus();
   };
 

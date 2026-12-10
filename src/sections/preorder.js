@@ -324,7 +324,7 @@ export default function mount(el) {
   mineEl = h('div', { class: 'po-mine' });
   el.append(h('div', { class: 'wrap po-wrap' },
     h('div', { class: 'po-offer' },
-      h('h2', {}, 'Reserve yours.'),
+      h('h2', {}, 'Pre-order'),
       h('p', { class: 'po-price' },
         h('span', { class: 'po-amt' }, fmt(api.PRICE)),
         h('span', { class: 'po-amt-note' }, 'incl. GST. Pre-order price, may change.')),
@@ -334,7 +334,7 @@ export default function mount(el) {
     h('div', { class: 'po-incl' },
       h('h3', {}, 'What is included'),
       h('ul', {},
-        h('li', {}, 'CLASP, the smart buddy for your keys'),
+        h('li', {}, 'CLASP keychain device'),
         h('li', {}, 'Built-in rechargeable battery'),
         h('li', {}, 'Accessories to be confirmed'),
         h('li', {}, 'Your choice of Charcoal, Cream or Coral')))));

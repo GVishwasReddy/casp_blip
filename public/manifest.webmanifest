@@ -1,11 +1,11 @@
 {
   "name": "CLASP",
   "short_name": "CLASP",
-  "description": "CLASP is a tiny companion for your keychain. Blip reacts to motion and shows your notifications.",
+  "description": "CLASP is a keychain device with a color screen that shows phone notifications.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#fbfbfd",
-  "theme_color": "#fbfbfd",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]

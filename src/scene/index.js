@@ -4,7 +4,6 @@ import { get, subscribe, set, bump } from '../state.js';
 import { createPipFace } from './pip-face.js';
 import { createRig } from './rig.js';
 import { createModel, COLORWAYS } from './model.js';
-import { createTiles } from './tiles.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOW_POWER = REDUCED || navigator.connection?.saveData || (navigator.hardwareConcurrency || 8) <= 2;
@@ -19,38 +18,6 @@ function blobTexture() {
   g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.5, 'rgba(0,0,0,0.2)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
-}
-
-function createDust(renderer) {
-  const N = 48, pos = new Float32Array(N * 3), seed = new Float32Array(N * 4);
-  for (let i = 0; i < N; i++) {
-    pos.set([(Math.random() - 0.5) * 5, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3], i * 3);
-    seed.set([0.3 + Math.random(), Math.random() * 3, Math.random(), 0.5 + Math.random()], i * 4);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
-  const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uFocus: { value: 4 }, uColor: { value: new THREE.Color('#9a8f84') }, uAlpha: { value: 0.5 } },
-    vertexShader: `attribute vec4 aSeed; uniform float uTime, uScale, uFocus; varying float vA;
-      void main(){
-        vec3 p = position;
-        p.y = mod(position.y + 1.5 + uTime * 0.03 * aSeed.x, 3.0) - 1.5;
-        p.x += sin(uTime * 0.25 * aSeed.x + aSeed.y * 2.0) * 0.15;
-        p.z += cos(uTime * 0.2 * aSeed.z + aSeed.y) * 0.12;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        float blur = abs(-mv.z - uFocus) / 3.0;
-        gl_PointSize = clamp(0.014 * aSeed.w * (1.0 + blur * 1.6) * uScale / -mv.z, 1.0, 40.0);
-        vA = (1.0 / (1.0 + blur * 2.2)) * smoothstep(0.0, 0.3, 1.5 - abs(p.y));
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `uniform vec3 uColor; uniform float uAlpha; varying float vA;
-      void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.2, 1.0, d)) * vA * uAlpha; gl_FragColor = vec4(uColor, a); }`,
-  });
-  const pts = new THREE.Points(g, m);
-  pts.frustumCulled = false;
-  return { pts, m };
 }
 
 export default function init(canvas) {
@@ -86,21 +53,6 @@ export default function init(canvas) {
   const wall = shadow.clone(); wall.rotation.x = 0; // soft drop behind the device
   scene.add(shadow, wall);
 
-  const dust = createDust(renderer);
-  scene.add(dust.pts);
-
-  const tiles = LOW_POWER ? null : createTiles(face.texture);
-  if (tiles) scene.add(tiles.mesh);
-
-  // pop colours from the css tokens (re-read when the theme changes), with the token hexes as fallback
-  const POP = { '--c-yellow': '#FFC83D', '--c-mint': '#2ED8A3', '--c-sky': '#4CC2FF', '--c-pink': '#FF7BB5', '--accent': '#FF5A3C' };
-  const pop = { ...POP };
-  let popTheme = '';
-  const readPop = () => {
-    const cs = getComputedStyle(document.documentElement);
-    for (const k in POP) pop[k] = cs.getPropertyValue(k).trim() || POP[k];
-    tiles?.setPalette([pop['--c-yellow'], pop['--c-mint'], pop['--c-sky'], pop['--c-pink']]);
-  };
   const tmp = new THREE.Color(), white = new THREE.Color('#ffffff');
 
   // ---- section tracking: the section with the largest visible area wins
@@ -124,11 +76,9 @@ export default function init(canvas) {
     return model.root.visible && ray.intersectObject(model.hit, false).length > 0;
   };
   const canDrag = () => ['hero', 'pip'].includes(get('section'));
-  let velEvt = 0; // pointer speed feeding the tile blur
   addEventListener('pointermove', (e) => {
     pointer.x = (e.clientX / view.w) * 2 - 1;
     pointer.y = -((e.clientY / view.h) * 2 - 1);
-    velEvt = Math.min(1, velEvt + Math.hypot(e.movementX || 0, e.movementY || 0) / 400);
     if (!drag.on || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY;
@@ -161,7 +111,6 @@ export default function init(canvas) {
     renderer.setSize(view.w, view.h, false);
     camera.aspect = view.w / view.h;
     camera.updateProjectionMatrix();
-    dust.m.uniforms.uScale.value = renderer.getPixelRatio() * view.h * 0.5;
     if (!raf) start(); // paint the new size even if idle
   };
   new ResizeObserver(resize).observe(canvas);
@@ -175,7 +124,10 @@ export default function init(canvas) {
   let waiting = !REDUCED && !document.documentElement.classList.contains('is-ready');
   const release = () => { waiting = false; };
   if (waiting) { addEventListener('clasp:ready', release, { once: true }); setTimeout(release, 6000); }
-  let exposure = 1.05, rimI = 0.4, lastScroll = scrollY, show = 0, spin = 0, vel = REDUCED ? 0 : 1;
+  // build shaders off the main thread before showing the device, so the first intro frames do not stall
+  let compiled = false;
+  renderer.compileAsync(scene, camera).catch(() => {}).then(() => { compiled = true; });
+  let exposure = 1.05, rimI = 0.4, lastScroll = scrollY;
   let last = performance.now(), raf = 0, onScreen = true;
 
   const tick = (now) => {
@@ -192,19 +144,14 @@ export default function init(canvas) {
     model.setColor(COLORWAYS[get('colorway')] || COLORWAYS.charcoal, damp(5, dt));
     exposure += ((dark ? 0.9 : 1.0) - exposure) * damp(4, dt);
     rimI += ((dark ? 0.9 : 0.35) - rimI) * damp(4, dt);
-    if (popTheme !== (dark ? 'd' : 'l')) { popTheme = dark ? 'd' : 'l'; requestAnimationFrame(readPop); }
-    // rim: sky blue in dark (cool edge on #0F1318), faint pink-white on the warm cream light page
-    rim.color.lerp(tmp.set(dark ? pop['--c-sky'] : pop['--c-pink']).lerp(white, dark ? 0.45 : 0.7), kDamp);
-    key.color.lerp(tmp.set(dark ? '#ffffff' : '#fff3e2'), kDamp);
+    rim.color.lerp(tmp.set(dark ? '#9fb8d8' : '#ffffff'), kDamp);
+    key.color.lerp(white, kDamp);
     renderer.toneMappingExposure = exposure; rim.intensity = rimI;
     scene.environmentIntensity = dark ? 0.55 : 1;
 
-
-    // scroll -> pendulum + tile velocity
+    // scroll -> pendulum
     const dS = scrollY - lastScroll; lastScroll = scrollY;
     model.swing(Math.max(-60, Math.min(60, dS)) * 0.05);
-    const velT = Math.min(1, Math.abs(dS) / 40 + velEvt * 0.6); velEvt *= 0.9;
-    vel += (velT - vel) * (velT > vel ? damp(25, dt) : damp(3.5, dt));
 
     // rig: ease camera + model to the section anchor
     const tr = rig.target(camera.aspect, section, 0, view);
@@ -232,7 +179,7 @@ export default function init(canvas) {
     root.position.set(cur.pos.x, cur.pos.y + float * cur.scale, cur.pos.z);
     root.rotation.set(cur.rot.x + drag.pitch - smooth.y * 0.08 * par, cur.rot.y + drag.yaw + smooth.x * 0.12 * par, cur.rot.z);
     root.scale.setScalar(cur.scale);
-    root.visible = cur.scale > 0.004 && !waiting;
+    root.visible = cur.scale > 0.004 && !waiting && compiled;
 
     model.update(dt, { e: 0, intro: -1, t });
 
@@ -243,24 +190,6 @@ export default function init(canvas) {
     shadow.scale.set(1.3 * s, 0.7 * s, 1); shadow.material.opacity = (dark ? 0.35 : 0.3) * fade;
     wall.position.set(cur.pos.x + 0.03 * s, cur.pos.y - 0.04 * s, -0.4 * s);
     wall.scale.set(1.5 * s, 0.8 * s, 1); wall.material.opacity = (dark ? 0.25 : 0.12) * fade;
-
-    // dust: stays put under reduced motion
-    const du = dust.m.uniforms;
-    if (!REDUCED) du.uTime.value = t;
-    du.uFocus.value = cur.cam.length();
-    du.uColor.value.set(dark ? tmp.set(pop['--c-sky']).lerp(white, 0.6) : tmp.set(pop['--c-yellow']).lerp(new THREE.Color('#7a5a2a'), 0.55)); du.uAlpha.value = dark ? 0.55 : 0.5;
-
-    // tiles: only hero/pip, wide layouts; tumble + RGB split follow scroll/pointer speed
-    if (tiles) {
-      const want = tr.tiles; // rig allows the ring in wide layouts only
-      show += (want - show) * damp(3, dt);
-      const m = tiles.mesh, u = tiles.uniforms;
-      m.visible = show > 0.01 && root.visible;
-      spin += dt * 0.22 + dS * 0.004;
-      u.uSpin.value = spin; u.uVel.value = vel; u.uShow.value = show;
-      m.position.copy(root.position); m.scale.setScalar(cur.scale);
-      m.rotation.set(0.12 - smooth.y * 0.1 * par, smooth.x * 0.15 * par, 0);
-    }
 
     face.update(dt * 1000, now, pointer);
 

@@ -27,7 +27,6 @@ for (const [w, h] of SIZES) {
     }
     assert.ok(r.l >= 0 && r.r <= w && r.t >= NAV - 1 && r.b <= h, `${tag} inside viewport ${JSON.stringify(r)}`);
     assert.ok(r.w <= 640 + 1e-6, `${tag} capped, got ${r.w}`);
-    if (layout !== 'wide') assert.equal(t.tiles, 0, `${tag} no tile ring outside wide`);
     if (layout === 'wide') {
       const copyEdge = wrapL + (s === 'explode' ? Math.min(0.45 * wrapW, 520) : 0.46 * wrapW); // copy column right edge
       assert.ok(r.l >= copyEdge, `${tag} clear of the copy column (l ${r.l.toFixed(0)} < ${copyEdge.toFixed(0)})`);

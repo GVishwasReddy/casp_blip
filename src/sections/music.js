@@ -18,8 +18,8 @@ export default function mount(el) {
   el.innerHTML = `
     <div class="wrap mu">
       <div class="mu-copy">
-        <h2>Your song, on your keys.</h2>
-        <p class="lead">Blip shows what’s playing and bobs along. Your phone sends the track over Bluetooth.</p>
+        <h2>Now playing</h2>
+        <p class="lead">The screen shows the current track. Your phone sends it over Bluetooth.</p>
         <div class="mu-seg" role="radiogroup" aria-label="Music service">
           ${KEYS.map((k) => `<button type="button" role="radio" data-svc="${k}" aria-checked="false" tabindex="-1">${SERVICES[k].label}</button>`).join('')}
         </div>

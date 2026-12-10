@@ -5,7 +5,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 const SUN_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><mask id="nav-moon"><rect x="-6" y="-6" width="36" height="36" fill="#fff"/><circle class="nav__cut" cx="12" cy="12" r="6" fill="#000"/></mask><circle class="nav__core" cx="12" cy="12" r="5" mask="url(#nav-moon)"/><g class="nav__rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2 12h2.2M19.8 12H22M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55"/></g></svg>';
 
-const LINKS = [['Blip', '#pip'], ['Music', '#music'], ['Inside', '#explode'], ['Colors', '#colors'], ['Pre-order', '#preorder']];
+const LINKS = [['Overview', '#pip'], ['Music', '#music'], ['Specifications', '#explode'], ['Colors', '#colors'], ['Support', '#faq']];
 
 export default function mount(el) {
   el.classList.add('nav');
@@ -13,13 +13,12 @@ export default function mount(el) {
   el.innerHTML = `
     <div class="nav__bar wrap">
       <a class="nav__brand" href="#hero" aria-label="CLASP, back to top"><svg class="nav__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M49.5 17.5A22.5 22.5 0 1 0 49.5 46.5"/><rect  x="25.25" y="24.5" width="7.5" height="15" rx="3.75"/><rect  x="38.25" y="24.5" width="7.5" height="15" rx="3.75"/></svg>CLASP</a>
-      <nav class="nav__links" aria-label="Sections"><span class="nav__ind" aria-hidden="true"></span>${links()}</nav>
+      <nav class="nav__links" aria-label="Sections">${links()}</nav>
       <div class="nav__actions">
         <button class="nav__icon nav__theme" type="button">${SUN_MOON}</button>
-        <a class="nav__pill" href="#preorder"><i class="nav__dot" aria-hidden="true"></i><span class="nav__av" aria-hidden="true" hidden></span><span class="nav__pt">Pre-order</span></a>
+        <a class="nav__pill" href="#preorder"><span class="nav__av" aria-hidden="true" hidden></span><span class="nav__pt">Pre-order</span></a>
         <button class="nav__icon nav__menu" type="button" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
-      <i class="nav__prog" aria-hidden="true"></i>
     </div>
     <nav class="nav__sheet" id="nav-sheet" aria-label="Sections menu" hidden>
       ${links()}
@@ -30,9 +29,6 @@ export default function mount(el) {
   const pill = el.querySelector('.nav__pill');
   const menu = el.querySelector('.nav__menu');
   const sheet = el.querySelector('.nav__sheet');
-  const bar = el.querySelector('.nav__bar');
-  const linkBox = el.querySelector('.nav__links');
-  const ind = el.querySelector('.nav__ind');
 
   const render = () => {
     const dark = get('theme') === 'dark';
@@ -47,19 +43,9 @@ export default function mount(el) {
   };
   render();
 
-  // sliding indicator follows the active section link (hidden when no link matches, e.g. hero)
-  const place = () => {
-    const a = linkBox.querySelector('a[aria-current]');
-    if (!a || !linkBox.offsetWidth) return ind.classList.remove('on');
-    ind.style.setProperty('--ix', a.offsetLeft + 'px');
-    ind.style.setProperty('--iw', a.offsetWidth + 'px');
-    ind.classList.add('on');
-  };
   const all = [...el.querySelectorAll('.nav__links a, .nav__sheet a:not(.nav__cta)')];
-  const mark = (id) => { all.forEach((a) => (a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); place(); };
+  const mark = (id) => { all.forEach((a) => (a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); };
   mark(get('section'));
-  new ResizeObserver(place).observe(linkBox);
-  document.fonts?.ready.then(place);
   subscribe((k, v) => { if (k === 'theme' || k === 'user') render(); if (k === 'section') mark(v); });
 
   // in-page links: move focus to the target so keyboard users land in the section (scrolling stays with CSS, which honours reduced motion)
@@ -93,7 +79,6 @@ export default function mount(el) {
     sheet.hidden = !open;
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (open) show();
   }
   const isOpen = () => !sheet.hidden;
   menu.addEventListener('click', () => setOpen(!isOpen()));
@@ -108,23 +93,5 @@ export default function mount(el) {
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  matchMedia('(min-width:721px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
-
-  // hide on scroll down, back on scroll up; always shown near the top, while the menu is open or focus is inside
-  const show = () => el.classList.remove('is-hidden');
-  let lastY = scrollY, tick = false;
-  const onScroll = () => {
-    if (tick) return; tick = true;
-    requestAnimationFrame(() => {
-      tick = false;
-      const y = scrollY, dy = y - lastY;
-      if (y < 80 || isOpen() || calm.matches || el.querySelector(':focus-visible')) show();
-      else if (dy > 6) el.classList.add('is-hidden');
-      else if (dy < -4) show();
-      if (Math.abs(dy) > 4) lastY = y;
-    });
-  };
-  addEventListener('scroll', onScroll, { passive: true });
-  el.addEventListener('focusin', show);
-  bar.addEventListener('pointerenter', show);
+  matchMedia('(min-width:821px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 }

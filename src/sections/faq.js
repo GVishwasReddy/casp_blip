@@ -21,7 +21,7 @@ const items = [
 export default function mount(el) {
   el.innerHTML = `
     <div class="wrap faq">
-      <h2>Questions.</h2>
+      <h2>Frequently asked questions</h2>
       <div class="faq-list">
         ${items.map(([q, a]) => `
           <details class="faq-item" name="faq">

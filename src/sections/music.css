@@ -4,8 +4,8 @@
 @media (min-width: 900px) { .mu { grid-template-columns: 1fr minmax(320px, 440px); } }
 .mu h2 { margin: 0 0 16px; }
 .mu .lead { margin: 0 0 28px; max-width: 34ch; }
-.mu-seg { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; max-width: 100%; }
-.mu-seg button { font: inherit; font-weight: 500; color: var(--fg2); background: transparent; border: 1px solid transparent; border-radius: 999px; min-height: 44px; padding: 10px 20px; cursor: pointer; transition: color .3s var(--ease), background .3s var(--ease); }
+.mu-seg { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-pill); max-width: 100%; }
+.mu-seg button { font: inherit; font-weight: 500; color: var(--fg2); background: transparent; border: 1px solid transparent; border-radius: var(--r-pill); min-height: 44px; padding: 10px 20px; cursor: pointer; transition: color .3s var(--ease), background .3s var(--ease); }
 .mu-seg button[aria-checked=true] { color: var(--fg); background: var(--bg); border-color: var(--line); }
 .mu-seg button:focus-visible, .mu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mu-hint { margin: 14px 0 0; color: var(--fg); }
