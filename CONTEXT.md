@@ -50,13 +50,14 @@ CLASP is a small color screen that hangs on keys or a bag. The character on it i
 - Firmware, phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `76a0d71 context: sort listed files so the check is stable on Linux CI` on `main` (2026-12-12); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `4326b3e context: fix the staleness check so it ignores the commit line` on `main` (2026-12-12); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
 - `origin` (github.com/meghmavani/CLASP): in sync as of the last fetch
 - `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
 
 **Last 10 commits**
+- `4326b3e` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `76a0d71` 2026-12-12 context: sort listed files so the check is stable on Linux CI
 - `3fd4e7a` 2026-12-12 Add CONTEXT.md: hand-written state plus an auto-generated block refreshed on every commit; loaded through CLAUDE.md
 - `5f7d224` 2026-12-10 Firebase rules check city and pincode; time limit on backend calls; previews always mock
@@ -66,7 +67,6 @@ Generated on top of commit `76a0d71 context: sort listed files so the check is s
 - `3c89a6d` 2026-12-10 CI: run the three check scripts; smoke test covers music and film
 - `9a638e4` 2026-12-10 Database: reject coral, unknown cities and mismatched pincodes
 - `8d131c4` 2026-12-10 Pre-order confirmation: boarding-pass style receipt
-- `973102e` 2026-12-10 Pre-order panel: labelled progress bar, compact account and quantity rows, total beside the button
 
 **Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `preorder`, `faq`
 

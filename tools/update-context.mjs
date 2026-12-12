@@ -70,7 +70,7 @@ const next = current.slice(0, a) + block + current.slice(b + END.length);
 
 if (process.argv.includes('--check')) {
   // Ignore the commit line: it changes on every commit, which is exactly what we want to allow between refreshes.
-  const strip = (s) => s.replace(/Generated from commit .*\n/, '').replace(/\*\*Last 10 commits\*\*\n(?:- .*\n)+/, '').replace(/- `(origin|parent)` .*\n/g, '');
+  const strip = (s) => s.replace(/Generated on top of commit .*\n/, '').replace(/\*\*Last 10 commits\*\*\n(?:- .*\n)+/, '').replace(/- `(origin|parent)` .*\n/g, '');
   if (strip(next) !== strip(current)) { console.error('CONTEXT.md auto block is out of date. Run: npm run context'); process.exit(1); }
   console.log('context: auto block is current');
 } else {
