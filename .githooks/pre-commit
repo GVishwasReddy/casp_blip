@@ -1,0 +1,5 @@
+#!/bin/sh
+# Refreshes the AUTO block of CONTEXT.md and stages it, so it is always committed up to date.
+# Never blocks a commit: if the script fails, the commit goes ahead (CI's --check will catch it).
+node tools/update-context.mjs >/dev/null 2>&1 && git add CONTEXT.md
+exit 0

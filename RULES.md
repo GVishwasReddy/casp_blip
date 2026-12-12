@@ -28,3 +28,4 @@ Whenever the user gives a new standing condition or preference, append it here i
 - Run `tests/qa.mjs` only against a dev server started in mock mode (`VITE_BACKEND=mock npm run dev`). It signs up accounts and reserves orders, and refuses to run if the server is wired to a real backend from `.env.local`.
 - Never deploy the site (Firebase Hosting, `clasp-preorders`) without the user saying so; a deploy makes the site public. Temporary preview channels (`npm run deploy:preview`) are fine when asked. 
 - README and docs are public too: apply the same hardware-internals rule to them (no chip or sensor names, battery capacity, parts list or teardown images).
+- Keep `CONTEXT.md` current: after any batch of work that changes a decision, open item, live infrastructure or gotcha, edit the hand-written parts in the same turn, run `npm run context`, and commit both. It is public, so no keys, passwords, hosts, email addresses or hardware internals in it.

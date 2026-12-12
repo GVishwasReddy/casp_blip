@@ -19,4 +19,5 @@ jobs:
       - run: node tests/rig.check.mjs
       - run: node tests/swing.check.mjs
       - run: node tools/sync-rules-cities.mjs --check
+      - run: node tools/update-context.mjs --check
       - run: npx vite build
