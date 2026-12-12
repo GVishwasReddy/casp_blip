@@ -30,8 +30,8 @@ const pkg = JSON.parse(read('package.json'));
 const scripts = Object.entries(pkg.scripts).map(([k, v]) => `- \`npm run ${k}\`: \`${v.length > 90 ? v.slice(0, 87) + '...' : v}\``);
 const deps = Object.keys({ ...pkg.dependencies });
 const sections = [...read('index.html').matchAll(/<section id="([a-z-]+)"/g)].map((m) => m[1]);
-const sectionFiles = readdirSync(new URL('src/sections/', root)).filter((f) => f.endsWith('.js')).map((f) => f.replace('.js', ''));
-const tests = readdirSync(new URL('tests/', root)).filter((f) => /\.(m?js)$/.test(f) && !f.startsWith('_'));
+const sectionFiles = readdirSync(new URL('src/sections/', root)).filter((f) => f.endsWith('.js')).map((f) => f.replace('.js', '')).sort(); // sorted: Linux does not list files alphabetically
+const tests = readdirSync(new URL('tests/', root)).filter((f) => /\.(m?js)$/.test(f) && !f.startsWith('_')).sort();
 const envNames = [...read('.env.example').matchAll(/^([A-Z_]+)=/gm)].map((m) => m[1]);
 const ci = existsSync(new URL('.github/workflows/ci.yml', root)) ? [...read('.github/workflows/ci.yml').matchAll(/- run: (.+)/g)].map((m) => m[1]) : [];
 

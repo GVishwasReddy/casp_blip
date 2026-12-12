@@ -50,13 +50,14 @@ CLASP is a small color screen that hangs on keys or a bag. The character on it i
 - Firmware, phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `5f7d224 Firebase rules check city and pincode; time limit on backend calls; previews always mock` on `main` (2026-12-10); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `3fd4e7a Add CONTEXT.md: hand-written state plus an auto-generated block refreshed on every commit; loaded through CLAUDE.md` on `main` (2026-12-12); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
 - `origin` (github.com/meghmavani/CLASP): in sync as of the last fetch
 - `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
 
 **Last 10 commits**
+- `3fd4e7a` 2026-12-12 Add CONTEXT.md: hand-written state plus an auto-generated block refreshed on every commit; loaded through CLAUDE.md
 - `5f7d224` 2026-12-10 Firebase rules check city and pincode; time limit on backend calls; previews always mock
 - `3b2feca` 2026-12-10 Merge parent main: Supabase backend and monochrome redesign, keep Firebase as a second backend
 - `ef5b345` 2026-12-10 QA: scroll up before the theme toggle (nav hides on scroll-down), refuse to run against live Firebase
@@ -66,11 +67,10 @@ Generated on top of commit `5f7d224 Firebase rules check city and pincode; time 
 - `8d131c4` 2026-12-10 Pre-order confirmation: boarding-pass style receipt
 - `973102e` 2026-12-10 Pre-order panel: labelled progress bar, compact account and quantity rows, total beside the button
 - `02746eb` 2026-12-10 Music: spinning record, with distinct Spotify and Apple Music players
-- `f43744d` 2026-12-10 Pre-order panel: clear Sign out button, tidy colorway, quantity and city controls
 
 **Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `preorder`, `faq`
 
-**Section modules** (`src/sections/`): colors, explode, faq, film-swing, film, footer, hero, music, nav, pip, preorder
+**Section modules** (`src/sections/`): colors, explode, faq, film, film-swing, footer, hero, music, nav, pip, preorder
 
 **Runtime dependencies:** @supabase/supabase-js, firebase, three
 
