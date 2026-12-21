@@ -53,12 +53,13 @@ CLASP is a small color screen that hangs on keys or a bag. The character on it i
 - Firmware, phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `aa970de context: fix the staleness check so it ignores the commit line` on `kao-kage` (2026-12-12); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `abe8c42 Blip is now Kao, on a dark page built from the Kage layout` on `kao-kage` (2026-12-21); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
 - `origin`: no `kao-kage` branch known locally (run `git fetch origin`)
 
 **Last 10 commits**
+- `abe8c42` 2026-12-21 Blip is now Kao, on a dark page built from the Kage layout
 - `aa970de` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `4326b3e` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `76a0d71` 2026-12-12 context: sort listed files so the check is stable on Linux CI
@@ -68,7 +69,6 @@ Generated on top of commit `aa970de context: fix the staleness check so it ignor
 - `ef5b345` 2026-12-10 QA: scroll up before the theme toggle (nav hides on scroll-down), refuse to run against live Firebase
 - `4a07fdc` 2026-12-10 Connect Firebase project clasp-preorders: email sign-in config, project link, docs
 - `3c89a6d` 2026-12-10 CI: run the three check scripts; smoke test covers music and film
-- `9a638e4` 2026-12-10 Database: reject coral, unknown cities and mismatched pincodes
 
 **Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 
