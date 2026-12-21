@@ -15,7 +15,8 @@
 export const FOV_HALF = (16 * Math.PI) / 180;
 const TAN = Math.tan(FOV_HALF);
 export const D = 6;
-export const NAV = 60;
+export const NAV = 72;
+export const WRAP = 1320; // --max in styles/tokens.css, before its scale
 export const BBOX = { y0: -0.27, y1: 0.65 }; // device y extent at scale 1
 const BOX_CY = (BBOX.y0 + BBOX.y1) / 2;
 const BOX_H = BBOX.y1 - BBOX.y0;
@@ -36,6 +37,18 @@ export const ANCHORS = {
   faq: { on: false },
 };
 
+// --u from styles/tokens.css: the layout scale on very large screens
+const step = (v, steps, base) => steps.reduce((u, [min, k]) => (v >= min ? k : u), base);
+export const uFor = (w, h) => Math.min(
+  step(w, [[1800, 1.2], [2300, 1.5], [2800, 1.8], [3300, 2.1], [3800, 2.4]], 1),
+  step(h, [[1101, 1.5], [1301, 1.8], [1501, 2.1], [1801, 3]], 1.2),
+);
+export const wrapFor = (w, h) => {
+  const u = uFor(w, h), gut = Math.min(48 * u, Math.max(20, w * 0.05)), wrapW = Math.min(WRAP * u, w - 2 * gut);
+  return { gut, wrapW, wrapL: (w - wrapW) / 2 };
+};
+export const HERO_COPY = 0.33; // .hero-top max-width, in viewport widths (hero.css)
+
 export function layoutFor(w, h) {
   if (w / h > 1.6 && h < 500) return 'land';
   return w / h >= 1.2 ? 'wide' : 'stack'; // keep in sync with the css aspect-ratio queries
@@ -44,12 +57,14 @@ export function layoutFor(w, h) {
 // The screen box (px) the device must fit in, plus its footprint.
 function boxFor(layout, id, w, h) {
   const foot = ANCHORS[id].foot;
-  const gut = Math.min(48, Math.max(20, w * 0.05));
-  const wrapW = Math.min(1120, w - 2 * gut), wrapL = (w - wrapW) / 2;
+  const { gut, wrapW, wrapL } = wrapFor(w, h);
   const exp = id === 'explode';
   let x0, x1, y0, y1;
-  if (layout === 'wide') {
-    x0 = wrapL + (exp ? Math.min(0.45 * wrapW, 520) + 16 : 0.52 * wrapW);
+  if (layout === 'wide' && id === 'hero') {
+    // in front of the wordmark, above its lower half (hero.css)
+    x0 = gut + w * HERO_COPY; x1 = w * 1.2 - x0; y0 = NAV + 4; y1 = h * 0.72;
+  } else if (layout === 'wide') {
+    x0 = wrapL + (exp ? Math.min(0.45 * wrapW, 520 * uFor(w, h)) + 16 : 0.52 * wrapW);
     x1 = Math.min(w - gut / 2, wrapL + wrapW * 1.06);
     y0 = NAV + 8; y1 = h - 24;
   } else if (layout === 'land') {

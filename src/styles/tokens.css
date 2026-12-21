@@ -1,17 +1,17 @@
-/* CLASP design tokens v4: monochrome. Black, white and neutral greys only (R=G=B), flat. */
+/* CLASP design tokens v5: a night page. Black, white and neutral greys only (R=G=B); the one colour is Blip's screen. */
 @property --tint{syntax:'<color>';inherits:true;initial-value:transparent}
 :root{
-  --font:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
+  --font:'Onest',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
   /* --u: layout scale. 1 up to 1799px wide, grows in steps on TV/4K/ultrawide (width steps, capped by height steps so
      ultrawide 3440x1440 does not outgrow its height). Other sections: multiply fixed px by var(--u), e.g. calc(24px*var(--u)). */
   --uw:1;--uh:3;--u:min(var(--uw),var(--uh));
-  --r:calc(8px*var(--u));--r-lg:calc(10px*var(--u));--r-md:calc(6px*var(--u));--r-pill:calc(6px*var(--u));
-  --max:calc(1120px*var(--u));
+  --r:2px;--r-lg:2px;--r-md:2px;--r-pill:2px;--r-cta:100px;
+  --max:calc(1320px*var(--u)); /* keep in sync with WRAP in scene/rig.js */
   /* gutter never smaller than the notch / landscape safe area, same on both sides so edges stay equal */
   --gut:max(clamp(20px,5vw,calc(48px*var(--u))),env(safe-area-inset-left),env(safe-area-inset-right));
-  --nav-h:calc(60px*var(--u));--nav-top:env(safe-area-inset-top,0px);
-  --section-pad:clamp(64px,8vw,calc(112px*var(--u)));
+  --nav-h:calc(72px*var(--u));--nav-top:env(safe-area-inset-top,0px);
+  --section-pad:clamp(80px,15vh,calc(170px*var(--u)));
   --fs-display:clamp(34px,5vw,calc(60px*var(--u)));--fs-h2:clamp(28px,3.4vw,calc(42px*var(--u)));--fs-lead:clamp(17px,1.5vw,calc(20px*var(--u)));--fs-body:calc(17px*var(--u));--fs-small:calc(13px*var(--u));
   /* --tint: colorway wash (set a colour on :root, it fades in over 600ms). --glow: hero bloom colour. */
   --tint:transparent;
@@ -30,15 +30,15 @@
 @media (max-height:500px){:root{--nav-h:52px;--nav-top:env(safe-area-inset-top,0px)}}
 :root[data-theme=light]{
   --bg:#F3F3F3;--bg2:#E9E9E9;--surface:#FAFAFA;--surface-2:#E9E9E9;
-  --fg:#141414;--fg2:#525252;--line:#D8D8D8;--line-strong:#848484;--glass:#F3F3F3;
-  --stage:#DADADA;--stage-alt:#191919;
+  --fg:#141414;--fg2:#525252;--line:#D8D8D8;--line-strong:#848484;--glass:rgba(243,243,243,.72);
+  --disc:#C4C4C4;--disc-2:#DEDEDE;--word:#1A1A1A;--word-2:#4A4A4A;
   --brand:#141414;--accent:#141414;--accent-press:#353535;--accent-text:#141414;--on-accent:#FAFAFA;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#0C0C0C;--bg2:#141414;--surface:#222222;--surface-2:#191919;
-  --fg:#F3F3F3;--fg2:#AFAFAF;--line:#2E2E2E;--line-strong:#747474;--glass:#0C0C0C;
-  --stage:#DADADA;--stage-alt:#1D1D1D;
-  --brand:#F3F3F3;--accent:#F3F3F3;--accent-press:#D4D4D4;--accent-text:#F3F3F3;--on-accent:#0C0C0C;
+  --bg:#070707;--bg2:#0D0D0D;--surface:#1A1A1A;--surface-2:#121212;
+  --fg:#E8E8E8;--fg2:#A6A6A6;--line:#242424;--line-strong:#747474;--glass:rgba(7,7,7,.62);
+  --disc:#8C8C8C;--disc-2:#2A2A2A;--word:#ECECEC;--word-2:#8E8E8E;
+  --brand:#F3F3F3;--accent:#E8E8E8;--accent-press:#FFFFFF;--accent-text:#E8E8E8;--on-accent:#070707;
   color-scheme:dark;
 }

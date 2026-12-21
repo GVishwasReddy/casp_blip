@@ -11,8 +11,9 @@ This file is public. Never put keys, passwords, hosts, email addresses or hardwa
 CLASP is a small color screen that hangs on keys or a bag. The character on it is **Blip**. This repo is the launch website (Vite, vanilla JS, three.js, no framework) with pre-order reservations. Firmware, the phone app and payments do not exist yet. Pre-order price Rs 4,999 incl. GST, reservation only, no payment taken, no ship date. All specs are estimates.
 
 ## Current state
-- **Look:** minimalist monochrome (black, white, neutral grey only). Colorways are Black and White; their ids stay `charcoal` and `cream`. Coral was removed.
-- **Sections:** hero, pip (Blip's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, preorder (drawer: account, your CLASP, review, payment placeholder), faq.
+- **Look:** dark page adapted from ThreeUI's "Kage" landing page (MIT, credited in `THIRD_PARTY.md`), in neutral greys only; Blip's coral screen is the one colour. Dark is the default theme, light is the toggle. Shared page grammar is in `src/styles/night.css`; reveals, rail and cursor ring are in `src/lib/chrome.js`.
+- **Blip's face:** Kao, ported 1:1 from the approved concept into `src/lib/kao.js`. Six moods are from the concept (idle, happy, alert, sleepy, dizzy, petted); seven more were written in the same style (wink, hearts, cool, music, wow, sad, charge). The 3D screen, the key-ring demo, the expression tiles, the hero close-up and the pre-order chapter all use it.
+- **Sections, in page order:** hero, pip (Blip's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, faq, preorder (drawer: account, your CLASP, review, payment placeholder).
 - **Backends:** `src/lib/api.js` is the only data layer. It supports **Supabase**, **Firebase** and a localStorage **mock**, chosen once at load by `VITE_BACKEND` (empty: Supabase if keys are set, else Firebase, else mock). Only one is active per build and nothing syncs orders between them.
   - Supabase: Google, password and email link; schema and migrations in `supabase/`; keys only in the untracked `.env.local`.
   - Firebase project `clasp-preorders`: Email/Password and Google sign-in on, Firestore in `asia-south1`, rules in `firestore.rules` (including the city-to-pincode table, generated from `CITIES` in `api.js` by `tools/sync-rules-cities.mjs`). Hosting is used for previews only.
@@ -29,6 +30,8 @@ CLASP is a small color screen that hangs on keys or a bag. The character on it i
 - **QA never touches a real backend.** `tests/qa.mjs` refuses to run unless the dev server was started with `VITE_BACKEND=mock`.
 
 ## Gotchas
+- **Kao uses system fonts** (Menlo and Hiragino on Apple devices), so the kaomoji look slightly different on Windows and Android.
+- **`WRAP` in `scene/rig.js` mirrors `--max` in `styles/tokens.css`**, and `HERO_COPY` mirrors `.hero-top` in `hero.css`. Change them together or the device drifts over the copy.
 - **Git Bash rewrites paths** that start with `/` (for example `/orders/abc`). Use PowerShell or `MSYS_NO_PATHCONV=1`.
 - **PowerShell:** `Set-Content` adds a BOM (breaks JSON and `.env` files) and `ConvertTo-Json` mangles `&&`. Setting an env var to an empty string deletes it, so you cannot blank a value that way. Write files with the Write tool or Node.
 - **`firebase login` only works in the owner's own terminal.** In this session it falls back to a link-and-code flow that fails. Ask the owner to run `npx firebase login` themselves.
@@ -50,13 +53,13 @@ CLASP is a small color screen that hangs on keys or a bag. The character on it i
 - Firmware, phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `4326b3e context: fix the staleness check so it ignores the commit line` on `main` (2026-12-12); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `aa970de context: fix the staleness check so it ignores the commit line` on `kao-kage` (2026-12-12); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin` (github.com/meghmavani/CLASP): in sync as of the last fetch
-- `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
+- `origin`: no `kao-kage` branch known locally (run `git fetch origin`)
 
 **Last 10 commits**
+- `aa970de` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `4326b3e` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `76a0d71` 2026-12-12 context: sort listed files so the check is stable on Linux CI
 - `3fd4e7a` 2026-12-12 Add CONTEXT.md: hand-written state plus an auto-generated block refreshed on every commit; loaded through CLAUDE.md
@@ -66,9 +69,8 @@ Generated on top of commit `4326b3e context: fix the staleness check so it ignor
 - `4a07fdc` 2026-12-10 Connect Firebase project clasp-preorders: email sign-in config, project link, docs
 - `3c89a6d` 2026-12-10 CI: run the three check scripts; smoke test covers music and film
 - `9a638e4` 2026-12-10 Database: reject coral, unknown cities and mismatched pincodes
-- `8d131c4` 2026-12-10 Pre-order confirmation: boarding-pass style receipt
 
-**Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `preorder`, `faq`
+**Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 
 **Section modules** (`src/sections/`): colors, explode, faq, film, film-swing, footer, hero, music, nav, pip, preorder
 

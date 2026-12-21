@@ -1,7 +1,7 @@
 // Self-check for src/scene/rig.js. Run: node tests/rig.check.mjs
 // Asserts the device never enters a text zone across the size matrix (TV .. small phone, portrait + landscape).
 import assert from 'node:assert/strict';
-import { createRig, ANCHORS, layoutFor, deviceRect, isOn, shiftFor, NAV } from '../src/scene/rig.js';
+import { createRig, ANCHORS, layoutFor, deviceRect, isOn, shiftFor, wrapFor, uFor, NAV, HERO_COPY } from '../src/scene/rig.js';
 
 const rig = createRig();
 const SECTIONS = Object.keys(ANCHORS);
@@ -14,7 +14,7 @@ const finite = (v) => ['x', 'y', 'z'].every((k) => Number.isFinite(v[k]));
 
 for (const [w, h] of SIZES) {
   const view = { w, h }, layout = layoutFor(w, h);
-  const gut = Math.min(48, Math.max(20, w * 0.05)), wrapW = Math.min(1120, w - 2 * gut), wrapL = (w - wrapW) / 2;
+  const { gut, wrapW, wrapL } = wrapFor(w, h);
   for (const s of SECTIONS) {
     const tag = `${s}@${w}x${h}(${layout})`;
     const t = rig.target(w / h, s, 0, view);
@@ -28,7 +28,7 @@ for (const [w, h] of SIZES) {
     assert.ok(r.l >= 0 && r.r <= w && r.t >= NAV - 1 && r.b <= h, `${tag} inside viewport ${JSON.stringify(r)}`);
     assert.ok(r.w <= 640 + 1e-6, `${tag} capped, got ${r.w}`);
     if (layout === 'wide') {
-      const copyEdge = wrapL + (s === 'explode' ? Math.min(0.45 * wrapW, 520) : 0.46 * wrapW); // copy column right edge
+      const copyEdge = s === 'hero' ? gut + w * HERO_COPY : wrapL + (s === 'explode' ? Math.min(0.45 * wrapW, 520 * uFor(w, h)) : 0.46 * wrapW); // copy column right edge
       assert.ok(r.l >= copyEdge, `${tag} clear of the copy column (l ${r.l.toFixed(0)} < ${copyEdge.toFixed(0)})`);
       assert.ok(r.r <= wrapL + wrapW * 1.06 + 1, `${tag} not past the wrap edge`);
       assert.ok(r.w >= Math.min(200, w * 0.15), `${tag} not tiny (${r.w.toFixed(0)})`);

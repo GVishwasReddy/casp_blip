@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F3F3F3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0C0C" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070707">
 <title>CLASP — connected keychain display</title>
 <meta name="description" content="CLASP is a keychain device with a 1.69-inch color screen that shows phone notifications and reacts to motion. Pre-order for Rs 4,999.">
 <meta name="author" content="CLASP">
@@ -29,8 +28,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"CLASP","description":"A keychain device with a color screen. Its on-screen character, Blip, reacts to motion, shows phone notifications over Bluetooth, and runs for an estimated 7 days on a charge.","brand":{"@type":"Brand","name":"CLASP"},"url":"https://clasp.example/","image":"https://clasp.example/og.png","color":["Black","White"],"offers":{"@type":"Offer","price":"4999","priceCurrency":"INR","availability":"https://schema.org/PreOrder","url":"https://clasp.example/#preorder","itemCondition":"https://schema.org/NewCondition"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem('clasp-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('clasp-theme')||'dark';document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -44,7 +43,7 @@
     </svg>
   </div>
 </div>
-<div id="hero-bg" aria-hidden="true"></div>
+<div id="hero-bg" aria-hidden="true"><i class="hero-disc"></i><b class="hero-word">CLASP</b></div>
 <canvas id="stage" aria-hidden="true"></canvas>
 <header id="nav"></header>
 <main id="main" tabindex="-1">
@@ -54,10 +53,13 @@
   <section id="film"></section>
   <section id="explode"></section>
   <section id="colors"></section>
-  <section id="preorder"></section>
   <section id="faq"></section>
+  <section id="preorder"></section>
 </main>
 <footer id="footer"></footer>
+<div id="vignette" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div>
+<nav id="rail" aria-label="Page sections"></nav>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

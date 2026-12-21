@@ -1,4 +1,5 @@
 import './faq.css';
+import { secHead } from '../lib/ui.js';
 
 // Answers are deliberately plain. Specs are estimates; nothing here is a final commitment.
 const items = [
@@ -22,9 +23,10 @@ export default function mount(el) {
   el.innerHTML = `
     <div class="wrap faq">
       <div class="faq-head">
-        <h2>Frequently asked questions</h2>
+        ${secHead('06', 'Questions')}
+        <h2 data-rv="up">Good to know first.</h2>
       </div>
-      <div class="faq-list">
+      <div class="faq-list" data-rv="up">
         ${items.map(([q, a]) => `
           <details class="faq-item" name="faq">
             <summary>${q}</summary>

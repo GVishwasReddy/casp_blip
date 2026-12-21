@@ -1,0 +1,46 @@
+/* Page grammar adapted from ThreeUI's "Kage" landing page (MIT, (c) DesignCode): ruled chapter lines, uppercase light
+   display type, atlas plates, pill call to action, rail, grain and vignette. Colours are neutral greys only. */
+main :is(h1,h2){font-weight:400;text-transform:uppercase;letter-spacing:-.012em;line-height:1.055}
+main h2{font-size:clamp(30px,4vw,calc(60px*var(--u)))!important;text-wrap:balance}
+body{font-weight:300}
+b,strong{font-weight:500}
+.lead,p.lead{font-size:clamp(16px,1.16vw,calc(19px*var(--u)));line-height:1.66;max-width:46ch}
+
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:clamp(30px,5vh,66px);font-size:calc(13px*var(--u));color:var(--fg2)}
+.sec-head span{font-variant-numeric:tabular-nums}
+.sec-head b{color:var(--fg)}
+.sec-head i{flex:1;height:1px;background:var(--line)}
+.split-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(18px,5vw,90px);align-items:end;margin-bottom:clamp(34px,6vh,72px)}
+@media (max-width:900px){.split-head{grid-template-columns:1fr}}
+
+/* pill buttons: the fill rises from below */
+.btn,.po-btn,.nav__pill,#film .film-go{border-radius:var(--r-cta)!important}
+.btn-ghost,#film .film-go{position:relative;overflow:hidden;isolation:isolate}
+.btn-ghost::before,#film .film-go::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--fg);transform:translateY(102%);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.btn-ghost:hover,#film .film-go:hover{color:var(--bg);background:none!important}
+.btn-ghost:hover::before,#film .film-go:hover::before{transform:none}
+
+/* reveals (chrome.js). Hidden only when motion is allowed. */
+@media (prefers-reduced-motion:no-preference){
+  [data-rv]{opacity:0}
+  [data-rv=up]{transform:translate3d(0,26px,0)}
+  [data-rv].rv-in{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.16,1,.3,1),transform 1.05s cubic-bezier(.16,1,.3,1)}
+}
+
+/* one Kao screen: always its own colours, in both themes */
+.kao{display:block;width:100%;aspect-ratio:2/1;background:#0b0706;border-radius:2px}
+
+#vignette{position:fixed;inset:0;z-index:15;pointer-events:none;background:radial-gradient(125% 95% at 50% 42%,transparent 45%,rgba(0,0,0,.5) 100%)}
+:root[data-theme=light] #vignette{opacity:.18}
+#grain{position:fixed;inset:0;z-index:16;pointer-events:none;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px}
+
+#rail{position:fixed;right:6px;top:50%;z-index:18;transform:translateY(-50%);display:flex;flex-direction:column}
+#rail a{display:flex;align-items:center;justify-content:flex-end;width:28px;height:24px}
+#rail i{width:12px;height:1px;background:var(--line-strong);transition:width .5s cubic-bezier(.16,1,.3,1),background .3s}
+#rail a:hover i,#rail a[aria-current] i{width:22px;background:var(--fg)}
+@media (max-width:1100px),(max-height:500px){#rail{display:none}}
+
+#cursor{position:fixed;left:-13px;top:-13px;z-index:30;width:26px;height:26px;pointer-events:none;opacity:0;transition:opacity .3s}
+#cursor.on{opacity:1}
+#cursor::before{content:"";position:absolute;inset:0;border:1px solid color-mix(in srgb,var(--fg) 45%,transparent);border-radius:50%;transition:transform .35s cubic-bezier(.16,1,.3,1),background .35s}
+#cursor.act::before{transform:scale(1.9);background:color-mix(in srgb,var(--fg) 7%,transparent)}

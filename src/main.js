@@ -1,14 +1,17 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/pop.css';
+import './styles/night.css';
 import { get, set, subscribe } from './state.js';
 import { initFx } from './lib/fx.js';
+import { reveal, initChrome } from './lib/chrome.js';
 import introPip from './lib/intro-pip.js';
 // Intro choice: ?intro=count (0-100 count, default) or ?intro=pip (Blip wakes up). Remembered in localStorage.
 let intro = new URLSearchParams(location.search).get('intro');
 try { if (intro) localStorage.setItem('clasp-intro', intro); else intro = localStorage.getItem('clasp-intro'); } catch {}
 if (intro === 'pip') window.__claspIntro = introPip;
 initFx();
+initChrome();
 
 subscribe((k, v) => { if (k === 'theme') { document.documentElement.dataset.theme = v; try { localStorage.setItem('clasp-theme', v); } catch {} } });
 
@@ -21,7 +24,7 @@ const parts = {
   preorder: () => import('./sections/preorder.js'), faq: () => import('./sections/faq.js'),
 };
 for (const [id, load] of Object.entries(parts)) {
-  load().then((m) => m.default(document.getElementById(id))).catch((e) => console.error('[clasp]', id, e));
+  load().then((m) => { const el = document.getElementById(id); m.default(el); reveal(el); }).catch((e) => console.error('[clasp]', id, e));
 }
 const scene = () => import('./scene/index.js').then((m) => m.default(document.getElementById('stage'))).catch((e) => { console.warn('[clasp] 3D off', e); document.body.classList.add('no-3d'); });
 // building the 3D scene blocks the main thread, so wait until the loader has finished drawing (1.5s)

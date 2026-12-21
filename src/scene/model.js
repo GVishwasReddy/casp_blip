@@ -109,7 +109,7 @@ export function createModel(screenTexture, maxAniso = 4) {
 
   const bodyMat = new THREE.MeshPhysicalMaterial({ color: COLORWAYS.charcoal, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.22 });
   const bezelMat = bodyMat; // front follows the colorway so white reads as white
-  const glassMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, transparent: true, opacity: 0.13, depthWrite: false, envMapIntensity: 1.6 });
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, transparent: true, opacity: 0.03, depthWrite: false, envMapIntensity: 1.2 });
   bodyMat.bumpMap = grainTex(maxAniso); bodyMat.bumpScale = 0.12;
   const pcbMat = new THREE.MeshStandardMaterial({ color: '#474747', roughness: 0.5 });
   const boardTop = new THREE.MeshStandardMaterial({ map: canvasTex(1080, 520, (x, w, h) => drawBoard(x, w, h, false), maxAniso), bumpMap: canvasTex(1080, 520, (x, w, h) => drawBoard(x, w, h, true), maxAniso, false), bumpScale: 0.6, roughness: 0.45, metalness: 0.1 });
@@ -126,10 +126,8 @@ export function createModel(screenTexture, maxAniso = 4) {
   const chipMat = new THREE.MeshStandardMaterial({ color: '#bcbcbc', metalness: 0.9, roughness: 0.35 });
   const goldMat = new THREE.MeshStandardMaterial({ color: '#b8b8b8', metalness: 1, roughness: 0.3 });
   const metalMat = new THREE.MeshPhysicalMaterial({ color: '#d7d7d7', metalness: 1, roughness: 0.2, clearcoat: 0.3 });
-  // Emissive screen: black base, texture as emissiveMap, untouched by tone mapping so Blip keeps its colours.
-  const screenMat = new THREE.MeshStandardMaterial({
-    color: 0x000000, roughness: 0.15, emissive: 0xffffff, emissiveMap: screenTexture, emissiveIntensity: 0, toneMapped: false,
-  });
+  // Unlit screen, untouched by lights and tone mapping, so Blip's colours match the 2D canvas. The colour is its brightness.
+  const screenMat = new THREE.MeshBasicMaterial({ color: 0x000000, map: screenTexture, toneMapped: false });
 
   // --- shell: back plate (chamfered), side wall ring, keyring lug. Parting lines come from the plate/bezel bevels.
   const shell = new THREE.Group();
@@ -276,7 +274,7 @@ export function createModel(screenTexture, maxAniso = 4) {
       loopPivot.scale.setScalar(intro < 0 ? 1 : ease((intro - 0.5) / 0.5));
       // screen boots after the parts land
       boot += ((intro < 0 || intro > 0.85 ? 1 : 0) - boot) * (1 - Math.exp(-dt * 6));
-      screenMat.emissiveIntensity = boot;
+      screenMat.color.setScalar(boot);
 
       if (REDUCED) return;
       const w1 = 9, w2 = 13;
