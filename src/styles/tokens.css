@@ -1,4 +1,4 @@
-/* CLASP design tokens v5: a night page. Black, white and neutral greys only (R=G=B); the one colour is Blip's screen. */
+/* CLASP design tokens v5: a night page. Black, white and neutral greys only (R=G=B); the one colour is Dot's screen. */
 @property --tint{syntax:'<color>';inherits:true;initial-value:transparent}
 :root{
   --font:'Onest',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;

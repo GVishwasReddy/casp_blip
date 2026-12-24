@@ -34,7 +34,8 @@ for (const [w, h] of SIZES) {
       assert.ok(r.w >= Math.min(200, w * 0.15), `${tag} not tiny (${r.w.toFixed(0)})`);
     } else if (layout === 'stack') {
       assert.ok(r.b <= 0.38 * h + 1, `${tag} in the top 38% (b ${r.b.toFixed(0)} > ${(0.38 * h).toFixed(0)})`);
-      assert.ok(r.w >= 120, `${tag} readable size (${r.w.toFixed(0)})`);
+      // 90, not 120: the round body is as tall as it is wide, so the band limits it. A 90px circle shows about the same screen area as the old 120px rectangle.
+      assert.ok(r.w >= 90, `${tag} readable size (${r.w.toFixed(0)})`);
     } else {
       assert.ok(r.l >= 0.58 * w, `${tag} phone landscape: right side`);
       assert.ok(r.w <= 0.31 * w && r.b <= h, `${tag} phone landscape: small`);

@@ -10,6 +10,9 @@ html #colors { --light: radial-gradient(circle at 73.5% 50%, var(--disc) 0, var(
   #colors { min-height: 100svh; display: grid; align-content: center; }
   .colors-wrap { width: 100%; padding-top: 0; }
   .colors-copy { width: 46%; }
+  /* scene/index.js moves the disc with the device; it may reach past the section while both scroll in or out */
+  html #colors { --light: radial-gradient(circle at var(--disc-x, 73.5%) calc(40svh + var(--disc-y, 50svh)), var(--disc) 0, var(--disc-2) min(21vw, 38vh), transparent calc(min(21vw, 38vh) + 1px)); }
+  #colors::before { inset: -40svh 0; opacity: var(--lit, 1); }
 }
 /* stacked: the copy is a solid sheet so it slides over the fixed device instead of mixing with it */
 @media not all and (min-aspect-ratio: 6/5) {

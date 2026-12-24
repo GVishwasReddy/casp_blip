@@ -2,7 +2,7 @@
 import { get, subscribe } from '../state.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const RAIL = [['hero', 'Top'], ['pip', 'Blip'], ['music', 'Now playing'], ['film', 'On your keys'], ['explode', 'Specifications'], ['colors', 'Colors'], ['faq', 'Questions'], ['preorder', 'Pre-order']];
+const RAIL = [['hero', 'Top'], ['pip', 'Dot'], ['music', 'Now playing'], ['film', 'On your keys'], ['explode', 'Specifications'], ['colors', 'Colors'], ['faq', 'Questions'], ['preorder', 'Pre-order']];
 
 const io = calm ? null : new IntersectionObserver((entries) => {
   for (const en of entries) if (en.isIntersecting) { en.target.classList.add('rv-in'); io.unobserve(en.target); }

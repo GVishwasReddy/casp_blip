@@ -2,7 +2,7 @@
 
 **A connected display for your key ring.**
 
-CLASP is a small color screen that hangs on your keys or your bag. A character called **Blip** lives on that screen. It wakes up when you pick your things up, shows phone notifications and the song that's playing, and dozes off when you leave them still.
+CLASP is a small round color screen that hangs on your keys or your bag. A character called **Dot** lives on that screen. It wakes up when you pick your things up, shows phone notifications and the song that's playing, and dozes off when you leave them still.
 
 ![CLASP: a connected display for your key ring](docs/screenshots/hero.png)
 
@@ -14,17 +14,17 @@ CLASP is a small color screen that hangs on your keys or your bag. A character c
 
 Keys and bags are the things you carry every time you leave home. CLASP gives them a little life, and something useful:
 
-- **Blip reacts to you.** It perks up when you pick your keys up, gets sleepy when they sit still, and lets you know when something needs your attention.
+- **Dot reacts to you.** It perks up when you pick your keys up, gets sleepy when they sit still, and lets you know when something needs your attention.
 - **Notifications you can't miss.** Messages and calls from your phone show on the screen over Bluetooth.
-- **Now playing.** Your phone sends the current track from Spotify or Apple Music and Blip grooves along.
+- **Now playing.** Your phone sends the current track from Spotify or Apple Music and Dot grooves along.
 - **About a week per charge** (estimated), charged over USB-C.
-- **Small and light.** About 48 x 38 mm and about 30 g (both estimated).
+- **Small and light.** About 48 mm across and about 30 g (both estimated).
 
-![Alive on your keys: a key ring you can swing, with Blip reacting](docs/screenshots/film.png)
+![Alive on your keys: a key ring you can swing, with Dot reacting](docs/screenshots/film.png)
 
-## Meet Blip
+## Meet Dot
 
-Blip has twelve expressions, each tied to a moment in your day:
+Dot has twelve expressions, each tied to a moment in your day:
 
 | Expression | When it shows |
 |---|---|
@@ -41,7 +41,7 @@ Blip has twelve expressions, each tied to a moment in your day:
 | Missed you | A call goes unanswered |
 | Charging | You plug in USB-C |
 
-![Blip's twelve expressions on the website](docs/screenshots/blip.png)
+![Dot's twelve expressions on the website](docs/screenshots/blip.png)
 
 ![Now playing: the current track on the screen](docs/screenshots/music.png)
 
@@ -51,11 +51,11 @@ All figures are estimates and may change before shipping.
 
 | | |
 |---|---|
-| Screen | 1.69-inch color, 240 x 280 |
+| Screen | 1.69-inch round color |
 | Battery | About 1 week per charge |
 | Phone link | Bluetooth low energy |
 | Charging | USB-C |
-| Size | About 48 x 38 mm |
+| Size | About 48 mm across |
 | Weight | About 30 g |
 
 ![Specifications](docs/screenshots/specs.png)
@@ -79,10 +79,10 @@ Reserving takes a minute: **Account** (email and password, Google, or an email l
 
 ## Roadmap
 
-- [x] Product concept, industrial design and the Blip character
-- [x] Launch website: interactive 3D device, Blip expressions, now-playing demo, pre-order reservations
+- [x] Product concept, industrial design and the Dot character
+- [x] Launch website: interactive 3D device, Dot expressions, now-playing demo, pre-order reservations
 - [x] Real accounts and reservations (Supabase and Firebase, both set up)
-- [ ] Device firmware: Blip animations and the notification and media features
+- [ ] Device firmware: Dot animations and the notification and media features
 - [ ] CLASP phone app for iOS and Android: pairing, notification filters, music linking
 - [ ] Hardware prototype, battery-life testing and final specifications
 - [ ] Payments for pre-orders (Razorpay is the plan)
@@ -95,8 +95,8 @@ Reserving takes a minute: **Account** (email and password, Google, or an email l
 
 This repository is the CLASP launch site. Vanilla JS, Vite and three.js.
 
-- A real-time 3D model of CLASP that you can drag. Blip's eyes follow your cursor, and you can tap or shake the device.
-- Twelve Blip expressions, a spinning-record now-playing demo with distinct Spotify and Apple Music players, and a key ring you can swing.
+- A real-time 3D model of CLASP that you can drag. Dot's eyes follow your cursor, and you can tap or shake the device.
+- Twelve Dot expressions, a spinning-record now-playing demo with distinct Spotify and Apple Music players, and a key ring you can swing.
 - A color picker that recolors the 3D device, and a specifications section.
 - A pre-order drawer with a progress bar, "keep me signed in", and a receipt when you finish.
 - Light and dark themes, optional sound effects, and support for reduced motion and devices without WebGL.
@@ -142,7 +142,7 @@ Always start the dev server with `VITE_BACKEND=mock` before running `tests/qa.mj
 index.html                  Page shell, SEO metadata, loader
 src/main.js                 Boots the sections, 3D scene, theme and scroll progress
 src/state.js                Tiny store: theme, colorway, mood, user, drawer
-src/scene/                  three.js device model, Blip's face and the camera rig
+src/scene/                  three.js device model, Dot's face and the camera rig
 src/sections/<name>.js      One module and one stylesheet per section
 src/lib/api.js              Accounts and reservations (the only data layer sections use)
 src/lib/supabase.js         Supabase adapter

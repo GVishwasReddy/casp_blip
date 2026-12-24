@@ -1,4 +1,4 @@
-// Intro option B, "Blip wakes up": asleep, then a happy face typed out, then an iris closes to reveal the page.
+// Intro option B, "Dot wakes up": asleep, then a happy face typed out, then an iris closes to reveal the page.
 // Pick it with ?intro=pip (remembered); ?intro=count brings back the 0-100 count. Plays once per tab session unless ?intro is in the URL.
 import './intro-pip.css';
 import { mountKao } from './kao.js';

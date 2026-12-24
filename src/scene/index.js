@@ -199,15 +199,24 @@ export default function init(canvas) {
 
     model.update(dt, { e: 0, intro: -1, t });
 
+    // the lit disc behind the device in Colors stays centred on it and fades in as that section arrives (colors.css)
+    const cb = box('colors');
+    if (layout !== 'stack' && cb.top < view.h && cb.bottom > -view.h * 0.4) {
+      const r = deviceRect(view, { pos: { x: cur.pos.x, y }, scale: cur.scale }), st = els[SECTIONS.indexOf('colors')].style;
+      st.setProperty('--disc-x', `${((r.l + r.r) / 2).toFixed(1)}px`);
+      st.setProperty('--disc-y', `${((r.t + r.b) / 2 - cb.top).toFixed(1)}px`);
+      st.setProperty('--lit', Math.min(1, Math.max(0, 1 - (cb.top / view.h - 0.1) / 0.5)).toFixed(3));
+    }
+
     // shadow + wall blob follow the device
     const s = cur.scale, fade = Math.min(1, s * 2);
     shadow.visible = wall.visible = root.visible;
-    shadow.position.set(cur.pos.x, y - 0.42 * s, 0.05);
+    shadow.position.set(cur.pos.x, y - 0.66 * s, 0.05); // just under the round body, whose lowest point is -0.5
     shadow.scale.set(1.3 * s, 0.7 * s, 1); shadow.material.opacity = (dark ? 0.35 : 0.3) * fade;
     wall.position.set(cur.pos.x + 0.03 * s, y - 0.04 * s, -0.4 * s);
-    wall.scale.set(1.5 * s, 0.8 * s, 1); wall.material.opacity = (dark ? 0.25 : 0.12) * fade;
+    wall.scale.set(1.5 * s, 1.5 * s, 1); wall.material.opacity = (dark ? 0.25 : 0.12) * fade;
 
-    face.update(dt * 1000, now, pointer);
+    if (root.visible) face.update(dt * 1000, now, pointer);
 
     renderer.render(scene, camera);
     if (!started) { started = true; document.documentElement.dataset.sceneReady = ''; }

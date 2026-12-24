@@ -15,7 +15,7 @@
   #preorder .sec-head { grid-column: 1 / -1; }
   #preorder h2 { grid-column: 3; grid-row: 2; writing-mode: vertical-rl; font-size: min(12vh, 9vw, 128px) !important; white-space: nowrap; }
 }
-.po-kao { margin-bottom: clamp(24px, 4vh, 44px); outline: 1px solid var(--line); }
+.po-kao { width: min(100%, 34vh, calc(280px * var(--u))); margin-bottom: clamp(24px, 4vh, 44px); outline: 1px solid var(--line); }
 .po-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0 0 28px; }
 .po-amt { font-size: clamp(40px, calc(3vw + 12px), 128px); font-weight: 300; letter-spacing: -.03em; line-height: 1; }
 .po-amt-note { font-size: var(--t-small); color: var(--fg2); }

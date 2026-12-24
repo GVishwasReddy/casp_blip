@@ -3,11 +3,11 @@ import { secHead } from '../lib/ui.js';
 
 // Buyer-facing facts only: no internals (chip, sensor, cell capacity, parts). See RULES.md.
 const SPECS = [
-  ['Screen', '1.69″', 'color, 240x280'],
+  ['Screen', '1.69″', 'round, color'],
   ['Battery', '~1 week', 'estimated, per charge'],
   ['Phone link', 'Bluetooth', 'low energy'],
   ['Charging', 'USB-C', ''],
-  ['Size', '48 × 38 mm', 'estimated'],
+  ['Size', '48 mm', 'across, estimated'],
   ['Weight', '30 g', 'estimated'],
 ];
 

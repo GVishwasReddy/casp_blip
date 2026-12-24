@@ -6,7 +6,7 @@ import { get, set, subscribe } from './state.js';
 import { initFx } from './lib/fx.js';
 import { reveal, initChrome } from './lib/chrome.js';
 import introPip from './lib/intro-pip.js';
-// Intro choice: ?intro=count (0-100 count, default) or ?intro=pip (Blip wakes up). Remembered in localStorage.
+// Intro choice: ?intro=count (0-100 count, default) or ?intro=pip (Dot wakes up). Remembered in localStorage.
 let intro = new URLSearchParams(location.search).get('intro');
 try { if (intro) localStorage.setItem('clasp-intro', intro); else intro = localStorage.getItem('clasp-intro'); } catch {}
 if (intro === 'pip') window.__claspIntro = introPip;

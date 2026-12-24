@@ -1,5 +1,5 @@
 /* Hero. Wide (aspect >= 1.2, same switch as scene/rig.js): copy top left, device right of centre in front of the giant
-   wordmark, chapters bottom left, Blip close-up bottom right. Narrow: device in the top 38svh, copy below it. */
+   wordmark, chapters bottom left. Narrow: device in the top 38svh, copy below it. */
 #hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:none;padding:max(38svh,calc(var(--nav-top) + var(--nav-h) + 16px)) var(--gut) calc(28px*var(--u) + env(safe-area-inset-bottom))}
 
 #hero-bg{--hs:0;position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none;opacity:calc(1 - var(--hs))}
@@ -31,10 +31,6 @@ body:has(#loader) .mask>span{animation-play-state:paused}
 .hero-chips b{display:block;margin-bottom:6px;font-size:clamp(28px,3vw,calc(46px*var(--u)));font-weight:300;line-height:1;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .hero-chips a:hover{color:var(--fg)}
 .hero-chips a:hover b{transform:translateY(-3px)}
-.hero-peek{display:block;width:100%;padding:0;border:0;background:none;color:var(--fg2);font:300 13px/1.45 var(--font);text-align:left;cursor:pointer}
-.hero-peek .kao{outline:1px solid color-mix(in srgb,var(--fg) 20%,transparent);outline-offset:-1px;box-shadow:0 30px 60px -30px #000;transition:transform .8s cubic-bezier(.16,1,.3,1)}
-.hero-peek:hover .kao{transform:translateY(-5px)}
-.hero-peek span{display:block;margin-top:10px}
 
 @media (max-aspect-ratio:119/100){
   #hero-bg{position:absolute;height:calc(38svh + 60px)}
@@ -46,9 +42,8 @@ body:has(#loader) .mask>span{animation-play-state:paused}
   .hero-top{max-width:33vw}
   .hero-h1{font-size:clamp(26px,3.05vw,calc(50px*var(--u)))}
   .hero-ways{position:absolute;right:var(--gut);top:calc(var(--nav-top) + var(--nav-h) + clamp(12px,3.4vh,40px));flex-direction:column;gap:0;margin:0}
-  .hero-foot{margin-top:auto;padding-top:24px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .hero-foot{margin-top:auto;padding-top:24px;align-items:end}
   .hero-chips{width:min(calc(520px*var(--u)),44vw);grid-template-columns:repeat(4,auto);justify-content:space-between}
-  .hero-peek{width:clamp(180px,19vw,calc(290px*var(--u)))}
 }
 @media (min-aspect-ratio:6/5) and (max-height:820px){.hero-price{display:none}} /* repeated in the pre-order chapter */
 /* landscape phones: keep it all in one screen */
@@ -61,7 +56,6 @@ body:has(#loader) .mask>span{animation-play-state:paused}
 }
 
 /* no-WebGL fallback: a flat device */
-.hero-device{display:none;padding:14px;border-radius:26px;background:#1c1c1c;border:1px solid #3a3a3a;width:min(34vw,460px)}
-.hero-device .kao{border-radius:14px}
+.hero-device{display:none;padding:16px;border-radius:50%;background:#1c1c1c;border:1px solid #3a3a3a;width:min(34vw,52vh,460px)}
 body.no-3d .hero-device{display:block;position:absolute;left:60%;top:40%;translate:-50% -50%}
-@media (max-aspect-ratio:119/100){body.no-3d .hero-device{left:50%;top:25svh;width:min(260px,60vw)}}
+@media (max-aspect-ratio:119/100){body.no-3d .hero-device{left:50%;top:25svh;width:min(200px,26svh)}}

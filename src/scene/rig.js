@@ -9,7 +9,7 @@
 //   off   (film, preorder, faq; and explode when not wide): scale ~0 and far outside the frustum.
 //
 // Camera is fixed (vertical fov 32, distance D, looks at origin). Device is 1 world unit wide at scale 1; its
-// bounding box (keyring included) spans y -0.27..0.65 around the model origin, so we centre that box, not the origin.
+// bounding box (keyring included) spans y -0.51..0.89 around the model origin, so we centre that box, not the origin.
 // shortcut: float/drag pitch and parallax are ignored in the fit (a few % of slack is left in every box).
 
 export const FOV_HALF = (16 * Math.PI) / 180;
@@ -17,10 +17,10 @@ const TAN = Math.tan(FOV_HALF);
 export const D = 6;
 export const NAV = 72;
 export const WRAP = 1320; // --max in styles/tokens.css, before its scale
-export const BBOX = { y0: -0.27, y1: 0.65 }; // device y extent at scale 1
+export const BBOX = { y0: -0.51, y1: 0.89 }; // device y extent at scale 1
 const BOX_CY = (BBOX.y0 + BBOX.y1) / 2;
 const BOX_H = BBOX.y1 - BBOX.y0;
-const MAX_PX = 640; // never larger than this on screen (TV / 4K / ultrawide)
+const MAX_PX = 515; // never wider than this on screen (TV / 4K / ultrawide); the keyring makes it 1.4x as tall
 const OFF_X = 3; // in half-widths of the viewport
 const TINY = 0.0001;
 

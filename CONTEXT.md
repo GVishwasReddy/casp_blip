@@ -8,12 +8,13 @@ Standing rules live in `RULES.md`; this file holds the current state, the decisi
 This file is public. Never put keys, passwords, hosts, email addresses or hardware internals in it.
 
 ## What this is
-CLASP is a small color screen that hangs on keys or a bag. The character on it is **Blip**. This repo is the launch website (Vite, vanilla JS, three.js, no framework) with pre-order reservations. Firmware, the phone app and payments do not exist yet. Pre-order price Rs 4,999 incl. GST, reservation only, no payment taken, no ship date. All specs are estimates.
+CLASP is a small round color screen that hangs on keys or a bag. The character on it is **Dot**, and the full product name is "CLASP Dot". This repo is the launch website (Vite, vanilla JS, three.js, no framework) with pre-order reservations. Firmware, the phone app and payments do not exist yet. Pre-order price Rs 4,999 incl. GST, reservation only, no payment taken, no ship date. All specs are estimates.
 
 ## Current state
-- **Look:** dark page adapted from ThreeUI's "Kage" landing page (MIT, credited in `THIRD_PARTY.md`), in neutral greys only; Blip's coral screen is the one colour. Dark is the default theme, light is the toggle. Shared page grammar is in `src/styles/night.css`; reveals, rail and cursor ring are in `src/lib/chrome.js`.
-- **Blip's face:** Kao, ported 1:1 from the approved concept into `src/lib/kao.js`. Six moods are from the concept (idle, happy, alert, sleepy, dizzy, petted); seven more were written in the same style (wink, hearts, cool, music, wow, sad, charge). The 3D screen, the key-ring demo, the expression tiles, the hero close-up and the pre-order chapter all use it.
-- **Sections, in page order:** hero, pip (Blip's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, faq, preorder (drawer: account, your CLASP, review, payment placeholder).
+- **Round device, called Dot:** the device and its screen are circles everywhere, and the character formerly called Blip is now Dot. The README screenshots and older files in `docs/` still show the rectangular Blip version.
+- **Look:** dark page adapted from ThreeUI's "Kage" landing page (MIT, credited in `THIRD_PARTY.md`), in neutral greys only; Dot's coral screen is the one colour. Dark is the default theme, light is the toggle. Shared page grammar is in `src/styles/night.css`; reveals, rail and cursor ring are in `src/lib/chrome.js`.
+- **Dot's face:** Kao, ported 1:1 from the approved concept into `src/lib/kao.js`. Six moods are from the concept (idle, happy, alert, sleepy, dizzy, petted); seven more were written in the same style (wink, hearts, cool, music, wow, sad, charge). The 3D screen, the key-ring demo, the expression tiles and the pre-order chapter all use it.
+- **Sections, in page order:** hero, pip (Dot's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, faq, preorder (drawer: account, your CLASP, review, payment placeholder).
 - **Backends:** `src/lib/api.js` is the only data layer. It supports **Supabase**, **Firebase** and a localStorage **mock**, chosen once at load by `VITE_BACKEND` (empty: Supabase if keys are set, else Firebase, else mock). Only one is active per build and nothing syncs orders between them.
   - Supabase: Google, password and email link; schema and migrations in `supabase/`; keys only in the untracked `.env.local`.
   - Firebase project `clasp-preorders`: Email/Password and Google sign-in on, Firestore in `asia-south1`, rules in `firestore.rules` (including the city-to-pincode table, generated from `CITIES` in `api.js` by `tools/sync-rules-cities.mjs`). Hosting is used for previews only.
@@ -53,12 +54,15 @@ CLASP is a small color screen that hangs on keys or a bag. The character on it i
 - Firmware, phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `abe8c42 Blip is now Kao, on a dark page built from the Kage layout` on `kao-kage` (2026-12-21); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `5e684e1 Merge pull request #1 from GVishwasReddy/kao-kage` on `main` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin`: no `kao-kage` branch known locally (run `git fetch origin`)
+- `origin` (github.com/meghmavani/CLASP): ahead 3, behind 0 as of the last fetch
+- `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
 
 **Last 10 commits**
+- `5e684e1` 2026-12-24 Merge pull request #1 from GVishwasReddy/kao-kage
+- `0e45d8d` 2026-12-21 context check: ignore the remote lines on branches and pull requests too
 - `abe8c42` 2026-12-21 Blip is now Kao, on a dark page built from the Kage layout
 - `aa970de` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `4326b3e` 2026-12-12 context: fix the staleness check so it ignores the commit line
@@ -67,8 +71,6 @@ Generated on top of commit `abe8c42 Blip is now Kao, on a dark page built from t
 - `5f7d224` 2026-12-10 Firebase rules check city and pincode; time limit on backend calls; previews always mock
 - `3b2feca` 2026-12-10 Merge parent main: Supabase backend and monochrome redesign, keep Firebase as a second backend
 - `ef5b345` 2026-12-10 QA: scroll up before the theme toggle (nav hides on scroll-down), refuse to run against live Firebase
-- `4a07fdc` 2026-12-10 Connect Firebase project clasp-preorders: email sign-in config, project link, docs
-- `3c89a6d` 2026-12-10 CI: run the three check scripts; smoke test covers music and film
 
 **Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 

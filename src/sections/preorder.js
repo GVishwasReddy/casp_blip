@@ -383,7 +383,7 @@ export default function mount(el) {
   mineEl = h('div', { class: 'po-mine' });
   const face = h('canvas', { class: 'kao po-kao', 'aria-hidden': 'true' });
   const kao = mountKao(face);
-  // Blip lights up when you reach for the button
+  // Dot lights up when you reach for the button
   for (const [ev, m] of [['pointerenter', 'hearts'], ['focus', 'hearts'], ['pointerleave', 'idle'], ['blur', 'idle']]) cta.addEventListener(ev, () => kao.setMood(m));
   const head = h('div'); head.innerHTML = secHead('07', 'Pre-order');
   el.append(h('div', { class: 'wrap po-wrap' },
@@ -400,7 +400,7 @@ export default function mount(el) {
     h('div', { class: 'po-incl', 'data-rv': 'up' },
       h('h3', {}, 'What is included'),
       h('ul', {},
-        h('li', {}, 'CLASP keychain device'),
+        h('li', {}, 'CLASP Dot keychain device'),
         h('li', {}, 'Built-in rechargeable battery'),
         h('li', {}, 'Accessories to be confirmed'),
         h('li', {}, 'Your choice of Black or White')))));

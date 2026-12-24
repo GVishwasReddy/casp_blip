@@ -1,15 +1,15 @@
-// "Alive on your keys": a bunch of keys you can grab and swing, with Blip reacting. All SVG, no video.
+// "Alive on your keys": a bunch of keys you can grab and swing, with Dot reacting. All SVG, no video.
 import './film.css';
 import { step, mood } from './film-swing.js';
 import { mountKao } from '../lib/kao.js';
 import { secHead } from '../lib/ui.js';
 
 const SAYS = {
-  awake: 'Blip is watching you.',
-  held: 'Got you. Blip is holding on.',
-  happy: 'Wheee. Blip likes that.',
-  dizzy: 'Too fast. Blip is dizzy.',
-  asleep: 'All still. Blip dozed off.',
+  awake: 'Dot is watching you.',
+  held: 'Got you. Dot is holding on.',
+  happy: 'Wheee. Dot likes that.',
+  dizzy: 'Too fast. Dot is dizzy.',
+  asleep: 'All still. Dot dozed off.',
 };
 const PY = 70; // ring pivot height in viewBox units
 const MAX = 1.35; // rad
@@ -26,14 +26,14 @@ const KEY_NICKEL = `<g class="k k-r">
   <circle class="k-cut" cy="16" r="24"/>
 </g>`;
 const FACE = { awake: 'idle', held: 'wow', happy: 'happy', dizzy: 'dizzy', asleep: 'sleepy' }; // swing mood -> Kao mood
-const SCREEN = { x: -170, y: 175, w: 340, h: 170 }; // Blip's screen inside the fob, in viewBox units
+const FOB = { y: 311, r: 154, screen: 130 }; // round fob, hanging from the ring: centre, body radius and radius of Dot's screen, in viewBox units
 
 // a moment on your keys: [Kao mood, title, text]
 const MOMENTS = [
-  ['alert', 'A message lands', 'Blip perks up and shows it, so your phone can stay in your pocket.'],
+  ['alert', 'A message lands', 'Dot perks up and shows it, so your phone can stay in your pocket.'],
   ['music', 'Your song is on', 'See the track from Spotify or Apple Music at a glance.'],
-  ['happy', 'You grab your keys', 'Move it and Blip wakes up to say hello.'],
-  ['petted', 'You give it a tap', 'Blip bounces and grins right back at you.'],
+  ['happy', 'You grab your keys', 'Move it and Dot wakes up to say hello.'],
+  ['petted', 'You give it a tap', 'Dot bounces and grins right back at you.'],
 ];
 
 export default function mount(el) {
@@ -42,7 +42,7 @@ export default function mount(el) {
     <div class="wrap film">
       <div class="film-copy">
         <h2 data-rv="up">Grab it. Give it a swing.</h2>
-        <p class="lead">CLASP knows when it moves. Drag the key ring around and see what Blip has to say.</p>
+        <p class="lead">CLASP knows when it moves. Drag the key ring around and see what Dot has to say.</p>
         <button type="button" class="film-go">Give it a swing</button>
         <p class="film-say" aria-live="polite">${SAYS.awake}</p>
       </div>
@@ -60,8 +60,8 @@ export default function mount(el) {
         <g class="fob">
           <rect class="k-metal" x="-9" y="38" width="18" height="108" rx="9"/>
           <circle cx="0" cy="150" r="15" fill="none" stroke="url(#fk-metal)" stroke-width="8"/>
-          <rect x="-188" y="157" width="376" height="206" rx="46" fill="url(#fk-shell)"/>
-          <rect x="${SCREEN.x - 4}" y="${SCREEN.y - 4}" width="${SCREEN.w + 8}" height="${SCREEN.h + 8}" rx="32" fill="#0b0706"/>
+          <circle cx="0" cy="${FOB.y}" r="${FOB.r}" fill="url(#fk-shell)"/>
+          <circle cx="0" cy="${FOB.y}" r="${FOB.screen + 4}" fill="#0b0706"/>
         </g>
       </svg>
       <canvas class="film-kao" aria-hidden="true"></canvas>
@@ -95,12 +95,12 @@ export default function mount(el) {
   const fit = () => {
     const w = svg.clientWidth, h = svg.clientHeight;
     k = Math.min(w, h) / 600; ox = w / 2; oy = (h - 600 * k) / 2;
-    screen.style.width = `${SCREEN.w * k}px`; screen.style.height = `${SCREEN.h * k}px`; screen.style.borderRadius = `${28 * k}px`;
+    screen.style.width = screen.style.height = `${FOB.screen * 2 * k}px`;
     draw();
   };
   const draw = () => {
     parts.forEach((p) => p.node.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${(p.a * 180) / Math.PI})`));
-    screen.style.transform = `translate(${ox}px, ${oy + PY * k}px) rotate(${fob.a}rad) translate(${SCREEN.x * k}px, ${SCREEN.y * k}px)`;
+    screen.style.transform = `translate(${ox}px, ${oy + PY * k}px) rotate(${fob.a}rad) translate(${-FOB.screen * k}px, ${(FOB.y - FOB.screen) * k}px)`;
   };
   const kick = (w) => { fob.w += w; parts[1].w += w * 0.7; parts[2].w += w * 1.15; s.idle = 0; };
   // pointer position in viewBox units
@@ -114,14 +114,14 @@ export default function mount(el) {
     last = now;
     if (!s.held) step(fob, dt);
     parts.slice(1).forEach((p) => step(p, dt));
-    // moving the pointer, holding or swinging keeps Blip awake
+    // moving the pointer, holding or swinging keeps Dot awake
     s.speed = Math.max(Math.abs(fob.w), s.speed * 0.94); // decays so the face does not flicker at each turn
     s.idle = s.held || s.speed > 0.15 || now - stirred < 100 ? 0 : s.idle + dt;
     s.dizzy = Math.abs(fob.w) > 8 ? 1.8 : Math.max(0, s.dizzy - dt);
 
     const m = mood(s);
     if (m !== shown) { shown = m; svg.dataset.mood = m; say.textContent = SAYS[m]; kao.setMood(FACE[m]); }
-    if (ptr) kao.look(ptr.x / 260, (ptr.y - 320) / 220);
+    if (ptr) kao.look(ptr.x / 260, (ptr.y - PY - FOB.y) / 220);
     draw();
   }
 

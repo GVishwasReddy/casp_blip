@@ -5,7 +5,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 const SUN_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><mask id="nav-moon"><rect x="-6" y="-6" width="36" height="36" fill="#fff"/><circle class="nav__cut" cx="12" cy="12" r="6" fill="#000"/></mask><circle class="nav__core" cx="12" cy="12" r="5" mask="url(#nav-moon)"/><g class="nav__rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2 12h2.2M19.8 12H22M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55"/></g></svg>';
 
-const LINKS = [['Blip', '#pip'], ['Music', '#music'], ['On your keys', '#film'], ['Specs', '#explode'], ['Colors', '#colors'], ['Questions', '#faq']];
+const LINKS = [['Dot', '#pip'], ['Music', '#music'], ['On your keys', '#film'], ['Specs', '#explode'], ['Colors', '#colors'], ['Questions', '#faq']];
 
 export default function mount(el) {
   el.classList.add('nav');

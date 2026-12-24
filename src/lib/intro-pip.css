@@ -1,7 +1,7 @@
 #intro-pip{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:clamp(20px,4vh,36px);background:var(--bg,#fff);color:var(--fg,#111);font-family:var(--font,system-ui,sans-serif);clip-path:circle(150% at 50% 50%);transition:clip-path .9s cubic-bezier(.7,0,.2,1);cursor:pointer}
 #intro-pip.out{clip-path:circle(0% at 50% 50%)}
 .ip-wrap{position:relative;display:grid;place-items:center}
-.ip-screen{position:relative;width:min(60vw,380px);padding:16px;background:#0b0706;border-radius:clamp(22px,4vw,36px);box-shadow:0 0 0 2px var(--line-strong,#888),0 30px 80px rgb(0 0 0/.28);transform:scale(.7,.012);transition:transform .55s cubic-bezier(.7,0,.2,1)}
+.ip-screen{position:relative;width:min(56vw,44vh,320px);padding:16px;background:#0b0706;border-radius:50%;box-shadow:0 0 0 2px var(--line-strong,#888),0 30px 80px rgb(0 0 0/.28);transform:scale(.7,.012);transition:transform .55s cubic-bezier(.7,0,.2,1)}
 .on .ip-screen{transform:none;animation:ip-float 3s ease-in-out .6s both}
 @keyframes ip-float{50%{translate:0 -8px}}
 .ip-dot{position:absolute;left:50%;top:50%;width:clamp(12px,2vw,20px);aspect-ratio:1;margin:-.5em;border-radius:50%;background:var(--c);opacity:0;pointer-events:none}

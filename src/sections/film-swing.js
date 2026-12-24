@@ -4,7 +4,7 @@ export function step(p, dt) {
   p.a += p.w * dt;
 }
 
-// What Blip is doing, strongest reason first.
+// What Dot is doing, strongest reason first.
 export function mood({ held, dizzy, speed, idle }) {
   if (dizzy > 0) return 'dizzy';
   if (held) return 'held';

@@ -3,7 +3,7 @@ import { get, set, subscribe } from '../state.js';
 import { mountKao } from '../lib/kao.js';
 
 const WAYS = [['charcoal', 'Black', '#1c1c1c'], ['cream', 'White', '#f2f2f2']];
-const CHIPS = [['01', 'Blip', '#pip'], ['02', 'Now playing', '#music'], ['03', 'On your keys', '#film'], ['04', 'Specifications', '#explode']];
+const CHIPS = [['01', 'Dot', '#pip'], ['02', 'Now playing', '#music'], ['03', 'On your keys', '#film'], ['04', 'Specifications', '#explode']];
 
 export default function mount(el) {
   el.setAttribute('aria-labelledby', 'hero-title');
@@ -24,10 +24,6 @@ export default function mount(el) {
       <nav class="hero-chips hero-in" style="--d:6" aria-label="Chapters">
         ${CHIPS.map(([n, t, h]) => `<a href="${h}"><b>${n}</b><span>${t}</span></a>`).join('')}
       </nav>
-      <button type="button" class="hero-peek hero-in" style="--d:7" aria-label="Pet Blip">
-        <canvas class="kao" aria-hidden="true"></canvas>
-        <span>Blip, up close. Tap to pet, scribble to shake.</span>
-      </button>
     </div>
     <div class="hero-device" aria-hidden="true"><canvas class="kao"></canvas></div>`;
 
@@ -44,24 +40,7 @@ export default function mount(el) {
   subscribe((k, v) => { if (k === 'colorway') paint(v); });
   paint(get('colorway') || 'charcoal');
 
-  // the close-up works like the approved concept: tilt with the pointer, tap to pet, scribble fast to shake
-  const peek = el.querySelector('.hero-peek'), screen = peek.querySelector('canvas');
-  const kao = mountKao(screen);
-  mountKao(el.querySelector('.hero-device canvas'));
-  let back = 0, energy = 0, prev = null;
-  const react = (m) => { kao.setMood(m); clearTimeout(back); back = setTimeout(() => kao.setMood('idle'), 1800); };
-  peek.addEventListener('click', () => react('petted'));
-  peek.addEventListener('pointermove', (e) => {
-    const r = screen.getBoundingClientRect();
-    kao.look((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
-    if (prev) {
-      const d = Math.hypot(e.clientX - prev.x, e.clientY - prev.y), dt = Math.max(1, e.timeStamp - prev.t) / 1000;
-      energy = Math.max(0, energy - dt * 4) + (d / dt > 1200 ? d / 250 : 0);
-      if (energy > 6) { energy = 0; react('dizzy'); }
-    }
-    prev = { x: e.clientX, y: e.clientY, t: e.timeStamp };
-  });
-  peek.addEventListener('pointerleave', () => { kao.look(0, 0, false); prev = null; });
+  mountKao(el.querySelector('.hero-device canvas')); // no-WebGL fallback
 
   // the backdrop is fixed, so it drifts and fades out as the first chapter arrives
   const onScroll = () => {

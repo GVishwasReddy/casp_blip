@@ -11,13 +11,14 @@ Whenever the user gives a new standing condition or preference, append it here i
 
 ## Product
 - Clasp goes on bags and on keys; show both uses, not only bags.
-- Product name: Clasp. Character on the screen: Blip. Visible text says Clasp and Blip (some internal names still say "pip").
+- Product name: Clasp. Character on the screen: Dot (it was called Blip before). The full product name is "CLASP Dot". Visible text says Clasp and Dot (some internal names still say "pip").
+- The device and its screen are round, everywhere they are shown (3D model, key ring, close-ups, tiles).
 - Never publish hardware internals on the site (it is a product we sell): no teardown or exploded view, no parts list, chip or sensor names, or battery capacity.
 - Stack: Vite, vanilla JS, three.js. Dev server: `npm run dev`. Build check: `npx vite build`.
 - Backends: Supabase AND Firebase are both set up and both supported (see `docs/BACKEND.md`); `VITE_BACKEND` picks one, Supabase wins when both are configured. Razorpay for payments later. Until then no payment is taken and no card details are typed into the site.
 
-- Look: a dark, cinematic page built on the layout of ThreeUI's "Kage" landing page, without its temple theme or imagery: giant CLASP wordmark behind the device, ruled chapter lines, uppercase light headings, atlas plates, pill buttons. The page is black, white and neutral grey only (R=G=B), including Google's "G" on the sign-in button. The one colour on the page is Blip's screen (Kao's coral phosphor). Dark is the default theme; the light theme stays supported. Colorways are Black and White (ids stay `charcoal` and `cream`).
-- Blip's face is **Kao**, a tiny terminal that types kaomoji. `src/lib/kao.js` is the only place a face is drawn: use it wherever Blip appears, and do not restyle its colours, glow, scanlines or timing (approved as is).
+- Look: a dark, cinematic page built on the layout of ThreeUI's "Kage" landing page, without its temple theme or imagery: giant CLASP wordmark behind the device, ruled chapter lines, uppercase light headings, atlas plates, pill buttons. The page is black, white and neutral grey only (R=G=B), including Google's "G" on the sign-in button. The one colour on the page is Dot's screen (Kao's coral phosphor). Dark is the default theme; the light theme stays supported. Colorways are Black and White (ids stay `charcoal` and `cream`).
+- Dot's face is **Kao**, a tiny terminal that types kaomoji. `src/lib/kao.js` is the only place a face is drawn: use it wherever Dot appears, and do not restyle its colours, glow, scanlines or timing (approved as is).
 - Layout: the 3D device never sits over or under another section; no repeated price or Pre-order blocks back to back.
 - Music: shows as a spinning record, and Spotify and Apple Music must look clearly different (shape and light/dark, not just the name).
 

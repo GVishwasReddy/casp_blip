@@ -1,10 +1,10 @@
-// Blip on the device screen: Kao (src/lib/kao.js) drawn into a canvas texture.
+// Dot on the device screen: Kao (src/lib/kao.js) drawn into a canvas texture.
 // Contract: createPipFace() -> { texture, update(dtMs, nowMs, pointer) }; pointer is NDC (-1..1, +y up).
 import * as THREE from 'three';
 import { get, subscribe } from '../state.js';
 import { createKao, KAO_W, KAO_H } from '../lib/kao.js';
 
-const SCALE = 2; // 960x480, the concept's size on a retina screen
+const SCALE = 2; // 720x720: sharp at the size it is shown, and cheap to upload every frame
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp1 = (v) => Math.max(-1, Math.min(1, v));
 

@@ -1,7 +1,7 @@
 {
-  "name": "CLASP",
+  "name": "CLASP Dot",
   "short_name": "CLASP",
-  "description": "CLASP is a keychain device with a color screen that shows phone notifications.",
+  "description": "CLASP is a keychain device with a round color screen that shows phone notifications.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#F3F3F3",

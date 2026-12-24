@@ -20,8 +20,8 @@ const FACES = [
 ];
 
 const FEATURES = [
-  { act: 'shake', cta: 'Shake it', title: 'Motion aware', text: 'Blip wakes up when you move.', icon: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>' },
-  { act: 'notify', cta: 'Send one', title: 'Notifications over Bluetooth', text: 'Messages from your phone show on Blip’s screen.', icon: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>' },
+  { act: 'shake', cta: 'Shake it', title: 'Motion aware', text: 'Dot wakes up when you move.', icon: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>' },
+  { act: 'notify', cta: 'Send one', title: 'Notifications over Bluetooth', text: 'Messages from your phone show on Dot’s screen.', icon: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>' },
   { act: 'rest', cta: 'Let it rest', title: 'About a week of battery', text: 'Estimated, on a single charge.', icon: '<rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2M6 11h7"/>' },
 ];
 
@@ -29,11 +29,11 @@ export default function mount(el) {
   el.innerHTML = `
     <div class="wrap pip">
       <div class="pip-copy">
-        ${secHead('01', 'Blip')}
-        <h2 data-rv="up">Blip types what it feels.</h2>
-        <p class="lead" data-rv="up">Blip lives on the CLASP screen and talks in kaomoji, one character at a time. Pick a moment and watch the device.</p>
+        ${secHead('01', 'Dot')}
+        <h2 data-rv="up">Dot types what it feels.</h2>
+        <p class="lead" data-rv="up">Dot lives on the CLASP screen and talks in kaomoji, one character at a time. Pick a moment and watch the device.</p>
 
-        <div class="pip-faces" role="group" aria-label="Blip’s expressions">
+        <div class="pip-faces" role="group" aria-label="Dot’s expressions">
           ${FACES.map((f) => `<button type="button" class="pip-face" data-face="${f.id}" aria-pressed="false">
             <canvas class="kao" aria-hidden="true"></canvas>
             <b>${f.label}</b><span>${f.text}</span></button>`).join('')}
@@ -73,7 +73,7 @@ export default function mount(el) {
   faces.forEach((b) => b.addEventListener('click', () => {
     const f = FACES.find((x) => x.id === b.dataset.face);
     if (f.mood) {
-      if (!reaction && get('mood') === f.mood) return choose('idle'); // tap again to let Blip rest
+      if (!reaction && get('mood') === f.mood) return choose('idle'); // tap again to let Dot rest
       choose(f.mood); if (f.id === 'alert') { showToast(); bump('notify'); }
       return;
     }

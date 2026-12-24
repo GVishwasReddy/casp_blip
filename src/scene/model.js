@@ -1,15 +1,17 @@
-// Procedural CLASP device. Built in millimetres (body 66 x 34 x 12), wrapped so the body is 1.0 world unit wide.
+// Procedural CLASP device: a round puck. Built in model units (body 66 across, 12 thick), wrapped so the body is 1.0 world unit wide.
 // Hierarchy: root (rig pose, set by index.js) > wobble (shake/notify/pet jiggle) > inner (MM scale) > parts.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const MM = 1 / 66;
+const R = 33; // body radius
 export const COLORWAYS = { charcoal: '#1c1c1c', cream: '#ececec' };
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // z offsets (mm) at explode = 1, front to back
 const EXPLODE = { glass: 46, screen: 27, pcb: 8, battery: -14, shell: -38 };
-const SCREW_XY = [[28.6, 12.4], [-28.6, 12.4], [28.6, -12.4], [-28.6, -12.4]];
+const SCREW_XY = [[20, 20], [-20, 20], [20, -20], [-20, -20]];
 // intro start offsets [x, y, z] mm, rotation z, delay s (each part takes 0.65s, total ~1s)
 const INTRO = {
   glass: [0, 8, 70, 0.25, 0.3],
@@ -79,22 +81,34 @@ function grainTex(aniso) {
   return t;
 }
 
-function rr(w, h, r, holeW, holeH, holeR) {
-  const mk = (W, H, R) => {
-    const s = new THREE.Shape(), x = -W / 2, y = -H / 2;
-    s.moveTo(x + R, y); s.lineTo(x + W - R, y); s.quadraticCurveTo(x + W, y, x + W, y + R);
-    s.lineTo(x + W, y + H - R); s.quadraticCurveTo(x + W, y + H, x + W - R, y + H);
-    s.lineTo(x + R, y + H); s.quadraticCurveTo(x, y + H, x, y + H - R);
-    s.lineTo(x, y + R); s.quadraticCurveTo(x, y, x + R, y);
-    return s;
-  };
-  const s = mk(w, h, r);
-  if (holeW) s.holes.push(mk(holeW, holeH, holeR)); // Shape as hole works: Path subclass
+// rounded rectangle (the lug)
+function rr(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
   return s;
 }
-const extrude = (shape, depth, size = 0, thick = size) => new THREE.ExtrudeGeometry(shape, {
-  depth, curveSegments: 10, bevelEnabled: size > 0, bevelThickness: thick, bevelSize: size, bevelSegments: 4,
+// disc, or a ring when holeR is given
+function disc(r, holeR) {
+  const s = new THREE.Shape(); s.absarc(0, 0, r, 0, Math.PI * 2, false);
+  if (holeR) { const h = new THREE.Path(); h.absarc(0, 0, holeR, 0, Math.PI * 2, true); s.holes.push(h); }
+  return s;
+}
+const extrude = (shape, depth, size = 0, thick = size, curveSegments = 10) => new THREE.ExtrudeGeometry(shape, {
+  depth, curveSegments, bevelEnabled: size > 0, bevelThickness: thick, bevelSize: size, bevelSegments: 4,
 });
+// round body part: fine enough for a clean outline, smooth around the edge, chamfer steps stay crisp
+const round = (r, holeR, depth, size, thick) => toCreasedNormals(extrude(disc(r, holeR), depth, size, thick, 64), 0.15);
+// flat cylinder whose faces point along z
+const puck = (r, depth, segments = 96) => new THREE.CylinderGeometry(r, r, depth, segments).rotateX(Math.PI / 2);
+// thin patch lying on the body's side, centred at the bottom, w along the edge and d through the thickness
+const edgePatch = (w, d, mat, z, lift) => {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(R + lift, R + lift, d, 12, 1, true, -w / R / 2, w / R).rotateX(Math.PI / 2), mat);
+  m.position.z = z;
+  return m;
+};
 const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
@@ -126,28 +140,33 @@ export function createModel(screenTexture, maxAniso = 4) {
   const chipMat = new THREE.MeshStandardMaterial({ color: '#bcbcbc', metalness: 0.9, roughness: 0.35 });
   const goldMat = new THREE.MeshStandardMaterial({ color: '#b8b8b8', metalness: 1, roughness: 0.3 });
   const metalMat = new THREE.MeshPhysicalMaterial({ color: '#d7d7d7', metalness: 1, roughness: 0.2, clearcoat: 0.3 });
-  // Unlit screen, untouched by lights and tone mapping, so Blip's colours match the 2D canvas. The colour is its brightness.
+  // Unlit screen, untouched by lights and tone mapping, so Dot's colours match the 2D canvas. The colour is its brightness.
   const screenMat = new THREE.MeshBasicMaterial({ color: 0x000000, map: screenTexture, toneMapped: false });
 
   // --- shell: back plate (chamfered), side wall ring, keyring lug. Parting lines come from the plate/bezel bevels.
   const shell = new THREE.Group();
-  const plate = new THREE.Mesh(extrude(rr(65, 33, 5.5), 2.2, 0.5, 0.8), bodyMat);
+  const plate = new THREE.Mesh(round(R - 0.5, 0, 2.2, 0.5, 0.8), bodyMat);
   plate.position.z = -5.2;
-  const wall = new THREE.Mesh(extrude(rr(66, 34, 6, 60, 28, 3), 4), bodyMat);
+  const wall = new THREE.Mesh(round(R, R - 3, 4), bodyMat);
   wall.position.z = -2.2;
   const lugShape = rr(14, 10, 4);
   const hole = new THREE.Path(); hole.absarc(0, 1.5, 2.2, 0, Math.PI * 2, true);
   lugShape.holes.push(hole);
   const lug = new THREE.Mesh(extrude(lugShape, 4.2, 0.4), bodyMat);
-  lug.position.set(0, 19, -3.1);
+  lug.position.set(0, R + 2, -3.1);
   shell.add(plate, wall, lug);
   // inner details: screw bosses, side ribs, USB-C opening, side button, mic holes
   const bossG = new THREE.CylinderGeometry(1.5, 1.8, 3.4, 18);
   for (const [bx, by] of SCREW_XY) { const b = new THREE.Mesh(bossG, bodyMat); b.rotation.x = Math.PI / 2; b.position.set(bx, by, -1.1); shell.add(b); }
   for (const sx of [-25, 25]) shell.add(box(1, 22, 1.1, bodyMat, sx, 0, -1.7));
-  shell.add(box(10, 0.5, 3.8, blkMat, 0, -17.05, -0.4), box(7.4, 0.55, 1.4, steelMat, 0, -17.1, -0.4));
-  const sideBtn = new THREE.Mesh(new RoundedBoxGeometry(1.8, 6.5, 2.6, 2, 0.6), bodyMat); sideBtn.position.set(33.4, 4, -0.4); shell.add(sideBtn);
-  for (let i = 0; i < 4; i++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.4, 10), blkMat); h.position.set(-24 + i * 2, -17.1, -0.4); shell.add(h); }
+  // the opening and mic holes lie on the curved side; the button stands slightly proud of it
+  shell.add(edgePatch(10, 3.8, blkMat, -0.4, 0.05), edgePatch(7.4, 1.4, steelMat, -0.4, 0.1));
+  const sideBtn = new THREE.Mesh(new RoundedBoxGeometry(1.8, 6.5, 2.6, 2, 0.6), bodyMat), btnA = 0.12;
+  sideBtn.position.set(Math.cos(btnA) * (R + 0.4), Math.sin(btnA) * (R + 0.4), -0.4); sideBtn.rotation.z = btnA; shell.add(sideBtn);
+  for (let i = 0; i < 4; i++) {
+    const a = 0.42 + i * 0.06, h = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.4, 10), blkMat); // angle from the bottom, towards the left
+    h.position.set(-Math.sin(a) * (R - 0.15), -Math.cos(a) * (R - 0.15), -0.4); h.rotation.z = -a; shell.add(h);
+  }
 
   // --- battery: pouch with a label
   const battery = new THREE.Group();
@@ -177,20 +196,22 @@ export function createModel(screenTexture, maxAniso = 4) {
 
   // --- display module + emissive screen
   const screen = new THREE.Group();
-  const screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(54, 27), screenMat);
+  const screenPlane = new THREE.Mesh(new THREE.CircleGeometry(28, 128), screenMat); // its UVs show the circle inscribed in the face canvas
   screenPlane.position.z = 2.5;
-  screen.add(box(56.6, 29, 0.5, steelMat, 0, 0, 1.0), box(55.4, 27.8, 1.2, modMat, 0, 0, 1.8), screenPlane);
+  const frame = new THREE.Mesh(puck(29.4, 0.5), steelMat), moduleDisc = new THREE.Mesh(puck(29, 1.2), modMat);
+  frame.position.z = 1.0; moduleDisc.position.z = 1.8;
+  screen.add(frame, moduleDisc, screenPlane);
 
   // --- front: black bezel with chamfered window + glass
   const glassG = new THREE.Group();
-  const bezel = new THREE.Mesh(extrude(rr(64.4, 32.4, 5.2, 55.6, 28.6, 2.6), 2.6, 0.8), bezelMat);
+  const bezel = new THREE.Mesh(round(R - 0.8, 29.2, 2.6, 0.8), bezelMat);
   bezel.position.z = 2.6;
-  const glass = new THREE.Mesh(new RoundedBoxGeometry(55.2, 28.2, 0.5, 2, 1.6), glassMat);
+  const glass = new THREE.Mesh(puck(28.6, 0.5), glassMat);
   glass.position.z = 5.2;
   glassG.add(bezel, glass);
 
   // --- keyring chain: lug > loop (yz plane) > ring (xy plane). Pendulum pivots at the lug hole.
-  const loopPivot = new THREE.Group(); loopPivot.position.set(0, 20.5, -1);
+  const loopPivot = new THREE.Group(); loopPivot.position.set(0, R + 3.5, -1);
   const loop = new THREE.Mesh(new THREE.TorusGeometry(4, 0.85, 14, 40), metalMat);
   loop.rotation.y = Math.PI / 2; loop.position.y = 4;
   const ringPivot = new THREE.Group(); ringPivot.position.y = 6.6;
@@ -218,7 +239,7 @@ export function createModel(screenTexture, maxAniso = 4) {
   const inner = new THREE.Group();
   inner.scale.setScalar(MM);
   inner.add(glassG, screen, pcb, battery, shell, loopPivot, screws, ribbon, ...wires, guides);
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(66, 34, 12), new THREE.MeshBasicMaterial({ visible: false }));
+  const hit = new THREE.Mesh(puck(R, 12, 48), new THREE.MeshBasicMaterial({ visible: false }));
   inner.add(hit);
   const wobble = new THREE.Group(); wobble.add(inner);
   const root = new THREE.Group(); root.add(wobble);
