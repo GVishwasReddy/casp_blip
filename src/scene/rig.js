@@ -43,11 +43,12 @@ export const uFor = (w, h) => Math.min(
   step(w, [[1800, 1.2], [2300, 1.5], [2800, 1.8], [3300, 2.1], [3800, 2.4]], 1),
   step(h, [[1101, 1.5], [1301, 1.8], [1501, 2.1], [1801, 3]], 1.2),
 );
-export const wrapFor = (w, h) => {
-  const u = uFor(w, h), gut = Math.min(48 * u, Math.max(20, w * 0.05)), wrapW = Math.min(WRAP * u, w - 2 * gut);
+export const wrapFor = (w, h, u = uFor(w, h)) => {
+  const gut = Math.min(48 * u, Math.max(20, w * 0.05)), wrapW = Math.min(WRAP * u, w - 2 * gut);
   return { gut, wrapW, wrapL: (w - wrapW) / 2 };
 };
 export const HERO_COPY = 0.33; // .hero-top max-width, in viewport widths (hero.css)
+export const SHORT = 520; // up to this height the hero copy takes 54vw and the device goes right (hero.css)
 
 export function layoutFor(w, h) {
   if (w / h > 1.6 && h < 500) return 'land';
@@ -55,16 +56,18 @@ export function layoutFor(w, h) {
 }
 
 // The screen box (px) the device must fit in, plus its footprint.
-function boxFor(layout, id, w, h) {
+function boxFor(layout, id, w, h, u) {
   const foot = ANCHORS[id].foot;
-  const { gut, wrapW, wrapL } = wrapFor(w, h);
+  const { gut, wrapW, wrapL } = wrapFor(w, h, u);
   const exp = id === 'explode';
   let x0, x1, y0, y1;
-  if (layout === 'wide' && id === 'hero') {
+  if (id === 'hero' && layout !== 'stack' && h <= SHORT) {
+    x0 = w * 0.6; x1 = w - 20; y0 = NAV; y1 = h - 8;
+  } else if (layout === 'wide' && id === 'hero') {
     // in front of the wordmark, above its lower half (hero.css)
     x0 = gut + w * HERO_COPY; x1 = w * 1.2 - x0; y0 = NAV + 4; y1 = h * 0.72;
   } else if (layout === 'wide') {
-    x0 = wrapL + (exp ? Math.min(0.45 * wrapW, 520 * uFor(w, h)) + 16 : 0.52 * wrapW);
+    x0 = wrapL + (exp ? Math.min(0.45 * wrapW, 520 * u) + 16 : 0.52 * wrapW);
     x1 = Math.min(w - gut / 2, wrapL + wrapW * 1.06);
     y0 = NAV + 8; y1 = h - 24;
   } else if (layout === 'land') {
@@ -81,6 +84,7 @@ function boxFor(layout, id, w, h) {
 export function createRig() {
   return {
     // view = { w, h } canvas CSS size. aspect kept for the old signature; view wins when given.
+    // Optional, read from the page so both agree: view.s = 100svh, view.u = --u, view.layout = the CSS layout.
     target(aspect, section, explode, view) {
       void explode; // layer separation is owned by the model
       const a = aspect > 0 && Number.isFinite(aspect) ? aspect : 1;
@@ -89,9 +93,9 @@ export function createRig() {
       const spec = ANCHORS[id];
       const zero = { x: 0, y: 0, z: 0 };
       const base = { cam: { x: 0, y: 0, z: D }, look: { ...zero } };
-      const layout = layoutFor(w, h);
+      const s = view?.s || h, layout = view?.layout || layoutFor(w, s);
       if (!spec.on || (spec.wideOnly && layout !== 'wide')) return { ...base, pos: { x: OFF_X * D * TAN * (w / h), y: 0, z: 0 }, rot: { ...zero }, scale: TINY };
-      const { cx, cy, px } = boxFor(layout, id, w, h);
+      const { cx, cy, px } = boxFor(layout, id, w, s, view?.u || uFor(w, s));
       const k = (2 * D * TAN) / h; // world units per CSS px at the z = 0 plane
       const scale = px * k;
       return {

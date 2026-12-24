@@ -32,10 +32,10 @@ body:has(#loader) .mask>span{animation-play-state:paused}
 .hero-chips a:hover{color:var(--fg)}
 .hero-chips a:hover b{transform:translateY(-3px)}
 
-@media (max-aspect-ratio:119/100){
+@media not all and (min-aspect-ratio: 6/5){
   #hero-bg{position:absolute;height:calc(38svh + 60px)}
   .hero-disc{left:50%;top:54%;width:min(70vw,32svh)}
-  .hero-word{top:37%;font-size:31.5vw}
+  .hero-word{top:37%;font-size:min(31.5vw,24svh)} /* svh: stays below the nav in a squarish window */
 }
 @media (min-aspect-ratio:6/5){
   #hero{padding-top:calc(var(--nav-top) + var(--nav-h) + clamp(12px,3.4vh,40px))}
@@ -45,17 +45,31 @@ body:has(#loader) .mask>span{animation-play-state:paused}
   .hero-foot{margin-top:auto;padding-top:24px;align-items:end}
   .hero-chips{width:min(calc(520px*var(--u)),44vw);grid-template-columns:repeat(4,auto);justify-content:space-between}
 }
-@media (min-aspect-ratio:6/5) and (max-height:820px){.hero-price{display:none}} /* repeated in the pre-order chapter */
-/* landscape phones: keep it all in one screen */
+@media (min-aspect-ratio:6/5) and (max-height:820px){
+  .hero-price{display:none} /* repeated in the pre-order chapter */
+  /* the wordmark stands on --base and is never taller than the room left under the copy, whose lower edge is --copy (.72em = cap height) */
+  #hero-bg{--base:min(86.3vh,calc(100vh - 97px*var(--u)));--copy:calc(392px*var(--u))}
+  .hero-word{top:calc(var(--base) - .36em);font-size:min(31.5vw,48vh,calc((var(--base) - var(--copy))/.72))}
+}
+@media (min-aspect-ratio:6/5) and (max-height:820px) and (min-width:1000px),(min-aspect-ratio:6/5) and (max-height:640px) and (min-width:930px){ /* one row, where it stays clear of the device */
+  .hero-actions{width:max-content}
+  .hero-actions .btn{padding-inline:calc(22px*var(--u))}
+}
+@media (min-aspect-ratio:6/5) and (max-height:820px) and (max-width:999px) and (min-height:641px),(min-aspect-ratio:6/5) and (max-height:640px) and (max-width:929px){#hero-bg{--copy:440px}} /* buttons on two rows */
+/* landscape phones and short windows: keep it all in one screen, device on the right (SHORT in scene/rig.js) */
 @media (min-aspect-ratio:6/5) and (max-height:520px){
   .hero-top{max-width:54vw}
   .hero-h1{font-size:24px;margin-bottom:8px}
   .hero-fact{font-size:14px;line-height:1.35}
   .hero-actions{margin-top:12px}
+  .hero-actions .btn{padding-inline:18px;font-size:15px}
   .hero-price,.hero-ways,.hero-foot{display:none}
+  #hero-bg{--base:96vh;--copy:calc(var(--nav-h) + 206px)}
+  .hero-disc{left:79%;top:57%}
 }
 
 /* no-WebGL fallback: a flat device */
 .hero-device{display:none;padding:16px;border-radius:50%;background:#1c1c1c;border:1px solid #3a3a3a;width:min(34vw,52vh,460px)}
 body.no-3d .hero-device{display:block;position:absolute;left:60%;top:40%;translate:-50% -50%}
-@media (max-aspect-ratio:119/100){body.no-3d .hero-device{left:50%;top:25svh;width:min(200px,26svh)}}
+@media not all and (min-aspect-ratio: 6/5){body.no-3d .hero-device{left:50%;top:25svh;width:min(200px,26svh)}}
+@media (min-aspect-ratio:6/5) and (max-height:520px){body.no-3d .hero-device{left:79%;top:57%}}

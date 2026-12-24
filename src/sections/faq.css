@@ -41,7 +41,7 @@
   position: absolute;
   right: 4px;
   top: 50%;
-  width: 16px;
+  width: calc(16px * var(--u));
   height: 1px;
   background: var(--fg2);
   border-radius: 1px;

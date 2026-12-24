@@ -14,6 +14,32 @@ export function reveal(root) {
   root.querySelectorAll('[data-rv]').forEach((n) => io.observe(n));
 }
 
+// Resizing changes the height of every section, which would leave the reader in another chapter.
+// Remember the section being read and put it back in the same place.
+export function keepPlace() {
+  const main = document.getElementById('main'), parts = [...main.children, document.getElementById('footer')];
+  let at = null, goal = null; // goal: the link target the page is still scrolling to
+  addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); goal = a && !e.defaultPrevented ? document.getElementById(a.hash.slice(1)) : null; });
+  for (const k of ['scrollend', 'wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(k, () => { goal = null; }, { passive: true });
+  const mark = () => {
+    for (const el of parts) {
+      const r = el.getBoundingClientRect();
+      if (at && r.top >= innerHeight / 2) break;
+      at = { el, top: r.top, y: r.top + scrollY, h: r.height };
+    }
+  };
+  addEventListener('scroll', mark, { passive: true });
+  new ResizeObserver(mark).observe(main); // sections mounting, answers opening
+  addEventListener('resize', () => {
+    if (goal) return goal.scrollIntoView({ behavior: 'instant' });
+    if (!at) return;
+    const r = at.el.getBoundingClientRect();
+    if (Math.abs(r.top + scrollY - at.y) < 1 && Math.abs(r.height - at.h) < 1) return; // nothing moved, e.g. a phone toolbar sliding away
+    const top = at.top > 0 ? Math.min(at.top, innerHeight / 3) : (at.top * r.height) / (at.h || 1);
+    scrollBy({ top: r.top - top, behavior: 'instant' });
+  });
+}
+
 export function initChrome() {
   const rail = document.getElementById('rail');
   rail.innerHTML = RAIL.map(([id, name]) => `<a href="#${id}" aria-label="${name}"><i></i></a>`).join('');

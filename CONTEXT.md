@@ -34,6 +34,8 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 ## Gotchas
 - **Kao uses system fonts** (Menlo and Hiragino on Apple devices), so the kaomoji look slightly different on Windows and Android.
 - **`WRAP` in `scene/rig.js` mirrors `--max` in `styles/tokens.css`**, and `HERO_COPY` mirrors `.hero-top` in `hero.css`. Change them together or the device drifts over the copy.
+- **Two columns or stacked is decided only by `(min-aspect-ratio: 6/5)`** and its exact opposite, `not all and (min-aspect-ratio: 6/5)`. Do not write `max-aspect-ratio` (it overlaps or leaves a gap), and do not work the layout out from the canvas size: media queries count the scrollbar, the canvas does not. `scene/index.js` reads the media query, `--u` and `100svh` from the page. `SHORT` in `rig.js` mirrors `max-height:520px` in `hero.css`.
+- **Resizing:** `renderer.setSize` clears the canvas, so `resize()` draws again at once and puts the device straight in its new place. `keepPlace()` in `chrome.js` keeps the reader in the same section. Test with scrollbars on (Playwright: `ignoreDefaultArgs: ['--hide-scrollbars']`), or the layout bugs near 6/5 do not show.
 - **Git Bash rewrites paths** that start with `/` (for example `/orders/abc`). Use PowerShell or `MSYS_NO_PATHCONV=1`.
 - **PowerShell:** `Set-Content` adds a BOM (breaks JSON and `.env` files) and `ConvertTo-Json` mangles `&&`. Setting an env var to an empty string deletes it, so you cannot blank a value that way. Write files with the Write tool or Node.
 - **`firebase login` only works in the owner's own terminal.** In this session it falls back to a link-and-code flow that fails. Ask the owner to run `npx firebase login` themselves.
@@ -55,12 +57,15 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Firmware, phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `c693164 README: new screenshots of the round CLASP Dot, text matches the site` on `auto-deploy-preview` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `6d5b503 Merge pull request #2 from GVishwasReddy/auto-deploy-preview` on `main` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin`: no `auto-deploy-preview` branch known locally (run `git fetch origin`)
+- `origin` (github.com/meghmavani/CLASP): ahead 7, behind 0 as of the last fetch
+- `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
 
 **Last 10 commits**
+- `6d5b503` 2026-12-24 Merge pull request #2 from GVishwasReddy/auto-deploy-preview
+- `fda27c2` 2026-12-24 Auto-deploy the Firebase preview on every push to main; previews last 30 days
 - `c693164` 2026-12-24 README: new screenshots of the round CLASP Dot, text matches the site
 - `d7481fb` 2026-12-24 Round display, and Blip is now Dot
 - `5e684e1` 2026-12-24 Merge pull request #1 from GVishwasReddy/kao-kage
@@ -69,8 +74,6 @@ Generated on top of commit `c693164 README: new screenshots of the round CLASP D
 - `aa970de` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `4326b3e` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `76a0d71` 2026-12-12 context: sort listed files so the check is stable on Linux CI
-- `3fd4e7a` 2026-12-12 Add CONTEXT.md: hand-written state plus an auto-generated block refreshed on every commit; loaded through CLAUDE.md
-- `5f7d224` 2026-12-10 Firebase rules check city and pincode; time limit on backend calls; previews always mock
 
 **Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 

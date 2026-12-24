@@ -105,5 +105,5 @@ export default function mount(el) {
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  matchMedia('(min-width:821px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  matchMedia('(min-width:911px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 }

@@ -4,10 +4,12 @@ import { get, subscribe, set, bump } from '../state.js';
 import { createPipFace } from './pip-face.js';
 import { createRig, deviceRect, isOn, layoutFor, shiftFor, D, FOV_HALF } from './rig.js';
 import { createModel, COLORWAYS } from './model.js';
+import { onPixelResize } from '../lib/ui.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOW_POWER = REDUCED || navigator.connection?.saveData || (navigator.hardwareConcurrency || 8) <= 2;
 const SECTIONS = ['hero', 'pip', 'music', 'film', 'explode', 'colors', 'faq', 'preorder'];
+const WIDE = matchMedia('(min-aspect-ratio: 6/5)'); // the CSS switch to two columns. Not computed from the canvas: media queries count the scrollbar
 const INTERACTIVE = 'button,a,input,textarea,select,summary,label,[role=button],[role=radio],[role=tab]';
 const damp = (rate, dt) => (REDUCED ? 1 : 1 - Math.exp(-dt * rate));
 
@@ -41,7 +43,10 @@ export default function init(canvas) {
   scene.add(key, rim);
 
   // canvas CSS size is the single source of truth (excludes the scrollbar, follows orientation and visual viewport)
-  const view = { w: canvas.clientWidth || innerWidth, h: canvas.clientHeight || innerHeight };
+  const view = { w: 1, h: 1, s: 1, u: 1, layout: 'wide' }; // see rig.js; filled by resize()
+  const probe = document.createElement('i'); // 100svh in px: the bands in the CSS are svh, and phones hide their toolbar
+  probe.style.cssText = 'position:fixed;top:0;width:0;height:100svh;visibility:hidden';
+  document.body.append(probe);
   const camera = new THREE.PerspectiveCamera(32, view.w / view.h, 0.05, 60);
   const face = createPipFace();
   const rig = createRig();
@@ -105,16 +110,20 @@ export default function init(canvas) {
 
   // pixel ratio: min(dpr, 2), 1.5 on low power, and a ~8.5MP budget so TV / 4K panes stay cheap
   const resize = () => {
-    view.w = canvas.clientWidth || innerWidth; view.h = canvas.clientHeight || innerHeight;
+    if (!canvas.clientWidth) return;
+    view.w = canvas.clientWidth; view.h = canvas.clientHeight;
+    view.s = probe.clientHeight || view.h;
+    view.u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16; // --u, see tokens.css
+    view.layout = !WIDE.matches ? 'stack' : layoutFor(view.w, view.s) === 'land' ? 'land' : 'wide';
     const dpr = Math.min(window.devicePixelRatio || 1, LOW_POWER ? 1.5 : 2);
     renderer.setPixelRatio(Math.max(1, Math.min(dpr, Math.sqrt(8.5e6 / (view.w * view.h)))));
     renderer.setSize(view.w, view.h, false);
     camera.aspect = view.w / view.h;
     camera.updateProjectionMatrix();
-    if (!raf) start(); // paint the new size even if idle
+    // setSize clears the canvas, so draw again before this frame is shown, with the device already in its new place
+    first = true;
+    if (started) { cancelAnimationFrame(raf); tick(performance.now()); } else start();
   };
-  new ResizeObserver(resize).observe(canvas);
-  addEventListener('orientationchange', () => requestAnimationFrame(resize));
 
   // ---- frame state
   const cur = { cam: new THREE.Vector3(0, 0, 5), look: new THREE.Vector3(), pos: new THREE.Vector3(), rot: new THREE.Euler(), scale: 1 };
@@ -137,7 +146,7 @@ export default function init(canvas) {
     raf = 0;
     if (document.hidden || !onScreen) return;
     raf = requestAnimationFrame(tick);
-    const dt = Math.min((now - last) / 1000, 0.1);
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
     last = now; t += dt;
     const dark = get('theme') === 'dark';
     const section = get('section');
@@ -157,7 +166,7 @@ export default function init(canvas) {
     model.swing(Math.max(-60, Math.min(60, dS)) * 0.05);
 
     // rig: ease camera + model to the section anchor
-    const layout = layoutFor(view.w, view.h);
+    const { layout } = view;
     let next = isOn(section, layout) ? section : host;
     // stacked: the section whose top band is nearest the screen, so the device scrolls in with it
     if (layout === 'stack') next = SECTIONS.filter((id) => isOn(id, layout)).reduce((a, b) => (Math.abs(box(b).top) < Math.abs(box(a).top) ? b : a));
@@ -226,5 +235,5 @@ export default function init(canvas) {
   document.addEventListener('visibilitychange', start);
   new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; start(); }).observe(canvas);
   resize();
-  start();
+  onPixelResize(canvas, resize);
 }

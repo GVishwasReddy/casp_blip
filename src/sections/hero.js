@@ -49,5 +49,6 @@ export default function mount(el) {
     bg.style.visibility = p < 1 ? '' : 'hidden';
   };
   addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
   onScroll();
 }

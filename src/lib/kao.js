@@ -2,6 +2,8 @@
 // Ported 1:1 from the approved concept (sizes, colours, timing and the six core moods). Canvas only: no DOM, no three.
 // The screen is round: draws in a fixed 360x360 space, of which only the inscribed circle is seen, and keeps the text inside it.
 // Scale the context first for a sharper canvas.
+import { onPixelResize } from './ui.js';
+
 export const KAO_W = 360, KAO_H = 360, KAO_BG = '#0b0706';
 const CORAL = '#FF6B57', PHOSPHOR = '#FF8A72', MONO = 'ui-monospace, Menlo, monospace';
 
@@ -117,11 +119,16 @@ export function createKao({ calm = false } = {}) {
 
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Puts a live Kao on a <canvas>. It only runs while on screen. `live: false` shows a settled face until play(true).
+// Puts a live Kao on a <canvas>, never drawn smaller than `width` CSS px. It only runs while on screen. `live: false` shows a settled face until play(true).
 export function mountKao(canvas, { mood = 'idle', live = true, width = KAO_W } = {}) {
-  const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
-  canvas.width = Math.round(width * dpr); canvas.height = canvas.width;
-  const c = canvas.getContext('2d'); c.scale(canvas.width / KAO_W, canvas.width / KAO_W);
+  const c = canvas.getContext('2d');
+  const size = () => { // true if the canvas had to change, which also clears it
+    const px = Math.round(Math.max(width, canvas.clientWidth) * Math.min(2, globalThis.devicePixelRatio || 1));
+    if (canvas.width === px && canvas.height === px) return false;
+    canvas.width = canvas.height = px; c.scale(px / KAO_W, px / KAO_W);
+    return true;
+  };
+  size();
   const kao = createKao({ calm: REDUCED });
   const look = { x: 0, y: 0, active: false }, to = { x: 0, y: 0 };
   let raf = 0, last = 0, visible = false;
@@ -139,6 +146,7 @@ export function mountKao(canvas, { mood = 'idle', live = true, width = KAO_W } =
   const run = () => { if (!raf && visible && live && !REDUCED) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; run(); }).observe(canvas);
   still();
+  onPixelResize(canvas, () => { if (size()) { if (live && !REDUCED) paint(0, performance.now()); else still(); } });
   return {
     setMood(m) { if (m === mood) return; mood = m; if (!live || REDUCED) still(); },
     play(on) { if (on === live) return; live = on; if (on) run(); else still(); },

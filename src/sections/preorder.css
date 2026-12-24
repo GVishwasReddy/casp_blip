@@ -4,7 +4,7 @@
   --t-body: clamp(17px, calc(13px + .3vw), 26px);
   --t-small: clamp(14px, calc(11px + .2vw), 20px);
 }
-@media (max-aspect-ratio: 6/5) { #preorder { min-height: 0; } }
+@media not all and (min-aspect-ratio: 6/5) { #preorder { min-height: 0; } }
 #preorder { --t-body: calc(16px * var(--u)); --t-small: calc(14px * var(--u)); }
 #preorder .po-wrap { width: 100%; display: grid; gap: clamp(28px, 5vw, 72px); }
 #preorder .sec-head { margin: 0; }
@@ -44,13 +44,14 @@
 /* ---- drawer ---- */
 :root { --po-line: color-mix(in srgb, var(--fg) 55%, var(--bg)); } /* >= 3:1 on bg and bg2, both themes */
 html.po-lock { overflow: hidden; padding-right: var(--po-sbw, 0); }
-.po-drawer { position: fixed; inset: 0; z-index: 200; visibility: hidden; pointer-events: none; transition: visibility 0s linear .45s; font-size: var(--t-body); }
+/* The drawer sits outside #preorder, so it needs its own text sizes; .po-sheet zooms with --u, so these stay unscaled. */
+.po-drawer { --t-body: 17px; --t-small: 17px; position: fixed; inset: 0; z-index: 200; visibility: hidden; pointer-events: none; transition: visibility 0s linear .45s; font-size: var(--t-body); }
 .po-drawer.is-open { visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .po-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity .45s var(--ease); }
 .is-open .po-backdrop { opacity: 1; }
 :root[data-theme=dark] .po-backdrop { background: rgba(0, 0, 0, .7); }
-/* Wide: right-hand panel. Height follows the visual viewport (dvh) */
-.po-sheet { position: absolute; top: 0; right: 0; bottom: 0; width: min(480px, 100%); height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-left: 1px solid var(--line); box-shadow: -24px 0 60px -30px rgba(0, 0, 0, .4); transform: translateX(100%); transition: transform .45s var(--ease), background .4s var(--ease); }
+/* Wide: right-hand panel, scaled as a whole on very large screens. Height follows the visual viewport (dvh) */
+.po-sheet { position: absolute; top: 0; right: 0; bottom: 0; width: min(480px, 100%); height: calc(100dvh / var(--u)); zoom: var(--u); display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-left: 1px solid var(--line); box-shadow: -24px 0 60px -30px rgba(0, 0, 0, .4); transform: translateX(100%); transition: transform .45s var(--ease), background .4s var(--ease); }
 .is-open .po-sheet { transform: none; }
 .po-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 0 24px; }
 .po-head h2 { font-size: clamp(20px, 1.6vw, 26px); letter-spacing: -.02em; line-height: 1.2; }
@@ -153,7 +154,13 @@ div.po-who { display: flex; align-items: center; justify-content: space-between;
   .po-scroll { padding: 16px 20px; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
   .po-foot { padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
 }
+@media (max-width: 359px) { .po-steps { grid-template-columns: repeat(4, auto); } } /* equal columns are narrower than "Your CLASP" */
+/* too short for a pinned footer: the whole sheet scrolls under its title */
 @media (max-height: 500px) and (orientation: landscape) {
+  .po-sheet { overflow-y: auto; overscroll-behavior: contain; }
+  .po-sheet > *, .po-form, .po-scroll { flex: none; }
+  .po-scroll { overflow: visible; }
+  .po-head { position: sticky; top: 0; z-index: 1; padding-bottom: 8px; background: var(--bg); }
   .po-foot { flex-direction: row; flex-wrap: wrap; }
   .po-foot .po-btn { width: auto; flex: 1 1 160px; }
   .po-foot .po-fine, .po-foot .po-total { flex-basis: 100%; }

@@ -1,6 +1,8 @@
 /* Colors. Wide (aspect >= 1.2): copy in the left 46% of the wrap, device on the right in front of a lit disc.
    Narrow: device parked in the top 38svh, copy starts below it. */
-html #colors { --light: radial-gradient(circle at 73.5% 50%, var(--disc) 0, var(--disc-2) min(21vw, 38vh), transparent calc(min(21vw, 38vh) + 1px)); }
+/* --disc-r stops growing where the device does (MAX_PX in rig.js), or it covers the questions below on 4K */
+#colors { --disc-r: min(21vw, 38vh, 540px); }
+html #colors { --light: radial-gradient(circle at 73.5% 50%, var(--disc) 0, var(--disc-2) var(--disc-r), transparent calc(var(--disc-r) + 1px)); }
 #colors::before { transition: filter .6s var(--ease); }
 [data-theme=dark] #colors[data-way=cream]::before { filter: brightness(.45); }
 #colors { --t-small: calc(15px * var(--u)); }
@@ -11,7 +13,7 @@ html #colors { --light: radial-gradient(circle at 73.5% 50%, var(--disc) 0, var(
   .colors-wrap { width: 100%; padding-top: 0; }
   .colors-copy { width: 46%; }
   /* scene/index.js moves the disc with the device; it may reach past the section while both scroll in or out */
-  html #colors { --light: radial-gradient(circle at var(--disc-x, 73.5%) calc(40svh + var(--disc-y, 50svh)), var(--disc) 0, var(--disc-2) min(21vw, 38vh), transparent calc(min(21vw, 38vh) + 1px)); }
+  html #colors { --light: radial-gradient(circle at var(--disc-x, 73.5%) calc(40svh + var(--disc-y, 50svh)), var(--disc) 0, var(--disc-2) var(--disc-r), transparent calc(var(--disc-r) + 1px)); }
   #colors::before { inset: -40svh 0; opacity: var(--lit, 1); }
 }
 /* stacked: the copy is a solid sheet so it slides over the fixed device instead of mixing with it */
@@ -20,7 +22,7 @@ html #colors { --light: radial-gradient(circle at 73.5% 50%, var(--disc) 0, var(
   .colors-copy { margin: 0 calc(-1 * var(--gut)); padding: 24px var(--gut) var(--section-pad); background: var(--bg); }
 }
 
-.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 320px; }
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: calc(320px * var(--u)); }
 .swatch {
   background: transparent; border: 0; padding: 12px 8px; cursor: pointer;
   font: inherit; color: var(--fg2);
@@ -29,7 +31,7 @@ html #colors { --light: radial-gradient(circle at 73.5% 50%, var(--disc) 0, var(
 }
 .swatch:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 .swatch-dot {
-  width: clamp(56px, 4.5vw, 96px); height: clamp(56px, 4.5vw, 96px); border-radius: 50%;
+  width: clamp(56px, 4.5vw, calc(80px * var(--u))); height: auto; aspect-ratio: 1; border-radius: 50%;
   background: var(--c);
   box-shadow: inset 0 0 0 1px var(--line-strong); /* hairline: white reads on light bg */
   transition: box-shadow .4s var(--ease);

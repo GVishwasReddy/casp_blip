@@ -10,4 +10,6 @@
 .explode-specs b{font-size:clamp(20px,2vw,calc(30px*var(--u)));font-weight:300;letter-spacing:-.02em;line-height:1.1}
 .explode-specs span{font-size:var(--fs-small);color:var(--fg2)}
 .explode-note{margin:18px 0 0;font-size:var(--fs-small);color:var(--fg2)}
-@media (max-aspect-ratio:6/5){#explode{min-height:0}.explode-copy{width:100%}}
+@media not all and (min-aspect-ratio: 6/5){#explode{min-height:0}.explode-copy{width:100%}}
+/* phone landscape: no device here (layout 'land' in rig.js), so the copy takes the whole row */
+@media (min-aspect-ratio:8/5) and (max-height:499px){.explode-copy{width:100%}.explode-specs{grid-template-columns:repeat(3,minmax(0,1fr))}}

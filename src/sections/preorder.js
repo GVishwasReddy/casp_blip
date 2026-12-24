@@ -90,6 +90,7 @@ function render(name, order) {
   view = name;
   const node = { auth: authView, order: () => orderView(order), review: reviewView, done: () => doneView(order) }[name]();
   body.replaceChildren(node);
+  sheet.scrollTop = 0; // on short screens the sheet itself scrolls
   const cur = STEP_OF[name];
   [...stepsEl.children].forEach((li, i) => {
     const state = i + 1 < cur ? 'done' : i + 1 === cur ? 'current' : 'todo';
@@ -332,9 +333,11 @@ async function openDrawer() {
 const vv = window.visualViewport;
 function fitKeyboard() {
   if (!drawer) return;
-  const kb = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+  // pinch zoom also shrinks and moves the visual viewport: undo it, only the keyboard counts
+  const zoomed = vv?.scale > 1.01, vh = vv ? vv.height * vv.scale : innerHeight;
+  const kb = Math.max(0, innerHeight - vh - (zoomed ? 0 : vv?.offsetTop ?? 0));
   drawer.style.setProperty('--po-kb', `${kb}px`);
-  drawer.style.setProperty('--po-vh', `${vv ? vv.height : innerHeight}px`);
+  drawer.style.setProperty('--po-vh', `${vh}px`);
 }
 vv?.addEventListener('resize', fitKeyboard);
 vv?.addEventListener('scroll', fitKeyboard);

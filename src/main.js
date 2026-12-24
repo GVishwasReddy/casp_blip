@@ -4,7 +4,7 @@ import './styles/pop.css';
 import './styles/night.css';
 import { get, set, subscribe } from './state.js';
 import { initFx } from './lib/fx.js';
-import { reveal, initChrome } from './lib/chrome.js';
+import { reveal, initChrome, keepPlace } from './lib/chrome.js';
 import introPip from './lib/intro-pip.js';
 // Intro choice: ?intro=count (0-100 count, default) or ?intro=pip (Dot wakes up). Remembered in localStorage.
 let intro = new URLSearchParams(location.search).get('intro');
@@ -12,6 +12,7 @@ try { if (intro) localStorage.setItem('clasp-intro', intro); else intro = localS
 if (intro === 'pip') window.__claspIntro = introPip;
 initFx();
 initChrome();
+keepPlace();
 
 subscribe((k, v) => { if (k === 'theme') { document.documentElement.dataset.theme = v; try { localStorage.setItem('clasp-theme', v); } catch {} } });
 
