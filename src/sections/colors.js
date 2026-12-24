@@ -1,5 +1,6 @@
 import { get, set, subscribe } from '../state.js';
 import './colors.css';
+import { secHead } from '../lib/ui.js';
 
 const WAYS = [
   { id: 'charcoal', name: 'Black', hex: '#1c1c1c' },
@@ -10,7 +11,8 @@ export default function mount(el) {
   el.innerHTML = `
   <div class="wrap colors-wrap">
     <div class="colors-copy">
-      <h2 id="colors-title">Available in black or white</h2>
+      ${secHead('05', 'Colors')}
+      <h2 id="colors-title" data-rv="up">Black or white.</h2>
       <div class="swatches" role="radiogroup" aria-labelledby="colors-title">
         ${WAYS.map((w) => `
         <button type="button" role="radio" class="swatch" data-way="${w.id}" aria-checked="false" tabindex="-1">

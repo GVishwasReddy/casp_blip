@@ -1,4 +1,5 @@
 import './explode.css';
+import { secHead } from '../lib/ui.js';
 
 // Buyer-facing facts only: no internals (chip, sensor, cell capacity, parts). See RULES.md.
 const SPECS = [
@@ -15,8 +16,9 @@ export default function mount(el) {
   el.innerHTML = `
     <div class="explode-wrap">
       <div class="explode-copy">
-        <h2 id="explode-title">Specifications</h2>
-        <dl class="explode-specs">${SPECS.map(([k, v, note]) => `<div><dt>${k}</dt><dd><b>${v}</b>${note ? `<span>${note}</span>` : ''}</dd></div>`).join('')}</dl>
+        ${secHead('04', 'Specifications')}
+        <h2 id="explode-title" data-rv="up">Small enough to forget. Bright enough to read.</h2>
+        <dl class="explode-specs" data-rv="up">${SPECS.map(([k, v, note]) => `<div><dt>${k}</dt><dd><b>${v}</b>${note ? `<span>${note}</span>` : ''}</dd></div>`).join('')}</dl>
         <p class="explode-note">Final specifications may change before shipping.</p>
       </div>
     </div>`;

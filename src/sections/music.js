@@ -1,4 +1,5 @@
 import './music.css';
+import { secHead } from '../lib/ui.js';
 
 // Demo only: sample tracks, no streaming-service login. On the real device the phone app reads the current track and sends it over Bluetooth.
 const SERVICES = {
@@ -20,19 +21,12 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 export default function mount(el) {
   el.innerHTML = `
     <div class="wrap mu">
-      <div class="mu-copy">
-        <h2>Now playing</h2>
-        <p class="lead">The screen shows the current track. Your phone sends it over Bluetooth.</p>
-        <div class="mu-seg" role="radiogroup" aria-label="Music service">
-          ${KEYS.map((k) => `<button type="button" role="radio" data-svc="${k}" aria-checked="false" tabindex="-1">${SERVICES[k].label}</button>`).join('')}
-        </div>
-        <p class="mu-hint" aria-live="polite"></p>
-        <ul class="mu-list">
-          ${TRACKS.map((t, i) => `<li><button type="button" data-track="${i}" style="--a:${t.art[0]}"><i aria-hidden="true"></i><b>${t.title}</b><span>${t.artist}</span></button></li>`).join('')}
-        </ul>
-        <p class="mu-demo">Demo with sample tracks. Linking happens in the CLASP phone app at launch.</p>
+      ${secHead('02', 'Now playing')}
+      <div class="split-head">
+        <h2 data-rv="up">The song you are on, on your keys.</h2>
+        <p class="lead" data-rv="up">Your phone sends the current track over Bluetooth. Pick a service and a song to see the screen change.</p>
       </div>
-      <div class="mu-device" role="group" aria-label="Blip screen preview">
+      <div class="mu-device" role="group" aria-label="Now playing demo" data-rv="up">
         <div class="mu-screen">
           <span class="mu-src"></span>
           <div class="mu-deck" aria-hidden="true">
@@ -47,11 +41,23 @@ export default function mount(el) {
             <span class="mu-time"></span>
           </div>
         </div>
-        <span class="mu-wave" aria-hidden="true">${'<i></i>'.repeat(24)}</span>
-        <div class="mu-ctl">
-          <button type="button" class="mu-btn" data-act="prev" aria-label="Previous track">${icon(ICONS.prev)}</button>
-          <button type="button" class="mu-btn mu-play" data-act="play" aria-label="Pause">${icon(ICONS.pause)}</button>
-          <button type="button" class="mu-btn" data-act="next" aria-label="Next track">${icon(ICONS.next)}</button>
+        <div class="mu-plate">
+          <div class="mu-seg" role="radiogroup" aria-label="Music service">
+            ${KEYS.map((k) => `<button type="button" role="radio" data-svc="${k}" aria-checked="false" tabindex="-1">${SERVICES[k].label}</button>`).join('')}
+          </div>
+          <p class="mu-hint" aria-live="polite"></p>
+          <ul class="mu-list">
+            ${TRACKS.map((t, i) => `<li><button type="button" data-track="${i}" style="--a:${t.art[0]}"><i aria-hidden="true"></i><b>${t.title}</b><span>${t.artist}</span></button></li>`).join('')}
+          </ul>
+        </div>
+        <div class="mu-plate mu-play-plate">
+          <span class="mu-wave" aria-hidden="true">${'<i></i>'.repeat(24)}</span>
+          <div class="mu-ctl">
+            <button type="button" class="mu-btn" data-act="prev" aria-label="Previous track">${icon(ICONS.prev)}</button>
+            <button type="button" class="mu-btn mu-play" data-act="play" aria-label="Pause">${icon(ICONS.pause)}</button>
+            <button type="button" class="mu-btn" data-act="next" aria-label="Next track">${icon(ICONS.next)}</button>
+          </div>
+          <p class="mu-demo">Demo with sample tracks. Linking happens in the CLASP phone app at launch.</p>
         </div>
       </div>
     </div>`;

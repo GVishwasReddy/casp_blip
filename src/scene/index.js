@@ -7,7 +7,7 @@ import { createModel, COLORWAYS } from './model.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOW_POWER = REDUCED || navigator.connection?.saveData || (navigator.hardwareConcurrency || 8) <= 2;
-const SECTIONS = ['hero', 'pip', 'music', 'film', 'explode', 'colors', 'preorder', 'faq'];
+const SECTIONS = ['hero', 'pip', 'music', 'film', 'explode', 'colors', 'faq', 'preorder'];
 const INTERACTIVE = 'button,a,input,textarea,select,summary,label,[role=button],[role=radio],[role=tab]';
 const damp = (rate, dt) => (REDUCED ? 1 : 1 - Math.exp(-dt * rate));
 

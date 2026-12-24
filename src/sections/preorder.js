@@ -1,5 +1,7 @@
 import './preorder.css';
 import { get, set, subscribe } from '../state.js';
+import { secHead } from '../lib/ui.js';
+import { mountKao } from '../lib/kao.js';
 import * as api from '../lib/api.js';
 
 const COLORWAYS = [
@@ -379,16 +381,23 @@ async function refreshMine() {
 export default function mount(el) {
   cta = h('button', { type: 'button', class: 'po-btn', onclick: () => set('drawer', true) }, 'Reserve your CLASP');
   mineEl = h('div', { class: 'po-mine' });
+  const face = h('canvas', { class: 'kao po-kao', 'aria-hidden': 'true' });
+  const kao = mountKao(face);
+  // Blip lights up when you reach for the button
+  for (const [ev, m] of [['pointerenter', 'hearts'], ['focus', 'hearts'], ['pointerleave', 'idle'], ['blur', 'idle']]) cta.addEventListener(ev, () => kao.setMood(m));
+  const head = h('div'); head.innerHTML = secHead('07', 'Pre-order');
   el.append(h('div', { class: 'wrap po-wrap' },
-    h('div', { class: 'po-offer' },
-      h('h2', {}, 'Pre-order'),
+    head.firstChild,
+    h('h2', { 'data-rv': 'up' }, 'Pre-order'),
+    h('div', { class: 'po-offer', 'data-rv': 'up' },
+      face,
       h('p', { class: 'po-price' },
         h('span', { class: 'po-amt' }, fmt(api.PRICE)),
         h('span', { class: 'po-amt-note' }, 'incl. GST. Pre-order price, may change.')),
       cta,
       h('p', { class: 'po-fine' }, NOTE),
       mineEl),
-    h('div', { class: 'po-incl' },
+    h('div', { class: 'po-incl', 'data-rv': 'up' },
       h('h3', {}, 'What is included'),
       h('ul', {},
         h('li', {}, 'CLASP keychain device'),

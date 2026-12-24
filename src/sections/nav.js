@@ -5,11 +5,11 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 const SUN_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><mask id="nav-moon"><rect x="-6" y="-6" width="36" height="36" fill="#fff"/><circle class="nav__cut" cx="12" cy="12" r="6" fill="#000"/></mask><circle class="nav__core" cx="12" cy="12" r="5" mask="url(#nav-moon)"/><g class="nav__rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2 12h2.2M19.8 12H22M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55"/></g></svg>';
 
-const LINKS = [['Overview', '#pip'], ['Music', '#music'], ['Specifications', '#explode'], ['Colors', '#colors'], ['Support', '#faq']];
+const LINKS = [['Blip', '#pip'], ['Music', '#music'], ['On your keys', '#film'], ['Specs', '#explode'], ['Colors', '#colors'], ['Questions', '#faq']];
 
 export default function mount(el) {
   el.classList.add('nav');
-  const links = (cls = '') => LINKS.map(([t, h]) => `<a href="${h}" ${cls}>${t}</a>`).join('');
+  const links = (cls = '') => LINKS.map(([t, h]) => `<a href="${h}" ${cls}><span data-t="${t}">${t}</span></a>`).join('');
   el.innerHTML = `
     <div class="nav__bar wrap">
       <a class="nav__brand" href="#hero" aria-label="CLASP, back to top"><svg class="nav__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M49.5 17.5A22.5 22.5 0 1 0 49.5 46.5"/><rect  x="25.25" y="24.5" width="7.5" height="15" rx="3.75"/><rect  x="38.25" y="24.5" width="7.5" height="15" rx="3.75"/></svg>CLASP</a>
@@ -56,6 +56,18 @@ export default function mount(el) {
     target.tabIndex = -1;
     target.focus({ preventScroll: true });
   });
+
+  // the bar steps aside while reading down and returns on the way up, on focus, or near the top
+  let lastY = scrollY;
+  const show = () => el.classList.remove('is-hidden');
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - lastY;
+    el.classList.toggle('is-stuck', y > 20);
+    if (Math.abs(d) < 6) return;
+    lastY = y;
+    if (d > 0 && y > innerHeight * 0.5 && sheet.hidden && !el.matches(':focus-within')) el.classList.add('is-hidden'); else show();
+  }, { passive: true });
+  el.addEventListener('focusin', show);
 
   const openOrder = (e) => { e.preventDefault(); setOpen(false); set('drawer', true); };
   pill.addEventListener('click', openOrder);

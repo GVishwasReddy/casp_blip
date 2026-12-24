@@ -5,17 +5,25 @@
   --t-small: clamp(14px, calc(11px + .2vw), 20px);
 }
 @media (max-aspect-ratio: 6/5) { #preorder { min-height: 0; } }
-#preorder .po-wrap { width: 100%; max-width: clamp(1120px, 60vw, 2000px); margin: 0 auto; display: grid; gap: clamp(32px, 6vw, 96px); align-items: start; }
-@media (min-width: 900px) { #preorder .po-wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; } }
-#preorder h2 { margin-bottom: 24px; font-size: min(128px, max(var(--fs-h2), 3vw)); }
+#preorder { --t-body: calc(16px * var(--u)); --t-small: calc(14px * var(--u)); }
+#preorder .po-wrap { width: 100%; display: grid; gap: clamp(28px, 5vw, 72px); }
+#preorder .sec-head { margin: 0; }
+#preorder h2 { font-size: clamp(44px, 13vw, 124px) !important; line-height: .94; letter-spacing: -.03em; }
+/* closing chapter: the title hangs down the right edge */
+@media (min-width: 900px) {
+  #preorder .po-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+  #preorder .sec-head { grid-column: 1 / -1; }
+  #preorder h2 { grid-column: 3; grid-row: 2; writing-mode: vertical-rl; font-size: min(12vh, 9vw, 128px) !important; white-space: nowrap; }
+}
+.po-kao { margin-bottom: clamp(24px, 4vh, 44px); outline: 1px solid var(--line); }
 .po-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0 0 28px; }
-.po-amt { font-size: clamp(40px, calc(3vw + 12px), 128px); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.po-amt { font-size: clamp(40px, calc(3vw + 12px), 128px); font-weight: 300; letter-spacing: -.03em; line-height: 1; }
 .po-amt-note { font-size: var(--t-small); color: var(--fg2); }
 .po-offer { min-width: 0; }
 .po-incl { min-width: 0; }
 .po-incl h3 { font-size: var(--t-small); font-weight: 600; color: var(--fg2); margin: 0 0 8px; letter-spacing: 0; }
 .po-incl ul { list-style: none; padding: 0; border-top: 1px solid var(--line); }
-.po-incl li { padding: 16px 0; border-bottom: 1px solid var(--line); font-size: var(--t-body); font-weight: 500; letter-spacing: -.01em; }
+.po-incl li { padding: 16px 0; border-bottom: 1px solid var(--line); font-size: var(--t-body); font-weight: 400; }
 .po-fine { font-size: var(--t-small); line-height: 1.5; color: var(--fg2); margin: 12px 0 0; max-width: 70ch; }
 .po-mine { margin-top: 28px; }
 .po-mine:empty { display: none; }
@@ -23,7 +31,7 @@
 .po-mine-ref { font-size: clamp(20px, 2vw, 28px); font-weight: 700; letter-spacing: .06em; margin: 2px 0 0; overflow-wrap: anywhere; }
 
 /* ---- buttons and links (primary uses ink on accent, never white) ---- */
-.po-btn { font: inherit; font-size: var(--t-body); font-weight: 600; min-height: 48px; padding: 12px 28px; border: 0; border-radius: var(--r-pill); max-width: 100%; background: var(--accent); color: var(--on-accent, #1d1d1d); cursor: pointer; transition: transform .25s var(--ease), filter .25s var(--ease), opacity .25s var(--ease); }
+.po-btn { font: inherit; font-size: var(--t-body); font-weight: 500; min-height: 48px; padding: 12px 28px; border: 0; border-radius: var(--r-pill); max-width: 100%; background: var(--accent); color: var(--on-accent, #1d1d1d); cursor: pointer; transition: transform .25s var(--ease), filter .25s var(--ease), opacity .25s var(--ease); }
 .po-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .po-btn:active { transform: scale(.97); }
 .po-btn:disabled { opacity: .6; cursor: default; transform: none; filter: none; }

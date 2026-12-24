@@ -1,6 +1,8 @@
 // "Alive on your keys": a bunch of keys you can grab and swing, with Blip reacting. All SVG, no video.
 import './film.css';
 import { step, mood } from './film-swing.js';
+import { mountKao } from '../lib/kao.js';
+import { secHead } from '../lib/ui.js';
 
 const SAYS = {
   awake: 'Blip is watching you.',
@@ -23,31 +25,28 @@ const KEY_NICKEL = `<g class="k k-r">
   <path class="k-cut" d="M-1 70V132"/>
   <circle class="k-cut" cy="16" r="24"/>
 </g>`;
-const eye = (x) => `
-  <g transform="translate(${x} 0)">
-    <g class="e-open"><g class="e-lid"><ellipse rx="25" ry="33" fill="#f5f5f5"/><circle class="e-pupil" r="10" fill="#0b0b0b"/></g></g>
-    <path class="e-happy" d="M-24 8q24-30 48 0"/>
-    <path class="e-shut" d="M-23 4q23 14 46 0"/>
-    <path class="e-dizzy" d="M0 0a5 5 0 0 1 10 0a11 11 0 0 1-22 0a17 17 0 0 1 34 0a23 23 0 0 1-46 0"/>
-  </g>`;
+const FACE = { awake: 'idle', held: 'wow', happy: 'happy', dizzy: 'dizzy', asleep: 'sleepy' }; // swing mood -> Kao mood
+const SCREEN = { x: -170, y: 175, w: 340, h: 170 }; // Blip's screen inside the fob, in viewBox units
 
-// a moment on your keys: [colour, face paths, title, text]
+// a moment on your keys: [Kao mood, title, text]
 const MOMENTS = [
-  ['M26 24v10M70 24v10M40 42q8 8 16 0', 'A message lands', 'Blip perks up and shows it, so your phone can stay in your pocket.'],
-  ['M20 30q7-10 14 0M62 30q7-10 14 0M40 40q8 10 16 0', 'Your song is on', 'See the track from Spotify or Apple Music at a glance.'],
-  ['M26 22v14M70 22v14M45 44a3 4 0 1 0 6 0a3 4 0 1 0-6 0', 'You grab your keys', 'Move it and Blip wakes up to say hello.'],
-  ['M20 30q7-8 14 0M62 30q7 8 14 0M38 40q10 12 20 0', 'You give it a tap', 'Blip bounces and grins right back at you.'],
+  ['alert', 'A message lands', 'Blip perks up and shows it, so your phone can stay in your pocket.'],
+  ['music', 'Your song is on', 'See the track from Spotify or Apple Music at a glance.'],
+  ['happy', 'You grab your keys', 'Move it and Blip wakes up to say hello.'],
+  ['petted', 'You give it a tap', 'Blip bounces and grins right back at you.'],
 ];
 
 export default function mount(el) {
   el.innerHTML = `
+    <div class="wrap">${secHead('03', 'On your keys')}</div>
     <div class="wrap film">
       <div class="film-copy">
-        <h2>Alive on your keys.</h2>
-        <p class="lead">Go on, grab it. Swing it around and see what Blip thinks.</p>
+        <h2 data-rv="up">Grab it. Give it a swing.</h2>
+        <p class="lead">CLASP knows when it moves. Drag the key ring around and see what Blip has to say.</p>
         <button type="button" class="film-go">Give it a swing</button>
         <p class="film-say" aria-live="polite">${SAYS.awake}</p>
       </div>
+      <div class="film-stage">
       <svg class="film-keys" viewBox="-300 0 600 600" role="img" aria-label="Clasp hanging on a key ring with two keys" data-mood="awake">
         <defs>
           <linearGradient id="fk-metal" x1="0" x2="1"><stop offset="0" stop-color="#8f8f8f"/><stop offset=".45" stop-color="#eaeaea"/><stop offset="1" stop-color="#797979"/></linearGradient>
@@ -61,26 +60,25 @@ export default function mount(el) {
         <g class="fob">
           <rect class="k-metal" x="-9" y="38" width="18" height="108" rx="9"/>
           <circle cx="0" cy="150" r="15" fill="none" stroke="url(#fk-metal)" stroke-width="8"/>
-          <rect x="-190" y="160" width="380" height="196" rx="58" fill="url(#fk-shell)"/>
-          <rect x="-170" y="180" width="340" height="156" rx="42" fill="#0b0b0b"/>
-          <g class="face" transform="translate(0 243)">
-            ${eye(-62)}${eye(62)}
-            <path class="m m-smile" d="M-18 46q18 18 36 0"/>
-            <circle class="m m-o" cy="54" r="10"/>
-            <path class="m m-wobble" d="M-24 54q8-10 16 0t16 0t16 0"/>
-          </g>
-          <g class="zzz" fill="#f5f5f5"><text x="104" y="232" font-size="24">z</text><text x="128" y="212" font-size="32">z</text></g>
+          <rect x="-188" y="157" width="376" height="206" rx="46" fill="url(#fk-shell)"/>
+          <rect x="${SCREEN.x - 4}" y="${SCREEN.y - 4}" width="${SCREEN.w + 8}" height="${SCREEN.h + 8}" rx="32" fill="#0b0706"/>
         </g>
       </svg>
+      <canvas class="film-kao" aria-hidden="true"></canvas>
+      </div>
     </div>
     <ul class="wrap moments">${MOMENTS.map(([face, title, text]) => `
-      <li><svg viewBox="0 0 96 60" aria-hidden="true"><path d="${face}"/></svg><h3>${title}</h3><p>${text}</p></li>`).join('')}
+      <li data-rv="up"><canvas class="kao" data-kao="${face}" aria-hidden="true"></canvas><h3>${title}</h3><p>${text}</p></li>`).join('')}
     </ul>`;
 
   const svg = el.querySelector('.film-keys');
   const say = el.querySelector('.film-say');
-  const lid = [...svg.querySelectorAll('.e-lid')];
-  const pupils = [...svg.querySelectorAll('.e-pupil')];
+  const screen = el.querySelector('.film-kao');
+  const kao = mountKao(screen, { width: 480 });
+  el.querySelectorAll('[data-kao]').forEach((c) => {
+    const k = mountKao(c, { mood: c.dataset.kao, live: false, width: 280 }), li = c.parentElement;
+    li.addEventListener('pointerenter', () => k.play(true)); li.addEventListener('pointerleave', () => k.play(false));
+  });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
   const fob = { x: 0, y: PY, a: 0, w: 0, rest: 0, k: 14, c: 0.8, node: svg.querySelector('.fob') };
@@ -90,9 +88,20 @@ export default function mount(el) {
     { x: 29.7, y: PY + 26.8, a: -0.68, w: 0, rest: -0.68, k: 27, c: 1.2, node: svg.querySelector('.k-r') },
   ];
   const s = { held: false, dizzy: 0, speed: 0, idle: 0 };
-  let ptr = null, shown = 'awake', raf = 0, last = 0, blink = 3, stirred = 0;
+  let ptr = null, shown = 'awake', raf = 0, last = 0, stirred = 0;
 
-  const draw = () => parts.forEach((p) => p.node.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${(p.a * 180) / Math.PI})`));
+  // the screen is a canvas laid over the SVG: k = CSS px per viewBox unit, ox/oy = where viewBox 0,0 lands in the stage
+  let k = 1, ox = 0, oy = 0;
+  const fit = () => {
+    const w = svg.clientWidth, h = svg.clientHeight;
+    k = Math.min(w, h) / 600; ox = w / 2; oy = (h - 600 * k) / 2;
+    screen.style.width = `${SCREEN.w * k}px`; screen.style.height = `${SCREEN.h * k}px`; screen.style.borderRadius = `${28 * k}px`;
+    draw();
+  };
+  const draw = () => {
+    parts.forEach((p) => p.node.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${(p.a * 180) / Math.PI})`));
+    screen.style.transform = `translate(${ox}px, ${oy + PY * k}px) rotate(${fob.a}rad) translate(${SCREEN.x * k}px, ${SCREEN.y * k}px)`;
+  };
   const kick = (w) => { fob.w += w; parts[1].w += w * 0.7; parts[2].w += w * 1.15; s.idle = 0; };
   // pointer position in viewBox units
   const local = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -111,14 +120,8 @@ export default function mount(el) {
     s.dizzy = Math.abs(fob.w) > 8 ? 1.8 : Math.max(0, s.dizzy - dt);
 
     const m = mood(s);
-    if (m !== shown) { shown = m; svg.dataset.mood = m; say.textContent = SAYS[m]; }
-    blink -= dt;
-    if (blink < -0.12) blink = 2 + Math.random() * 3;
-    lid.forEach((n) => n.classList.toggle('is-blink', blink < 0));
-    if (ptr) {
-      const x = Math.max(-1, Math.min(1, ptr.x / 260)), y = Math.max(-1, Math.min(1, (ptr.y - 320) / 220));
-      pupils.forEach((n) => n.setAttribute('transform', `translate(${x * 11} ${y * 16})`));
-    }
+    if (m !== shown) { shown = m; svg.dataset.mood = m; say.textContent = SAYS[m]; kao.setMood(FACE[m]); }
+    if (ptr) kao.look(ptr.x / 260, (ptr.y - 320) / 220);
     draw();
   }
 
@@ -144,7 +147,8 @@ export default function mount(el) {
   svg.addEventListener('pointercancel', drop);
   el.querySelector('.film-go').addEventListener('click', () => kick(reduce.matches ? 1 : 5));
 
-  draw();
+  new ResizeObserver(fit).observe(svg);
+  fit();
   new IntersectionObserver(([en]) => {
     if (en.isIntersecting && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); if (!reduce.matches) kick(2.5); }
     else if (!en.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; s.held = false; }

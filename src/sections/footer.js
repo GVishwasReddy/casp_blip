@@ -1,7 +1,7 @@
 import './footer.css';
 
 const COLUMNS = [
-  ['Product', [['Overview', '#pip'], ['Specifications', '#explode'], ['Colors', '#colors'], ['Pre-order', '#preorder']]],
+  ['Product', [['Blip', '#pip'], ['Now playing', '#music'], ['On your keys', '#film'], ['Specifications', '#explode'], ['Colors', '#colors'], ['Pre-order', '#preorder']]],
   ['Support', [['FAQ', '#faq'], ['Contact', 'mailto:legal@clasp.example']]],
   ['Legal', [['Privacy', '/legal/privacy.html'], ['Terms', '/legal/terms.html'], ['Shipping and returns', '/legal/shipping-returns.html']]],
 ];
@@ -9,6 +9,7 @@ const COLUMNS = [
 export default function mount(el) {
   el.innerHTML = `
     <div class="wrap footer__inner">
+      <p class="footer__line" data-rv="up">A small screen that hangs on your keys, and a character who is pleased to see you.</p>
       <nav class="footer__cols" aria-label="Footer">
         ${COLUMNS.map(([title, links]) => `
           <div>

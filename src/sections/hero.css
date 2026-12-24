@@ -1,61 +1,67 @@
-/* hero. Narrow (aspect < 1.2): 3D device owns the top 38svh, text sits below it.
-   Wide (aspect >= 1.2, same switch as scene/rig.js): text in the left ~54% of the viewport, device in the right 45%. */
-#hero{position:relative;min-height:100vh;min-height:100svh;display:flex;padding-top:max(38svh,calc(var(--nav-top) + var(--nav-h) + 16px));padding-bottom:calc(28px*var(--u) + env(safe-area-inset-bottom));background:none}
-.hero-inner{width:100%;max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
-.hero-text{display:flex;flex-direction:column;justify-content:center;gap:calc(20px*var(--u));min-width:0}
-/* font size derives from the text column width (cqi) so the longest line always fits, capped by height */
-.hero-h1{font-size:clamp(34px,5.6vw,calc(84px*var(--u)));line-height:1.02;letter-spacing:-.035em;max-width:11ch;text-wrap:balance}
-.hero-h1 em{font-style:normal;color:var(--line-strong)}
-/* backdrop: a body-level layer behind the 3D canvas, so the device sits on solid colour. Its shade contrasts with the device colorway. */
-#hero-bg{position:fixed;z-index:-1;top:0;left:0;right:0;height:calc(38svh + 76px);background:var(--stage,#E8E8E8);transition:background-color .5s var(--ease);pointer-events:none}
-#hero-bg[data-way=cream]{--stage:var(--stage-alt)}
-.hero-ways{display:flex;justify-content:center;gap:8px;order:-1;margin-bottom:12px}
-.hero-ways button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);font:500 14px/1 var(--font);cursor:pointer}
-.hero-ways i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--line-strong)}
-.hero-ways button[aria-pressed=true]{border-color:var(--fg);background:var(--fg);color:var(--bg);box-shadow:0 0 0 1px var(--line-strong)}
-.hero-low{display:flex;flex-direction:column;align-items:flex-start;gap:calc(14px*var(--u))}
-.hero-fact{font-size:clamp(15px,4.2vw,calc(19px*var(--u)));line-height:1.45;color:var(--fg2);max-width:34ch}
-.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px calc(24px*var(--u));width:100%}
-.hero-actions{gap:12px}
-.hero-price{font-size:var(--fs-small);color:var(--fg2)}
-.hero-in{animation:hero-in 800ms var(--ease) both;animation-delay:calc(var(--d,0) * 90ms + 200ms)}
+/* Hero. Wide (aspect >= 1.2, same switch as scene/rig.js): copy top left, device right of centre in front of the giant
+   wordmark, chapters bottom left, Blip close-up bottom right. Narrow: device in the top 38svh, copy below it. */
+#hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:none;padding:max(38svh,calc(var(--nav-top) + var(--nav-h) + 16px)) var(--gut) calc(28px*var(--u) + env(safe-area-inset-bottom))}
+
+#hero-bg{--hs:0;position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none;opacity:calc(1 - var(--hs))}
+.hero-disc{position:absolute;left:60%;top:45%;width:min(38vw,64vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 34%,var(--disc),var(--disc-2) 74%);transform:translate(-50%,calc(-50% + var(--hs)*-12vh));transition:filter .5s var(--ease)}
+[data-theme=dark] #hero-bg[data-way=cream] .hero-disc{filter:brightness(.42)}
+[data-theme=light] #hero-bg[data-way=cream] .hero-disc{filter:brightness(.6)}
+.hero-word{position:absolute;left:50%;top:69%;font-size:min(31.5vw,48vh);font-weight:600;line-height:.8;letter-spacing:.01em;white-space:nowrap;transform:translate(-50%,calc(-50% + var(--hs)*16vh)) scale(calc(1 + var(--hs)*.12));background:linear-gradient(var(--word) 25%,var(--word-2) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.hero-h1{font-size:clamp(30px,8.6vw,46px);margin-bottom:18px}
+.mask{display:block;overflow:hidden}
+.mask>span{display:block;animation:mask-up 1.05s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d)*90ms + 150ms)}
+body:has(#loader) .mask>span{animation-play-state:paused}
+@keyframes mask-up{from{transform:translateY(110%)}}
+.hero-fact{font-size:clamp(15px,1.1vw,calc(18px*var(--u)));line-height:1.6;color:var(--fg2);max-width:46ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.hero-price{margin-top:14px;font-size:var(--fs-small);color:var(--fg2)}
+.hero-in{animation:hero-in 900ms var(--ease) both;animation-delay:calc(var(--d,0)*90ms + 200ms)}
 @keyframes hero-in{from{opacity:0;transform:translateY(18px)}}
 
-@media (min-width:600px) and (max-aspect-ratio:11/10){.hero-low{max-width:calc(520px*var(--u))}}
+.hero-ways{display:flex;justify-content:center;gap:18px;order:-1;margin-bottom:14px}
+.hero-ways button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;color:var(--fg2);font:400 14px/1 var(--font);cursor:pointer}
+.hero-ways i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--line-strong)}
+.hero-ways button[aria-pressed=true]{color:var(--fg)}
+.hero-ways button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--fg)}
 
-@media (min-aspect-ratio:6/5){
-  /* the stage is the right half, full height; rig.js centres the device inside it */
-  #hero-bg{left:50%;height:100vh;height:100svh}
-  .hero-inner{position:relative}
-  .hero-ways{position:absolute;right:0;bottom:0;margin:0}
-  #hero{padding-top:calc(var(--nav-top) + var(--nav-h) + clamp(12px,8svh,calc(72px*var(--u))));padding-bottom:calc(clamp(16px,4svh,40px)*var(--u) + env(safe-area-inset-bottom))}
-  /* right edge = 54vw minus the left margin of the centred container */
-  .hero-text{width:min(100%,calc(54vw - max(var(--gut),(100vw - var(--max))/2)));gap:calc(24px*var(--u))}
-  .hero-low{max-width:calc(460px*var(--u));gap:calc(18px*var(--u))}
-  .hero-fact{font-size:clamp(15px,1.5vw,calc(19px*var(--u)))}
+.hero-foot{display:grid;gap:32px;margin-top:40px}
+.hero-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+.hero-chips a{color:var(--fg2);text-decoration:none;font-size:calc(13px*var(--u));transition:color .3s}
+.hero-chips b{display:block;margin-bottom:6px;font-size:clamp(28px,3vw,calc(46px*var(--u)));font-weight:300;line-height:1;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.hero-chips a:hover{color:var(--fg)}
+.hero-chips a:hover b{transform:translateY(-3px)}
+.hero-peek{display:block;width:100%;padding:0;border:0;background:none;color:var(--fg2);font:300 13px/1.45 var(--font);text-align:left;cursor:pointer}
+.hero-peek .kao{outline:1px solid color-mix(in srgb,var(--fg) 20%,transparent);outline-offset:-1px;box-shadow:0 30px 60px -30px #000;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.hero-peek:hover .kao{transform:translateY(-5px)}
+.hero-peek span{display:block;margin-top:10px}
+
+@media (max-aspect-ratio:119/100){
+  #hero-bg{position:absolute;height:calc(38svh + 60px)}
+  .hero-disc{left:50%;top:54%;width:min(70vw,32svh)}
+  .hero-word{top:37%;font-size:31.5vw}
 }
+@media (min-aspect-ratio:6/5){
+  #hero{padding-top:calc(var(--nav-top) + var(--nav-h) + clamp(12px,3.4vh,40px))}
+  .hero-top{max-width:33vw}
+  .hero-h1{font-size:clamp(26px,3.05vw,calc(50px*var(--u)))}
+  .hero-ways{position:absolute;right:var(--gut);top:calc(var(--nav-top) + var(--nav-h) + clamp(12px,3.4vh,40px));flex-direction:column;gap:0;margin:0}
+  .hero-foot{margin-top:auto;padding-top:24px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .hero-chips{width:min(calc(520px*var(--u)),44vw);grid-template-columns:repeat(4,auto);justify-content:space-between}
+  .hero-peek{width:clamp(180px,19vw,calc(290px*var(--u)))}
+}
+@media (min-aspect-ratio:6/5) and (max-height:820px){.hero-price{display:none}} /* repeated in the pre-order chapter */
 /* landscape phones: keep it all in one screen */
 @media (min-aspect-ratio:6/5) and (max-height:520px){
-  #hero{padding-top:calc(var(--nav-top) + var(--nav-h) + 10px);padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-  .hero-text{gap:10px}
-  .hero-h1{font-size:28px}
-  .hero-low{gap:8px;max-width:none}
+  .hero-top{max-width:54vw}
+  .hero-h1{font-size:24px;margin-bottom:8px}
   .hero-fact{font-size:14px;line-height:1.35}
-  .hero-price,.hero-ways{display:none}
+  .hero-actions{margin-top:12px}
+  .hero-price,.hero-ways,.hero-foot{display:none}
 }
 
-/* no-WebGL fallback: flat device */
-.hero-device{display:none;width:min(calc(300px*var(--u)),68vw);aspect-ratio:.62;padding:14px;border-radius:44px;background:var(--surface-2);border:1px solid var(--line);box-shadow:0 40px 80px -40px rgba(0,0,0,.3)}
-.hero-screen{width:100%;height:100%;border-radius:32px;background:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.hero-eyes{display:flex;gap:28px}
-.hero-eyes span{width:18px;height:24px;border-radius:50%;background:var(--bg)}
-.hero-mouth{width:46px;height:22px;border:4px solid var(--bg);border-top:0;border-radius:0 0 40px 40px}
-body.no-3d .hero-device{display:block;position:absolute;right:var(--gut);top:50%;translate:0 -50%;max-height:70svh}
-@media (max-aspect-ratio:119/100){body.no-3d .hero-device{top:calc(var(--nav-top) + var(--nav-h) + 12px);right:auto;left:50%;translate:-50% 0;width:min(150px,36vw);max-height:calc(38svh - var(--nav-h) - 24px)}}
-
-/* stacked: the device stays put at the top, so the copy slides over it as a solid sheet instead of mixing with it */
-@media (max-aspect-ratio:119/100){
-  .hero-inner{align-content:start} /* else the swatch row stretches into tall ovals */
-  #hero-bg{position:absolute} /* scrolls with the device */
-  .hero-text{margin:0 calc(-1*var(--gut));padding:8px var(--gut) 0;background:var(--bg)}
-}
+/* no-WebGL fallback: a flat device */
+.hero-device{display:none;padding:14px;border-radius:26px;background:#1c1c1c;border:1px solid #3a3a3a;width:min(34vw,460px)}
+.hero-device .kao{border-radius:14px}
+body.no-3d .hero-device{display:block;position:absolute;left:60%;top:40%;translate:-50% -50%}
+@media (max-aspect-ratio:119/100){body.no-3d .hero-device{left:50%;top:25svh;width:min(260px,60vw)}}

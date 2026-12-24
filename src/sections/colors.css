@@ -1,45 +1,20 @@
-/* Colors. Wide (aspect >= 1.2): copy in the left half, device on the right 45%.
-   Narrow: device parked in the top 38svh, copy starts below it.
-   --tint is set on :root by colors.js when a colourway is chosen. */
-@property --tint {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #2a2a2a;
-}
-:root { transition: --tint .6s var(--ease); }
-
-/* the device side takes a shade that contrasts with the chosen colorway (same pairs as the hero stage) */
-@property --stage { syntax: '<color>'; inherits: true; initial-value: #DADADA; }
-html #colors { transition: --stage .6s var(--ease);
-  --light: linear-gradient(var(--stage), var(--stage)); }
-html #colors[data-way=cream] { --stage: var(--stage-alt); }
-
-#colors {
-  --t-body: clamp(17px, calc(13px + .3vw), 26px);
-  --t-small: clamp(14px, calc(11px + .2vw), 20px);
-  --sx: clamp(0px, calc((100vw - var(--max)) / 2 - var(--gut)), 8vw);
-}
-#colors h2 { font-size: min(128px, max(var(--fs-h2), 3vw)); }
-
-.colors-wrap { display: flex; margin: 0; max-width: none; padding-top: calc(38svh + 16px); }
-.colors-copy { width: 100%; max-width: 70ch; display: grid; gap: clamp(24px, 3vw, 48px); font-size: var(--t-body); }
-
+/* Colors. Wide (aspect >= 1.2): copy in the left 46% of the wrap, device on the right in front of a lit disc.
+   Narrow: device parked in the top 38svh, copy starts below it. */
+html #colors { --light: radial-gradient(circle at 73.5% 50%, var(--disc) 0, var(--disc-2) min(21vw, 38vh), transparent calc(min(21vw, 38vh) + 1px)); }
+#colors::before { transition: filter .6s var(--ease); }
+[data-theme=dark] #colors[data-way=cream]::before { filter: brightness(.45); }
+#colors { --t-small: calc(15px * var(--u)); }
+.colors-wrap { padding-top: calc(38svh + 16px); }
+.colors-copy h2 { margin-bottom: clamp(28px, 4vw, 56px); }
 @media (min-aspect-ratio: 6/5) {
   #colors { min-height: 100svh; display: grid; align-content: center; }
-  html #colors { --light: linear-gradient(90deg, transparent 50%, var(--stage) 50%); }
-  .colors-wrap { padding-top: 0; margin-left: var(--sx); }
-  .colors-copy { width: min(100%, calc(50vw - var(--sx) - var(--gut))); }
+  .colors-wrap { width: 100%; padding-top: 0; }
+  .colors-copy { width: 46%; }
 }
-
 /* stacked: the copy is a solid sheet so it slides over the fixed device instead of mixing with it */
 @media not all and (min-aspect-ratio: 6/5) {
-  #colors { padding-bottom: 0; }
-  .colors-copy { margin: 0 calc(-1 * var(--gut)); padding: 8px var(--gut) var(--section-pad); max-width: none; width: auto; flex: 1; background: var(--bg); }
-}
-
-.colors-eyebrow {
-  font-size: var(--t-small); font-weight: 600; color: var(--fg2);
-  letter-spacing: .02em; text-transform: uppercase;
+  html #colors { --light: radial-gradient(circle at 50% 21svh, var(--disc) 0, var(--disc-2) 15svh, transparent calc(15svh + 1px)); padding-bottom: 0; padding-top: 0; }
+  .colors-copy { margin: 0 calc(-1 * var(--gut)); padding: 24px var(--gut) var(--section-pad); background: var(--bg); }
 }
 
 .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 320px; }
@@ -60,8 +35,8 @@ html #colors[data-way=cream] { --stage: var(--stage-alt); }
   box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 0 3px var(--bg), 0 0 0 6px var(--fg);
 }
 .swatch-label { font-size: var(--t-small); font-weight: 500; transition: color .3s var(--ease); }
-.swatch[aria-checked="true"] .swatch-label { color: var(--fg); font-weight: 600; }
+.swatch[aria-checked="true"] .swatch-label { color: var(--fg); }
 
 @media (prefers-reduced-motion: reduce) {
-  :root, html #colors, .swatch, .swatch-dot, .swatch-label { transition: none; }
+  #colors::before, .swatch, .swatch-dot, .swatch-label { transition: none; }
 }
