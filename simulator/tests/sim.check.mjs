@@ -1,0 +1,70 @@
+// Uses the simulator the way a person would (real mouse), checks Dot's answers, and saves pictures of its screen.
+// node tests/sim.check.mjs <folder holding node_modules/playwright> <output folder> [first of three free ports, 5191]
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+const [,, pw, out, first = 5191] = process.argv, root = fileURLToPath(new URL('..', import.meta.url));
+const { chromium } = createRequire(pw + '/package.json')('playwright');
+const browser = await chromium.launch({ channel: 'msedge' });
+const PIC = await (async () => { const p = await browser.newPage(); const b = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 640; c.height = 480; const x = c.getContext('2d'); [['rgb(230,30,40)', 80, 0], ['rgb(20,160,80)', 320, 0], ['rgb(30,60,200)', 80, 240], ['rgb(250,210,20)', 320, 240]].forEach(([f, a, b]) => { x.fillStyle = f; x.fillRect(a, b, 240, 240); }); return c.toDataURL().split(',')[1]; }); await p.close(); return Buffer.from(b, 'base64'); })();
+let fails = 0; const shots = [];
+async function run(port, steps, size = { width: 1440, height: 900 }) {
+  const exe = spawn(root + 'build/clasp-dot-sim.exe', [String(port)]);
+  const said = await new Promise((r) => exe.stdout.once('data', r)); if (/busy/.test(said)) throw Error(String(said));
+  const p = await browser.newPage({ viewport: size }); const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && errs.push(m.text()));
+  await p.goto('http://localhost:' + port); await p.waitForTimeout(5200); // past the power-on animation
+  const t = {
+    p, S: () => p.evaluate(() => S), w: (ms) => p.waitForTimeout(ms), click: (id) => p.click('#' + id),
+    ok: (name, v) => { if (!v) fails++; console.log((v ? 'ok    ' : 'FAIL  ') + name); },
+    is: async (name, f, ms = 2500) => { try { await p.waitForFunction(f, null, { timeout: ms, polling: 20 }); t.ok(name, true); } catch { t.ok(name + '  got ' + JSON.stringify({ ...(await t.S()), log: 0 }), false); } },
+    shot: async (name) => shots.push([name, await p.evaluate(() => document.getElementById('c').toDataURL())]),
+    page: (name) => p.screenshot({ path: `${out}/${name}.png` }),
+  };
+  await steps(t); t.ok('no page errors ' + errs.join('; '), !errs.length);
+  await p.close(); exe.kill();
+}
+await Promise.all([
+  run(+first, async (t) => { // motion with a real mouse
+    const b = await t.p.locator('#c').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, m = t.p.mouse;
+    await t.shot('idle'); await t.click('pwr'); await t.is('shuts down', () => !S.power && !S.on); await t.w(400); await t.page('sim-off');
+    await t.click('pwr'); await t.is('starting up', () => S.boot); const t0 = Date.now();
+    for (const ms of [250, 700, 850, 1050, 1450, 1620, 1720, 1950, 2200, 2550, 2880, 3150]) { await t.w(Math.max(0, ms - (Date.now() - t0))); await t.shot('power on ' + ms); }
+    await t.is('then the face', () => !S.boot && S.mood === 'idle'); await t.w(1500);
+    await m.move(x, y); await m.down(); const s0 = Date.now(); for (let i = 0; i < 14; i++) { await m.move(x + (i % 2 ? 120 : -120), y); await t.w(Math.max(0, (i + 1) * 110 - (Date.now() - s0))); } // by the clock, so a slow PC shakes just as fast
+    await m.up(); await t.is('mouse shake makes it dizzy', () => S.mood === 'dizzy'); await t.w(900); await t.shot('dizzy'); await t.page('sim-dizzy'); await t.w(4500);
+    await m.click(x, y); await t.w(180); await m.click(x, y); await t.is('two knocks pet it', () => S.mood === 'petted'); await t.w(1600); await t.shot('petted');
+    await t.is('sleepy before sleep', () => S.mood === 'sleepy', 12000); await t.w(900); await t.shot('sleepy');
+    await t.is('falls asleep', () => !S.on && S.asleep, 6000);
+    await m.down(); await m.move(x, y - 90, { steps: 12 }); await t.is('picked up by mouse, wakes', () => S.on && S.mood === 'happy'); await m.up(); await t.w(1300); await t.shot('happy');
+    await t.click('press'); await t.w(500); await t.is('clock', () => S.view === 'clock'); await t.shot('clock');
+    await t.click('press'); await t.w(500); await t.shot('no music'); await t.click('press'); await t.is('back to the face', () => S.view === 'face');
+    await t.click('hold'); await t.is('hold: do not disturb', () => S.dnd && S.mood === 'cool'); await t.w(1500); await t.shot('do not disturb');
+  }),
+  run(+first + 1, async (t) => { // phone
+    const note = async (app, who, txt) => { await t.p.selectOption('#app', app); await t.p.fill('#who', who); await t.p.fill('#txt', txt); await t.click('nf .w'); };
+    await note('WhatsApp', 'Mom', 'are you home? dinner is getting cold and your cousins are here'); await t.is('buzzes', () => S.motor); await t.is('alert', () => S.mood === 'alert'); await t.w(1000); await t.shot('alert'); await t.w(1300); await t.shot('long message');
+    await note('Missed call', 'Dad', ''); await t.is('missed call is sad', () => S.mood === 'sad'); await t.w(1200); await t.shot('missed call'); await t.w(1000); await t.shot('2 waiting');
+    await t.p.fill('#fav', 'Asha'); await t.p.locator('#fav').blur(); await note('Messages', 'Asha', 'miss you! 😊 | see you at 7'); await t.is('favourite gets hearts', () => S.mood === 'hearts'); await t.w(1200); await t.shot('favourite'); await t.w(1200); await t.shot('emoji and |'); for (const a of ['Gmail', 'Calendar', 'Instagram']) { await note(a, 'Asha K', 'see you at 7'); await t.w(1100); await t.shot(a + ' first'); await t.w(900); await t.shot(a); }
+    await t.click('press'); await t.is('press dismisses', () => S.unread === 5); await t.click('hold'); await t.is('hold clears all', () => S.unread === 0);
+    await t.click('play'); await t.is('grooves', () => S.mood === 'music'); await t.w(1500); await t.shot('song starts'); await t.click('press'); await t.w(400); await t.click('press'); await t.w(4200); await t.shot('music'); await t.page('sim-music'); await t.w(1500); await t.shot('music, 1.5 s later');
+    await t.click('press'); await t.is('press pauses the phone', () => !playing); await t.w(300); await t.shot('paused'); await t.click('press'); await t.is('and plays', () => playing);
+    await t.click('tap'); await t.is('double tap: next song', () => ti === 1); await t.w(4200); await t.shot('next song');
+    await t.p.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: PIC }); await t.w(4200); await t.shot('own cover');
+    const near = await t.p.evaluate(() => { const d = document.getElementById('c').getContext('2d').getImageData(0, 0, 240, 240).data, seen = new Set(); for (let y = 75; y < 165; y++) for (let x = 75; x < 165; x++) if (Math.hypot(x - 119.5, y - 119.5) < 40) { const i = (y * 240 + x) * 4; for (const [n, c] of Object.entries({ red: [230, 30, 40], green: [20, 160, 80], blue: [30, 60, 200], yellow: [250, 210, 20] })) if (c.every((v, k) => Math.abs(v - d[i + k]) < 9)) seen.add(n); } return [...seen]; });
+    t.ok('own cover keeps its exact colours: ' + near, near.length === 4); await t.w(200); await t.click('hold'); await t.is('hold: previous song', () => ti === 0);
+    await t.click('ble'); await t.is('left behind', () => S.mood === 'sad' && S.motor); await t.w(1500); await t.shot('left behind'); await t.click('ble'); await t.is('found again', () => S.mood === 'wink'); await t.w(1200); await t.shot('found again');
+    await t.click('find'); await t.is('find my CLASP', () => S.finding); await t.w(1500); await t.shot('find'); await t.click('press'); await t.is('press stops it', () => !S.finding);
+  }),
+  run(+first + 2, async (t) => { // power, bad wire, phone-sized page
+    await t.page('sim-phone'); await t.click('chg'); await t.is('charging', () => S.mood === 'charge'); await t.w(1200); await t.shot('charging'); await t.click('chg');
+    await t.p.locator('#lvl').fill('10'); await t.is('low battery is sleepy', () => S.pct < 20 && S.mood === 'sleepy', 25000); await t.click('tap'); await t.w(6000); await t.shot('low battery');
+    await t.click('bad'); let n = 0; for (; n < 5; n++) { await t.click('nf .w'); await t.w(1300); }
+    await t.click('bad'); await t.w(1200); const s = await t.S(); console.log(`      bad wire: ${s.unread}/5 arrived, ${s.retries} sent again, ${s.bad} damaged, ${s.dropped} given up`); t.ok('no more than 5 shown, at least 4 arrive', s.unread <= 5 && s.unread >= 4);
+  }, { width: 390, height: 844 }),
+]);
+const sheet = await browser.newPage({ viewport: { width: 1260, height: 1650 } });
+await sheet.setContent('<body style="margin:0;background:#222;color:#fff;font:13px sans-serif;display:flex;flex-wrap:wrap">' + shots.map(([n, d]) => `<div style="width:210px;text-align:center;padding:4px 0"><img src="${d}" width="200" style="border-radius:50%;background:#000"><br>${n}</div>`).join(''));
+await sheet.screenshot({ path: out + '/sim-sheet.png', fullPage: true }); await browser.close();
+console.log(fails ? fails + ' failed' : 'all good'); process.exit(fails ? 1 : 0);

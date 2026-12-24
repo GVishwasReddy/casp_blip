@@ -8,13 +8,16 @@ Standing rules live in `RULES.md`; this file holds the current state, the decisi
 This file is public. Never put keys, passwords, hosts, email addresses or hardware internals in it.
 
 ## What this is
-CLASP is a small round color screen that hangs on keys or a bag. The character on it is **Dot**, and the full product name is "CLASP Dot". This repo is the launch website (Vite, vanilla JS, three.js, no framework) with pre-order reservations. Firmware, the phone app and payments do not exist yet. Pre-order price Rs 4,999 incl. GST, reservation only, no payment taken, no ship date. All specs are estimates.
+CLASP is a small round color screen that hangs on keys or a bag. The character on it is **Dot**, and the full product name is "CLASP Dot". `website/` is the launch site (Vite, vanilla JS, three.js, no framework) with pre-order reservations. `simulator/` is Dot's behaviour in C++ and a PC simulator for it. Firmware for the real device, the phone app and payments do not exist yet. Pre-order price Rs 4,999 incl. GST, reservation only, no payment taken, no ship date. All specs are estimates.
+
+**Paths and commands in this file are inside `website/`** unless they start with `simulator/`; run `npm` there.
 
 ## Current state
 - **Round device, called Dot:** the device and its screen are circles everywhere, and the character formerly called Blip is now Dot. Older files in `docs/` still show the rectangular Blip version.
 - **Look:** dark page adapted from ThreeUI's "Kage" landing page (MIT, credited in `THIRD_PARTY.md`), in neutral greys only; Dot's coral screen is the one colour. Dark is the default theme, light is the toggle. Shared page grammar is in `src/styles/night.css`; reveals, rail and cursor ring are in `src/lib/chrome.js`.
 - **Dot's face:** Kao, ported 1:1 from the approved concept into `src/lib/kao.js`. Six moods are from the concept (idle, happy, alert, sleepy, dizzy, petted); seven more were written in the same style (wink, hearts, cool, music, wow, sad, charge). The 3D screen, the key-ring demo, the expression tiles and the pre-order chapter all use it.
 - **Sections, in page order:** hero, pip (Dot's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, faq, preorder (drawer: account, your CLASP, review, payment placeholder).
+- **Simulator:** `simulator/core/` decides what Dot does and draws (faces, notifications with the app's icon, a spinning record with controls, clock, sleep and wake, the site's enter animation at power on). `simulator/sim/` fakes the device and the phone. Build and test with `simulator/build.ps1 -Test -Run`; it is Windows only, the logic tests also run in CI.
 - **Backends:** `src/lib/api.js` is the only data layer. It supports **Supabase**, **Firebase** and a localStorage **mock**, chosen once at load by `VITE_BACKEND` (empty: Supabase if keys are set, else Firebase, else mock). Only one is active per build and nothing syncs orders between them.
   - Supabase: Google, password and email link; schema and migrations in `supabase/`; keys only in the untracked `.env.local`.
   - Firebase project `clasp-preorders`: Email/Password and Google sign-in on, Firestore in `asia-south1`, rules in `firestore.rules` (including the city-to-pincode table, generated from `CITIES` in `api.js` by `tools/sync-rules-cities.mjs`). Hosting is used for previews only.
@@ -54,16 +57,16 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Supabase SMTP (the built-in mailer is rate limited) and email verification in Firebase before launch.
 - Legal pages in `public/legal/` are drafts awaiting counsel.
 - Nothing syncs orders between Firebase and Supabase. Firebase Cloud Functions need a paid plan, so a scheduled copy script is the cheap start.
-- Firmware, phone app, hardware prototype, ship dates, warranty and returns: not started.
+- Firmware on the real device (the behaviour exists in `simulator/`), phone app, hardware prototype, ship dates, warranty and returns: not started.
 
-<!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `6d5b503 Merge pull request #2 from GVishwasReddy/auto-deploy-preview` on `main` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
+<!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->
+Generated on top of commit `1a3da1a Fix the layout when the window is resized, at every size` on `main` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin` (github.com/meghmavani/CLASP): ahead 7, behind 0 as of the last fetch
-- `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
+- `parent` (github.com/GVishwasReddy/casp_blip): ahead 1, behind 0 as of the last fetch
 
 **Last 10 commits**
+- `1a3da1a` 2026-12-24 Fix the layout when the window is resized, at every size
 - `6d5b503` 2026-12-24 Merge pull request #2 from GVishwasReddy/auto-deploy-preview
 - `fda27c2` 2026-12-24 Auto-deploy the Firebase preview on every push to main; previews last 30 days
 - `c693164` 2026-12-24 README: new screenshots of the round CLASP Dot, text matches the site
@@ -73,15 +76,14 @@ Generated on top of commit `6d5b503 Merge pull request #2 from GVishwasReddy/aut
 - `abe8c42` 2026-12-21 Blip is now Kao, on a dark page built from the Kage layout
 - `aa970de` 2026-12-12 context: fix the staleness check so it ignores the commit line
 - `4326b3e` 2026-12-12 context: fix the staleness check so it ignores the commit line
-- `76a0d71` 2026-12-12 context: sort listed files so the check is stable on Linux CI
 
-**Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
+**Page sections** (in `website/index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 
-**Section modules** (`src/sections/`): colors, explode, faq, film, film-swing, footer, hero, music, nav, pip, preorder
+**Section modules** (`website/src/sections/`): colors, explode, faq, film, film-swing, footer, hero, music, nav, pip, preorder
 
 **Runtime dependencies:** @supabase/supabase-js, firebase, three
 
-**npm scripts**
+**npm scripts** (run in `website/`)
 - `npm run dev`: `vite --port 5173`
 - `npm run build`: `vite build`
 - `npm run preview`: `vite preview --port 4173`
@@ -94,9 +96,9 @@ Generated on top of commit `6d5b503 Merge pull request #2 from GVishwasReddy/aut
 - `npm run context`: `node tools/update-context.mjs`
 - `npm run prepare`: `node tools/install-hooks.mjs`
 
-**Test files** (`tests/`): auth.check.mjs, firebase.check.mjs, qa.mjs, rig.check.mjs, rules.check.mjs, swing.check.mjs
+**Test files** (`website/tests/`): auth.check.mjs, firebase.check.mjs, qa.mjs, rig.check.mjs, rules.check.mjs, swing.check.mjs
 
-**CI runs:** `npm ci`, `node tests/auth.check.mjs`, `node tests/rig.check.mjs`, `node tests/swing.check.mjs`, `node tools/sync-rules-cities.mjs --check`, `node tools/update-context.mjs --check`, `npx vite build`
+**CI runs:** `npm ci`, `node tests/auth.check.mjs`, `node tests/rig.check.mjs`, `node tests/swing.check.mjs`, `node tools/sync-rules-cities.mjs --check`, `node tools/update-context.mjs --check`, `npx vite build`, `g++ -std=c++17 -O1 -g -Wall -fsanitize=address,undefined simulator/tests/test_core.cpp simulator/core/*.cpp -o test_core && ./test_core`
 
-**Environment variables** (names only, see `.env.example`): `VITE_BACKEND`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_EMULATOR_HOST`
+**Environment variables** (names only, see `website/.env.example`): `VITE_BACKEND`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_EMULATOR_HOST`
 <!-- END AUTO -->

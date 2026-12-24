@@ -6,11 +6,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 
-const root = new URL('../', import.meta.url);
-const read = (p) => readFileSync(new URL(p, root), 'utf8').replace(/\r\n/g, '\n');
+const root = new URL('../', import.meta.url), top = new URL('../../', import.meta.url); // website/, and the repo that holds it
+const read = (p, from = root) => readFileSync(new URL(p, from), 'utf8').replace(/\r\n/g, '\n');
 const git = (...args) => { try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 
-const BEGIN = '<!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->';
+const BEGIN = '<!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->';
 const END = '<!-- END AUTO -->';
 
 // Commit facts describe the last commit, not the working tree, so the block stays stable between commits.
@@ -33,7 +33,7 @@ const sections = [...read('index.html').matchAll(/<section id="([a-z-]+)"/g)].ma
 const sectionFiles = readdirSync(new URL('src/sections/', root)).filter((f) => f.endsWith('.js')).map((f) => f.replace('.js', '')).sort(); // sorted: Linux does not list files alphabetically
 const tests = readdirSync(new URL('tests/', root)).filter((f) => /\.(m?js)$/.test(f) && !f.startsWith('_')).sort();
 const envNames = [...read('.env.example').matchAll(/^([A-Z_]+)=/gm)].map((m) => m[1]);
-const ci = existsSync(new URL('.github/workflows/ci.yml', root)) ? [...read('.github/workflows/ci.yml').matchAll(/- run: (.+)/g)].map((m) => m[1]) : [];
+const ci = existsSync(new URL('.github/workflows/ci.yml', top)) ? [...read('.github/workflows/ci.yml', top).matchAll(/- run: (.+)/g)].map((m) => m[1]) : [];
 
 const block = [
   BEGIN,
@@ -45,25 +45,25 @@ const block = [
   '**Last 10 commits**',
   ...recent,
   '',
-  '**Page sections** (in `index.html`): ' + sections.map((s) => `\`${s}\``).join(', '),
+  '**Page sections** (in `website/index.html`): ' + sections.map((s) => `\`${s}\``).join(', '),
   '',
-  '**Section modules** (`src/sections/`): ' + sectionFiles.join(', '),
+  '**Section modules** (`website/src/sections/`): ' + sectionFiles.join(', '),
   '',
   '**Runtime dependencies:** ' + deps.join(', '),
   '',
-  '**npm scripts**',
+  '**npm scripts** (run in `website/`)',
   ...scripts,
   '',
-  '**Test files** (`tests/`): ' + tests.join(', '),
+  '**Test files** (`website/tests/`): ' + tests.join(', '),
   '',
   '**CI runs:** ' + (ci.map((c) => `\`${c}\``).join(', ') || 'nothing'),
   '',
-  '**Environment variables** (names only, see `.env.example`): ' + envNames.map((n) => `\`${n}\``).join(', '),
+  '**Environment variables** (names only, see `website/.env.example`): ' + envNames.map((n) => `\`${n}\``).join(', '),
   END,
 ].join('\n');
 
-const FILE = new URL('CONTEXT.md', root);
-const current = read('CONTEXT.md');
+const FILE = new URL('CONTEXT.md', top);
+const current = read('CONTEXT.md', top);
 const a = current.indexOf(BEGIN), b = current.indexOf(END);
 if (a < 0 || b < 0) { console.error('AUTO markers not found in CONTEXT.md'); process.exit(1); }
 const next = current.slice(0, a) + block + current.slice(b + END.length);

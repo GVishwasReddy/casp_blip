@@ -8,12 +8,16 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: website/package-lock.json
       - run: npm ci
       - run: node tests/auth.check.mjs
       - run: node tests/rig.check.mjs
@@ -28,6 +32,9 @@ jobs:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'GVishwasReddy/casp_blip'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
     concurrency:
       group: firebase-preview
       cancel-in-progress: false
@@ -35,6 +42,7 @@ jobs:
       HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
       - if: env.HAS_KEY != 'true'
+        working-directory: .
         run: echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set, so the preview was not updated."
       - if: env.HAS_KEY == 'true'
         uses: actions/checkout@v7
@@ -43,6 +51,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: website/package-lock.json
       - if: env.HAS_KEY == 'true'
         run: npm ci
       - if: env.HAS_KEY == 'true'
@@ -55,3 +64,8 @@ jobs:
           (umask 077; printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS")
           unset FIREBASE_SERVICE_ACCOUNT
           npm run deploy:preview
+  simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: g++ -std=c++17 -O1 -g -Wall -fsanitize=address,undefined simulator/tests/test_core.cpp simulator/core/*.cpp -o test_core && ./test_core

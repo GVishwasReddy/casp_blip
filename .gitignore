@@ -1,8 +1,8 @@
 node_modules/
 dist/
-videos/out/
-videos/node_modules/
-tests/shots/
+website/videos/out/
+website/videos/node_modules/
+website/tests/shots/
 .claude/
 .impeccable/
 .DS_Store
@@ -11,5 +11,6 @@ tests/shots/
 !.env.example
 .firebase/
 .videos-git-backup/
-tools/walk/out/
+website/tools/walk/out/
 !.env.preview
+/test_core

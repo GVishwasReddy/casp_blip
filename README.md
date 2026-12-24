@@ -4,7 +4,7 @@
 
 CLASP Dot is a small round color screen that hangs on your keys or your bag. A character called **Dot** lives on that screen. It wakes up when you pick your things up, shows phone notifications and the song that's playing, and dozes off when you leave them still.
 
-![CLASP: a connected display for your key ring](docs/screenshots/hero.png)
+![CLASP: a connected display for your key ring](website/docs/screenshots/hero.png)
 
 > **Status: in development.** CLASP is not shipping yet. All specifications are estimates and may change. The pre-order flow takes reservations only: no payment is taken, and no ship date is set.
 
@@ -20,7 +20,7 @@ Keys and bags are the things you carry every time you leave home. CLASP gives th
 - **About a week per charge** (estimated), charged over USB-C.
 - **Small and light.** About 48 mm across and about 30 g (both estimated).
 
-![Alive on your keys: a key ring you can swing, with Dot reacting](docs/screenshots/film.png)
+![Alive on your keys: a key ring you can swing, with Dot reacting](website/docs/screenshots/film.png)
 
 ## Meet Dot
 
@@ -41,9 +41,9 @@ Dot has twelve expressions, each tied to a moment in your day:
 | Missed you | A call goes unanswered |
 | Charging | You plug in USB-C |
 
-![Dot's twelve expressions on the website](docs/screenshots/dot.png)
+![Dot's twelve expressions on the website](website/docs/screenshots/dot.png)
 
-![Now playing: the current track on the screen](docs/screenshots/music.png)
+![Now playing: the current track on the screen](website/docs/screenshots/music.png)
 
 ## Specifications
 
@@ -58,7 +58,7 @@ All figures are estimates and may change before shipping.
 | Size | About 48 mm across |
 | Weight | About 30 g |
 
-![Specifications](docs/screenshots/specs.png)
+![Specifications](website/docs/screenshots/specs.png)
 
 ## Colors and price
 
@@ -66,15 +66,15 @@ CLASP comes in **Black** and **White**.
 
 **Pre-order price: Rs 4,999, including GST.** The price may change before launch. Accessories are still to be confirmed.
 
-![Choosing a color](docs/screenshots/colors.png)
+![Choosing a color](website/docs/screenshots/colors.png)
 
 ## Pre-order
 
 Reserving takes a minute: **Account** (email and password, Google, or an email link where the backend supports it), then **Your CLASP** (color, quantity, shipping city and a matching pincode), **Review**, and a **Payment** step. The payment step is a placeholder. Nothing is charged. Reservations only.
 
 <p>
-  <img src="docs/screenshots/preorder.png" alt="The pre-order drawer" width="68%">
-  <img src="docs/screenshots/mobile-hero.png" alt="The site on a phone" width="28%">
+  <img src="website/docs/screenshots/preorder.png" alt="The pre-order drawer" width="68%">
+  <img src="website/docs/screenshots/mobile-hero.png" alt="The site on a phone" width="28%">
 </p>
 
 ## Roadmap
@@ -82,7 +82,8 @@ Reserving takes a minute: **Account** (email and password, Google, or an email l
 - [x] Product concept, industrial design and the Dot character
 - [x] Launch website: interactive 3D device, Dot expressions, now-playing demo, pre-order reservations
 - [x] Real accounts and reservations (Supabase and Firebase, both set up)
-- [ ] Device firmware: Dot animations and the notification and media features
+- [x] Dot's behaviour in a PC simulator: faces, notifications, music, clock, sleep and wake ([`simulator/`](simulator/))
+- [ ] Device firmware: the same behaviour running on the device
 - [ ] CLASP phone app for iOS and Android: pairing, notification filters, music linking
 - [ ] Hardware prototype, battery-life testing and final specifications
 - [ ] Payments for pre-orders (Razorpay is the plan)
@@ -91,9 +92,25 @@ Reserving takes a minute: **Account** (email and password, Google, or an email l
 
 ---
 
+## What is in this repository
+
+| Folder | What it is |
+|---|---|
+| [`website/`](website/) | The CLASP launch site |
+| [`simulator/`](simulator/) | Dot's behaviour, running on a Windows PC with a pretend phone beside it |
+
+![Dot in the simulator, playing a song](simulator/docs/music.png)
+
+To try the simulator you need g++ (MinGW-w64). It opens at http://localhost:5190. More in [`simulator/README.md`](simulator/README.md).
+
+```powershell
+cd simulator
+.\build.ps1 -Test -Run
+```
+
 ## The website
 
-This repository is the CLASP launch site. Vanilla JS, Vite and three.js.
+Vanilla JS, Vite and three.js. Everything below is in `website/`.
 
 - A real-time 3D model of CLASP that you can drag. Dot's eyes follow your cursor, and you can tap or shake the device.
 - Twelve Dot expressions, a spinning-record now-playing demo with distinct Spotify and Apple Music players, and a key ring you can swing.
@@ -106,6 +123,7 @@ This repository is the CLASP launch site. Vanilla JS, Vite and three.js.
 Requires Node.js 18 or later.
 
 ```bash
+cd website
 npm install
 npm run dev        # http://localhost:5173
 npx vite build     # production build into dist/
@@ -122,7 +140,7 @@ Accounts and reservations go through one module, `src/lib/api.js`. It validates 
 | **Firebase** | Google, password | Firestore `orders/{uid}` with `firestore.rules` |
 | **Mock** | Password, in this browser only | localStorage. No server and no real security |
 
-Setup for each is in [`docs/BACKEND.md`](docs/BACKEND.md). Only one backend is active per build, and nothing syncs between them yet.
+Setup for each is in [`website/docs/BACKEND.md`](website/docs/BACKEND.md). Only one backend is active per build, and nothing syncs between them yet.
 
 ### Tests
 
@@ -136,7 +154,7 @@ node tests/qa.mjs           # smoke test: layout, themes, 3D scene, pre-order fl
 
 Always start the dev server with `VITE_BACKEND=mock` before running `tests/qa.mjs`. It signs up accounts and places reservations, and it refuses to run against a real backend.
 
-### Project layout
+### Website layout
 
 ```
 index.html                  Page shell, SEO metadata, loader

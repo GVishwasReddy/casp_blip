@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 try {
-  if (existsSync(new URL('../.git', import.meta.url))) {
-    execFileSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: new URL('../', import.meta.url), stdio: 'ignore' });
+  if (existsSync(new URL('../../.git', import.meta.url))) {
+    execFileSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: new URL('../../', import.meta.url), stdio: 'ignore' });
   }
 } catch { /* not a git checkout, or git missing: skip */ }
