@@ -36,7 +36,7 @@ class App {
   const Link& link() const { return link_; }
 
  private:
-  struct Note { char id[32], app[24], title[48], body[200]; };
+  struct Note { uint32_t id; char app[24], title[48], body[200]; };
   static constexpr int NOTES = 6, ART = 100; // ART: the cover is this many pixels wide and high
   static void onMsg(void* self, const Msg& m) { static_cast<App*>(self)->message(m); }
   void message(const Msg& m);

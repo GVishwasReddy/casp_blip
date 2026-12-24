@@ -67,6 +67,7 @@ static void notes() {
   r.radio.send("CFG", "favourite", "mom"); r.radio.send("NOTIF", "19", "WhatsApp", "Mom", "love | \\ you\nbye"); r.run(200); CHECK(r.app.mood() == HEARTS);
   r.sleep(); CHECK(!r.app.screenOn() && r.app.unread() == 1); r.nudge(); CHECK(r.app.showingNote()); // picked up: the latest one
   r.radio.send("NCLR", "19"); r.run(100); CHECK(r.app.unread() == 0 && !r.app.showingNote());
+  { const std::string id(90, 'k'), other = id + "2"; for (auto* k : {&id, &id, &other}) { r.radio.send("NOTIF", k->c_str(), "App", "Someone", "one\ntwo"); r.run(150); } CHECK(r.app.unread() == 2); r.radio.send("NCLR", id.c_str()); r.run(100); CHECK(r.app.unread() == 1); r.radio.send("NCLR", other.c_str()); r.run(100); CHECK(r.app.unread() == 0); }
   for (int i = 0; i < 9; i++) { char id[4]; snprintf(id, 4, "%d", i); r.radio.send("NOTIF", id, "App", "Someone", "hi"); r.run(150); }
   CHECK(r.app.unread() == 6); r.press(2300); CHECK(r.app.unread() == 0);
   r.press(2300); r.sleep(); r.radio.send("NOTIF", "30", "Mail", "Boss", "now"); r.run(200); CHECK(!r.app.screenOn() && r.app.unread() == 1 && !r.app.motor()); // do not disturb
@@ -105,6 +106,7 @@ static void leftBehind() {
   r.radio.send("BLE", "connected"); r.run(100); CHECK(r.app.mood() == WINK);
   r.radio.send("FIND", "start"); r.run(15000); CHECK(r.app.finding() && r.app.screenOn()); r.press(); CHECK(!r.app.finding() && !r.app.motor() && r.app.mood() != WOW);
   r.radio.send("FIND", "start"); r.run(500); r.press(2300); CHECK(!r.app.finding() && !r.app.dnd()); // a long press stops it too
+  { Rig h(1000, false); h.radio.send("FIND", "start"); h.run(300); h.press(2300); CHECK(!h.app.finding()); }
   Rig b(1000, false); b.radio.send("FIND", "start"); b.run(500); b.press(); CHECK(!b.app.finding() && !b.app.booting());
 }
 static void wire() {
@@ -135,7 +137,7 @@ static void garbage() { // random bytes and random well-formed junk must never c
   CHECK(true);
 }
 static void words() { // every face fits the round screen, and every character is in the fonts
-  Gfx g{fb}; CHECK(g.width(text14, "abc") > 0);
+  Gfx g{fb}; CHECK(g.width(text14, "abc") > 0); CHECK(g.width(text14, "a\nb") == g.width(text14, "a b"));
   for (int m = 0; m < MOODS; m++) for (int i = 0; i < 4 && FACES[m].faces[i]; i++) {
     int w = 0; const char* s = FACES[m].faces[i]; while (uint32_t cp = nextCp(s)) { auto* q = findGlyph(face19, cp); CHECK(q && findGlyph(face31, cp)); CHECK(q && !q->w == !q->h); if (q) w += q->adv; }
     if (w + 8 > chord(111, 19)) { printf("too wide: %s %s\n", FACES[m].name, FACES[m].faces[i]); fails++; }

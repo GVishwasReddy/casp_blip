@@ -67,6 +67,7 @@ struct Sim {
     app->tick(now); radio.tick(now);
     if (!artDone && radio.idle()) { // between other messages
       if (!music.empty() && radio.stats.dropped != musicLost) { std::string l; l.swap(music); input(l); return; } // the song never arrived: its cover must not go first
+      music.clear(); // it arrived
       if (artAt == 288 && radio.stats.dropped != artLost) artAt = 0; // nor may a cover start in the middle
       if (!artAt) artLost = radio.stats.dropped;
       const std::string at = std::to_string(artAt / 4 * 3 > 20000 ? 20000 : artAt / 4 * 3), piece = art.substr(artAt < art.size() ? artAt : art.size(), 288);

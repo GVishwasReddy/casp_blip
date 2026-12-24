@@ -1,4 +1,4 @@
-// Tiny 16-bit colour renderer for the 240x240 round screen. No heap, no floats, no platform calls.
+// Tiny 16-bit colour renderer for the round screen. No heap, no floats, no platform calls.
 #pragma once
 #include <stdint.h>
 constexpr int W = 240, H = 240;

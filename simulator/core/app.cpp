@@ -21,6 +21,7 @@ static int64_t num(const char* s) { bool neg = *s == '-'; if (neg) s++; int64_t 
 static char* put(char* o, int v, int pad = 0) { char t[12]; int n = 0; do t[n++] = char('0' + v % 10); while (v /= 10); while (n < pad) t[n++] = '0'; while (n) *o++ = t[--n]; *o = 0; return o; }
 static char* put(char* o, const char* s) { while (*s) *o++ = *s++; *o = 0; return o; }
 static bool is(const char* a, const char* b) { return !strcmp(a, b); }
+static uint32_t hashOf(const char* s) { uint32_t h = 2166136261u; while (*s) h = (h ^ uint8_t(*s++)) * 16777619u; return h; } // FNV-1a, so ids of any length fit
 static bool sameText(const char* a, const char* b) { for (;; a++, b++) { int x = *a | 32, y = *b | 32; if (!*a || !*b) return *a == *b; if (x != y) return false; } }
 static int clampi(int64_t v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : int(v); }
 
@@ -63,8 +64,8 @@ void App::press() {
   reactUntil_ = 0;
 }
 void App::hold() {
-  if (booting_) return;
   if (findUntil_) { stopFind(); return; }
+  if (booting_) return;
   PLAY(BUZZ_TICK);
   if (noteUntil_) { notes_ = 0; hideNote(); return; }
   if (view_ == SONG && song_[0]) { link_.send("MCMD", "prev"); return; }
@@ -92,7 +93,7 @@ void App::message(const Msg& m) {
     tz_ = clampi(num(m.field(1)), -900, 900); unixAt_ = now_; }
   else if (is(m.type, "NOTIF")) addNote(m);
   else if (is(m.type, "NCLR")) {
-    for (int i = 0; i < notes_; i++) if (is(note_[i].id, m.field(0))) { dropNote(i); if (!i) hideNote(); break; }
+    for (int i = 0; i < notes_; i++) if (note_[i].id == hashOf(m.field(0))) { dropNote(i); if (!i) hideNote(); break; }
   } else if (is(m.type, "MUSIC")) {
     char title[64], who[64]; copy(title, m.field(1)); copy(who, m.field(2)); // cut the same way as the ones we keep
     const bool start = is(m.field(0), "play") && (!playing_ || !is(song_, title));
@@ -127,7 +128,7 @@ void App::message(const Msg& m) {
 // piece says it is over. If something is missing we answer ART|first byte we need.
 static int sextet(char c) { return c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52 : c == '+' ? 62 : c == '/' ? 63 : -1; }
 void App::addArt(int from, const char* s) {
-  if (!from) artGot_ = artAsk_ = 0;
+  if (!from) artGot_ = 0;
   if (from != artGot_) { if (from > artGot_ && artAsk_ < 20) { artAsk_++; char b[12]; put(b, artGot_); link_.send("ART", b); } return; }
   for (const char* p = s; *p && *p != '='; p++) if (sextet(*p) < 0) return; // a damaged piece: the next one makes us ask for it again
   artAsk_ = 0;
@@ -139,11 +140,11 @@ void App::addArt(int from, const char* s) {
   }
 }
 void App::addNote(const Msg& m) {
-  for (int i = 0; i < notes_; i++) if (is(note_[i].id, m.field(0))) { dropNote(i); break; } // an update to one we have
+  for (int i = 0; i < notes_; i++) if (note_[i].id == hashOf(m.field(0))) { dropNote(i); break; } // an update to one we have
   if (notes_ == NOTES) notes_--;
   memmove(note_ + 1, note_, sizeof(Note) * notes_);
   Note& n = note_[0]; notes_++;
-  copy(n.id, m.field(0)); copy(n.app, m.field(1)); copy(n.title, m.field(2)); copy(n.body, m.field(3), 64);
+  n.id = hashOf(m.field(0)); copy(n.app, m.field(1)); copy(n.title, m.field(2)); copy(n.body, m.field(3), 64);
   if (dnd_ || findUntil_) return; // kept for later, silently
   const bool fav = fav_[0] && sameText(n.title, fav_), missed = sameText(n.app, "Missed call");
   wake(); showNote();

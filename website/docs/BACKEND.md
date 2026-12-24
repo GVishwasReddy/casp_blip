@@ -15,7 +15,7 @@ Leave `VITE_BACKEND` empty and it picks Supabase if its keys are set, otherwise 
 ## Connect it (once)
 1. Create a project at https://supabase.com (region: Mumbai).
 2. SQL Editor: paste `supabase/schema.sql` and run it. Database already set up from an older schema? Run the files in `supabase/migrations/` instead.
-3. Create `.env.local` in the project root (git ignores it), then restart `npm run dev`:
+3. Create `.env.local` in `website/` (git ignores it), then restart `npm run dev`:
    ```
    VITE_SUPABASE_URL=https://YOUR-REF.supabase.co
    VITE_SUPABASE_ANON_KEY=your anon / publishable key
