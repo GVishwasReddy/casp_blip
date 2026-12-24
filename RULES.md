@@ -23,6 +23,8 @@ Whenever the user gives a new standing condition or preference, append it here i
 - Layout: the 3D device never sits over or under another section; no repeated price or Pre-order blocks back to back.
 - Music: shows as a spinning record, and Spotify and Apple Music must look clearly different (shape and light/dark, not just the name).
 
+- Phone app (`app/`): Kotlin, one codebase for Android and iPhone, in the same design language as the site and device. It must work well on slab phones, and also on folds and flips (open, half-folded and cover screen).
+
 ## Working style
 - When the user says to use subagents, use them (split by file so they do not collide).
 - Check UI changes in the browser (1440x900 and a phone width) before calling them done.

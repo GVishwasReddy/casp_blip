@@ -8,7 +8,7 @@ Standing rules live in `RULES.md`; this file holds the current state, the decisi
 This file is public. Never put keys, passwords, hosts, email addresses or hardware internals in it.
 
 ## What this is
-CLASP is a small round color screen that hangs on keys or a bag. The character on it is **Dot**, and the full product name is "CLASP Dot". `website/` is the launch site (Vite, vanilla JS, three.js, no framework) with pre-order reservations. `simulator/` is Dot's behaviour in C++ and a PC simulator for it. Firmware for the real device, the phone app and payments do not exist yet. Pre-order price Rs 4,999 incl. GST, reservation only, no payment taken, no ship date. All specs are estimates.
+CLASP is a small round color screen that hangs on keys or a bag. The character on it is **Dot**, and the full product name is "CLASP Dot". `website/` is the launch site (Vite, vanilla JS, three.js, no framework) with pre-order reservations. `simulator/` is Dot's behaviour in C++ and a PC simulator for it. `app/` is the phone app for Android and iPhone (Kotlin, Compose Multiplatform). Firmware for the real device and payments do not exist yet. Pre-order price Rs 4,999 incl. GST, reservation only, no payment taken, no ship date. All specs are estimates.
 
 **Paths and commands in this file are inside `website/`** unless they start with `simulator/`; run `npm` there.
 
@@ -18,6 +18,7 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - **Dot's face:** Kao, ported 1:1 from the approved concept into `src/lib/kao.js`. Six moods are from the concept (idle, happy, alert, sleepy, dizzy, petted); seven more were written in the same style (wink, hearts, cool, music, wow, sad, charge). The 3D screen, the key-ring demo, the expression tiles and the pre-order chapter all use it.
 - **Sections, in page order:** hero, pip (Dot's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, faq, preorder (drawer: account, your CLASP, review, payment placeholder).
 - **Simulator:** `simulator/core/` decides what Dot does and draws (faces, notifications with the app's icon, a spinning record with controls, clock, sleep and wake, the site's enter animation at power on). `simulator/sim/` fakes the device and the phone. Build and test with `simulator/build.ps1 -Test -Run`; it is Windows only, the logic tests also run in CI.
+- **Phone app:** `app/`, first version. Connect, battery, faces, a face for each moment, music, messages, find my CLASP and settings, with a demo Dot inside. It speaks the simulator's messages and is tested against `simulator/core`. It adds `FACE` and `MOMENT`, which the device code does not act on yet, and its Bluetooth ids are placeholders (see `app/README.md`). Layouts for slab, open fold, half-folded and flip cover. Not yet run on a real phone.
 - **Backends:** `src/lib/api.js` is the only data layer. It supports **Supabase**, **Firebase** and a localStorage **mock**, chosen once at load by `VITE_BACKEND` (empty: Supabase if keys are set, else Firebase, else mock). Only one is active per build and nothing syncs orders between them.
   - Supabase: Google, password and email link; schema and migrations in `supabase/`; keys only in the untracked `.env.local`.
   - Firebase project `clasp-preorders`: Email/Password and Google sign-in on, Firestore in `asia-south1`, rules in `firestore.rules` (including the city-to-pincode table, generated from `CITIES` in `api.js` by `tools/sync-rules-cities.mjs`). Hosting is used for previews only.
@@ -57,15 +58,16 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Supabase SMTP (the built-in mailer is rate limited) and email verification in Firebase before launch.
 - Legal pages in `public/legal/` are drafts awaiting counsel.
 - Nothing syncs orders between Firebase and Supabase. Firebase Cloud Functions need a paid plan, so a scheduled copy script is the cheap start.
-- Firmware on the real device (the behaviour exists in `simulator/`), phone app, hardware prototype, ship dates, warranty and returns: not started.
+- Firmware on the real device (the behaviour exists in `simulator/`), hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `4c08009 Website in website/, and Dot's PC simulator in simulator/` on `main` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `a5ab88c Simulator: fixes for long ids, covers on a bad connection and Find my CLASP` on `phone-app` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `parent` (github.com/GVishwasReddy/casp_blip): ahead 2, behind 0 as of the last fetch
+- `origin`: no `phone-app` branch known locally (run `git fetch origin`)
 
 **Last 10 commits**
+- `a5ab88c` 2026-12-24 Simulator: fixes for long ids, covers on a bad connection and Find my CLASP
 - `4c08009` 2026-12-24 Website in website/, and Dot's PC simulator in simulator/
 - `1a3da1a` 2026-12-24 Fix the layout when the window is resized, at every size
 - `6d5b503` 2026-12-24 Merge pull request #2 from GVishwasReddy/auto-deploy-preview
@@ -75,7 +77,6 @@ Generated on top of commit `4c08009 Website in website/, and Dot's PC simulator 
 - `5e684e1` 2026-12-24 Merge pull request #1 from GVishwasReddy/kao-kage
 - `0e45d8d` 2026-12-21 context check: ignore the remote lines on branches and pull requests too
 - `abe8c42` 2026-12-21 Blip is now Kao, on a dark page built from the Kage layout
-- `aa970de` 2026-12-12 context: fix the staleness check so it ignores the commit line
 
 **Page sections** (in `website/index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 
