@@ -37,7 +37,7 @@ The project is `clasp-preorders` (linked in `.firebaserc`). It has Email/Passwor
 3. Auth settings live in `firebase.json` (`auth.providers`). To change the Google sign-in contact email, use a temporary config file that is not committed.
 4. Test against the local emulators (needs Java 21): `npm run emulators`, or run `npm run test:firebase` for the rules tests and an end-to-end run of `api.js` on Firebase.
 
-Firebase Hosting serves previews of the built site: `npm run deploy:preview` publishes a temporary preview URL that expires after 7 days. It is always built in mock mode (`.env.preview`), so it never touches real accounts or orders. The main address stays unpublished until you decide to deploy.
+Firebase Hosting serves previews of the built site: `npm run deploy:preview` publishes a temporary preview URL that expires after 30 days. It is always built in mock mode (`.env.preview`), so it never touches real accounts or orders. The main address stays unpublished until you decide to deploy.
 
 ## Using both
 Today each visitor's account and reservation lives in whichever backend the build was configured for. To have orders land in both, a sync is needed, for example a Supabase Edge Function that receives each Firestore reservation. Firebase Cloud Functions need a paid plan, so a scheduled script that copies from Firestore into Supabase is the cheaper start. Neither exists yet.

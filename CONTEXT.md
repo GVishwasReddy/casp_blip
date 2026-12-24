@@ -18,7 +18,8 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - **Backends:** `src/lib/api.js` is the only data layer. It supports **Supabase**, **Firebase** and a localStorage **mock**, chosen once at load by `VITE_BACKEND` (empty: Supabase if keys are set, else Firebase, else mock). Only one is active per build and nothing syncs orders between them.
   - Supabase: Google, password and email link; schema and migrations in `supabase/`; keys only in the untracked `.env.local`.
   - Firebase project `clasp-preorders`: Email/Password and Google sign-in on, Firestore in `asia-south1`, rules in `firestore.rules` (including the city-to-pincode table, generated from `CITIES` in `api.js` by `tools/sync-rules-cities.mjs`). Hosting is used for previews only.
-- **Preview:** `npm run deploy:preview` builds in mock mode (`.env.preview`) and publishes a 7-day channel. The most recent preview was instead built by hand against Supabase, so it writes real accounts and orders. Check the channel before assuming which one is live: `npx firebase hosting:channel:list --project clasp-preorders`.
+- **Preview:** `npm run deploy:preview` builds in mock mode (`.env.preview`) and publishes a 30-day channel. The earlier preview built by hand against Supabase has expired. To see what is up: `npx firebase hosting:channel:list --project clasp-preorders`.
+- **Auto-deploy:** in `GVishwasReddy/casp_blip`, each push to `main` that passes CI runs `npm run deploy:preview` (the `deploy-preview` job in `ci.yml`), which renews the 30-day channel in mock mode; the link stays the same while the channel exists. It uses the `FIREBASE_SERVICE_ACCOUNT` repository secret (set 2026-12-24, Hosting access only) and skips with a warning if that is missing. It never deploys the main address or the Firestore rules.
 - **Main address:** not deployed (returns 404). Do not deploy it without being told.
 - **Repos:** `origin` is `meghmavani/CLASP`, `parent` is `GVishwasReddy/casp_blip`. Push `main` to both, never force.
 
@@ -54,13 +55,13 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Firmware, phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `d7481fb Round display, and Blip is now Dot` on `main` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `c693164 README: new screenshots of the round CLASP Dot, text matches the site` on `auto-deploy-preview` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin` (github.com/meghmavani/CLASP): ahead 4, behind 0 as of the last fetch
-- `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
+- `origin`: no `auto-deploy-preview` branch known locally (run `git fetch origin`)
 
 **Last 10 commits**
+- `c693164` 2026-12-24 README: new screenshots of the round CLASP Dot, text matches the site
 - `d7481fb` 2026-12-24 Round display, and Blip is now Dot
 - `5e684e1` 2026-12-24 Merge pull request #1 from GVishwasReddy/kao-kage
 - `0e45d8d` 2026-12-21 context check: ignore the remote lines on branches and pull requests too
@@ -70,7 +71,6 @@ Generated on top of commit `d7481fb Round display, and Blip is now Dot` on `main
 - `76a0d71` 2026-12-12 context: sort listed files so the check is stable on Linux CI
 - `3fd4e7a` 2026-12-12 Add CONTEXT.md: hand-written state plus an auto-generated block refreshed on every commit; loaded through CLAUDE.md
 - `5f7d224` 2026-12-10 Firebase rules check city and pincode; time limit on backend calls; previews always mock
-- `3b2feca` 2026-12-10 Merge parent main: Supabase backend and monochrome redesign, keep Firebase as a second backend
 
 **Page sections** (in `index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 
@@ -86,7 +86,7 @@ Generated on top of commit `d7481fb Round display, and Blip is now Dot` on `main
 - `npm run emulators`: `firebase emulators:start --project demo-clasp`
 - `npm run test:firebase`: `firebase emulators:exec --project demo-clasp --only auth,firestore "node tests/rules.ch...`
 - `npm run deploy:rules`: `firebase deploy --only firestore:rules`
-- `npm run deploy:preview`: `vite build --mode preview && firebase hosting:channel:deploy preview --expires 7d`
+- `npm run deploy:preview`: `vite build --mode preview && firebase hosting:channel:deploy preview --expires 30d`
 - `npm run rules:cities`: `node tools/sync-rules-cities.mjs`
 - `npm run context`: `node tools/update-context.mjs`
 - `npm run prepare`: `node tools/install-hooks.mjs`
