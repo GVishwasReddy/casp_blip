@@ -1,8 +1,8 @@
-# CLASP
+# CLASP Dot
 
 **A connected display for your key ring.**
 
-CLASP is a small round color screen that hangs on your keys or your bag. A character called **Dot** lives on that screen. It wakes up when you pick your things up, shows phone notifications and the song that's playing, and dozes off when you leave them still.
+CLASP Dot is a small round color screen that hangs on your keys or your bag. A character called **Dot** lives on that screen. It wakes up when you pick your things up, shows phone notifications and the song that's playing, and dozes off when you leave them still.
 
 ![CLASP: a connected display for your key ring](docs/screenshots/hero.png)
 
@@ -41,7 +41,7 @@ Dot has twelve expressions, each tied to a moment in your day:
 | Missed you | A call goes unanswered |
 | Charging | You plug in USB-C |
 
-![Dot's twelve expressions on the website](docs/screenshots/blip.png)
+![Dot's twelve expressions on the website](docs/screenshots/dot.png)
 
 ![Now playing: the current track on the screen](docs/screenshots/music.png)
 
@@ -99,7 +99,7 @@ This repository is the CLASP launch site. Vanilla JS, Vite and three.js.
 - Twelve Dot expressions, a spinning-record now-playing demo with distinct Spotify and Apple Music players, and a key ring you can swing.
 - A color picker that recolors the 3D device, and a specifications section.
 - A pre-order drawer with a progress bar, "keep me signed in", and a receipt when you finish.
-- Light and dark themes, optional sound effects, and support for reduced motion and devices without WebGL.
+- Light and dark themes, and support for reduced motion and devices without WebGL.
 
 ### Run it
 
