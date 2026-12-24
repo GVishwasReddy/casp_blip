@@ -21,3 +21,37 @@ jobs:
       - run: node tools/sync-rules-cities.mjs --check
       - run: node tools/update-context.mjs --check
       - run: npx vite build
+
+  # Every push to main that passes the checks refreshes the Firebase preview channel (mock backend).
+  # It never touches the main address. Needs the FIREBASE_SERVICE_ACCOUNT repository secret.
+  deploy-preview:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'GVishwasReddy/casp_blip'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: firebase-preview
+      cancel-in-progress: false
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - if: env.HAS_KEY != 'true'
+        run: echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set, so the preview was not updated."
+      - if: env.HAS_KEY == 'true'
+        uses: actions/checkout@v7
+      - if: env.HAS_KEY == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - if: env.HAS_KEY == 'true'
+        run: npm ci
+      - if: env.HAS_KEY == 'true'
+        name: Build and deploy the preview channel
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077; printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          unset FIREBASE_SERVICE_ACCOUNT
+          npm run deploy:preview
