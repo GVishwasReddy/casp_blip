@@ -15,6 +15,7 @@ Android needs `local.properties` with `sdk.dir=<your Android SDK>`.
 | `shared/.../ui` | Everything on screen. `Kao.kt` is the only place a face is drawn |
 | `androidApp`, `iosApp` | The thin shells. Android's also reads notifications and music, if allowed |
 | `tools/make_fonts.py` | Makes the small fonts from the simulator's; run it after changing `simulator/core/faces.h` (and copy the change to `Mood.kt`) |
+| `tools/device/render.mjs` | Makes the pictures of the device from the website's 3D model and light; run it after the model changes, and copy the numbers it prints to `Device.kt` |
 | `tools/dotcore` | Dot's real C++ code as a small program, to test the app against |
 
 ## Checks

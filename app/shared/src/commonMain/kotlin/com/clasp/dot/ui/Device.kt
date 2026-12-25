@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -12,12 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -30,18 +31,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.min
 import com.clasp.dot.device.DotState
+import com.clasp.dot.res.*
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import kotlin.math.abs
 
-// The device, in units of its own radius: ring on top, tab, round body, round screen.
-private const val HEIGHT = 2.72f // ring top to body bottom
-private const val SCREEN = .80f
+// The device is the website's model in the website's light, as pictures made by tools/device/render.mjs, which also prints these.
+// Dot's face is drawn live between the device and the reflections in its glass. Parts of the picture's width and height:
+private const val ASPECT = .7279f
+private const val LEFT = .0787f; private const val RIGHT = .8712f; private const val TOP = .3337f; private const val BOTTOM = .9378f // the screen: an oval, as the device is turned a little
+private const val GLASS = 1.05f // the glass reaches a little past it
 
 /** The CLASP hanging from its ring. Drag to swing it (hard enough and Dot gets dizzy), tap the screen to pet Dot. */
 @Composable fun Clasp(state: DotState, height: Dp, modifier: Modifier = Modifier, onPet: () -> Unit = {}, onShake: () -> Unit = {}) {
-    val r = height / HEIGHT; val angle = remember { Animatable(0f) }; val scope = rememberCoroutineScope(); val look = remember { Look() }
+    val angle = remember { Animatable(0f) }; val scope = rememberCoroutineScope(); val look = remember { Look() }
     val white = state.options.white; val shake by rememberUpdatedState(onShake); val pet by rememberUpdatedState(onPet)
-    Box(modifier.size(r * 2.1f, height).graphicsLayer { rotationZ = angle.value; transformOrigin = TransformOrigin(.5f, .1f) }
+    Box(modifier.size(height * ASPECT, height).graphicsLayer { rotationZ = angle.value; transformOrigin = TransformOrigin(.5f, .03f) }
         .pointerInput(Unit) {
             var turns = 0; var way = 0f
             fun drop() { look.active = false; scope.launch { angle.animateTo(0f, spring(.18f, Spring.StiffnessLow)) } }
@@ -52,29 +57,20 @@ private const val SCREEN = .80f
                 if (abs(d.x) > 6 && d.x * way <= 0) { if (way != 0f && ++turns == 4) { turns = 0; shake() }; way = d.x }
             }
         }) {
-        Canvas(Modifier.fillMaxSize()) { drawClasp(white) }
-        KaoScreen(state.mood, Modifier.align(Alignment.BottomCenter).padding(bottom = r * (1 - SCREEN)).size(r * 2 * SCREEN)
+        Image(painterResource(if (white) Res.drawable.device_white else Res.drawable.device_black), null, Modifier.fillMaxSize())
+        val across = height * (BOTTOM - TOP); val wide = height * ASPECT * (RIGHT - LEFT)
+        KaoScreen(state.mood, Modifier.offset(height * ASPECT * LEFT - (across - wide) / 2, height * TOP).size(across).graphicsLayer { scaleX = wide / across }
             .pointerInput(Unit) { detectTapGestures { pet() } }.semantics { onClick("Pet Dot") { pet(); true } }, state.sub, look = look)
+        val glass = painterResource(Res.drawable.device_glass)
+        Canvas(Modifier.fillMaxSize()) {
+            val half = Size(size.width * (RIGHT - LEFT), size.height * (BOTTOM - TOP)) * (GLASS / 2); val mid = Offset(size.width * (LEFT + RIGHT) / 2, size.height * (TOP + BOTTOM) / 2)
+            clipPath(Path().apply { addOval(Rect(mid.x - half.width, mid.y - half.height, mid.x + half.width, mid.y + half.height)) }) {
+                drawIntoCanvas { it.saveLayer(Rect(Offset.Zero, size), Paint().apply { blendMode = BlendMode.Screen }) } // light on top of light
+                with(glass) { draw(size) }
+                drawIntoCanvas { it.restore() }
+            }
+        }
     }
-}
-
-private fun DrawScope.drawClasp(white: Boolean) {
-    val r = size.height / HEIGHT; val cx = size.width / 2; val cy = size.height - r
-    fun grey(v: Int) = Color(v, v, v)
-    val hi = if (white) grey(0xFA) else grey(0x4A); val mid = if (white) grey(0xDC) else grey(0x26); val lo = if (white) grey(0xA8) else grey(0x12)
-    val metal = Brush.linearGradient(listOf(grey(0xF4), grey(0x8A), grey(0xD8), grey(0x6A)), Offset(cx - r * .3f, 0f), Offset(cx + r * .3f, r * .6f))
-    // tab, then the ring through it
-    val tab = Size(r * .5f, r * .5f); val tl = Offset(cx - tab.width / 2, cy - r * 1.24f)
-    drawRoundRect(Brush.verticalGradient(listOf(mid, lo), tl.y, tl.y + tab.height), tl, tab, CornerRadius(r * .1f))
-    drawRoundRect(if (white) grey(0xFF) else grey(0x60), tl, tab, CornerRadius(r * .1f), Stroke(r * .014f))
-    drawRoundRect(if (white) grey(0x9A) else grey(0x05), Offset(cx - r * .09f, tl.y + r * .08f), Size(r * .18f, r * .09f), CornerRadius(r * .05f))
-    drawCircle(metal, r * .245f, Offset(cx, r * .285f), style = Stroke(r * .07f))
-    drawRoundRect(metal, Offset(cx - r * .03f, r * .46f), Size(r * .06f, r * .17f), CornerRadius(r * .03f)) // the link between them
-    // body, its lit edge, and the step down to the glass
-    drawCircle(Brush.radialGradient(0f to mid, .82f to mid, .93f to hi, 1f to lo, center = Offset(cx, cy), radius = r), r, Offset(cx, cy))
-    drawCircle(Brush.linearGradient(listOf(Color.White.copy(if (white) .9f else .34f), Color.Transparent, Color.White.copy(if (white) .5f else .12f)), Offset(cx - r * .7f, cy - r * .7f), Offset(cx + r * .7f, cy + r * .7f)), r * .985f, Offset(cx, cy), style = Stroke(r * .018f))
-    drawCircle(Brush.linearGradient(listOf(lo, hi), Offset(cx - r * .6f, cy - r * .6f), Offset(cx + r * .6f, cy + r * .6f)), r * (SCREEN + .035f), Offset(cx, cy))
-    drawCircle(ScreenBg, r * (SCREEN + .012f), Offset(cx, cy))
 }
 
 /** The page behind the device, as on the website: a pale disc and the name, giant, running off both edges. */
