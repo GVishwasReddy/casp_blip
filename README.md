@@ -84,7 +84,7 @@ Reserving takes a minute: **Account** (email and password, Google, or an email l
 - [x] Product concept, industrial design and the Dot character
 - [x] Launch website: interactive 3D device, Dot expressions, now-playing demo, pre-order reservations
 - [x] Real accounts and reservations (Supabase and Firebase, both set up)
-- [x] Dot's behaviour in a PC simulator: faces, notifications, music, clock, sleep and wake ([`simulator/`](simulator/))
+- [x] Dot's behaviour in a PC simulator: faces, notifications, music, clock, sleep and wake, focus time, a game, phone finder and friends ([`simulator/`](simulator/))
 - [ ] Device firmware: the same behaviour running on the device
 - [ ] CLASP phone app for iOS and Android: pairing, notification filters, music linking
 - [ ] Hardware prototype, battery-life testing and final specifications
@@ -102,6 +102,10 @@ Reserving takes a minute: **Account** (email and password, Google, or an email l
 | [`simulator/`](simulator/) | Dot's behaviour, running on a Windows PC with a pretend phone beside it |
 
 ![Dot in the simulator, playing a song](simulator/docs/music.png)
+
+New in the simulator: put Dot face down to focus, shake it for an answer, lean it to play catch, ring your phone from your keys, and let two Dots say hi. These are ideas being tried out, not promised features.
+
+![New things Dot can do](simulator/docs/features.png)
 
 To try the simulator you need g++ (MinGW-w64). It opens at http://localhost:5190. More in [`simulator/README.md`](simulator/README.md).
 

@@ -18,7 +18,7 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - **Dot's face:** Kao, ported 1:1 from the approved concept into `src/lib/kao.js`. Six moods are from the concept (idle, happy, alert, sleepy, dizzy, petted); seven more were written in the same style (wink, hearts, cool, music, wow, sad, charge). The 3D screen, the key-ring demo, the expression tiles and the pre-order chapter all use it.
 - **3D device:** `src/scene/clasp.glb`, built in Blender by `tools/device/build.py` (outside only, no internals) and lit by `src/scene/studio.js`. If it has not arrived 1 s after the scene starts, the device built in code (`src/scene/model.js`) shows first and is swapped out; if it fails, that one stays. Import it with `?url` so its name carries a content hash.
 - **Sections, in page order:** hero, pip (Dot's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, faq, preorder (drawer: account, your CLASP, review, payment placeholder).
-- **Simulator:** `simulator/core/` decides what Dot does and draws (faces, notifications with the app's icon, a spinning record with controls, clock, sleep and wake, the site's enter animation at power on). `simulator/sim/` fakes the device and the phone. Build and test with `simulator/build.ps1 -Test -Run`; it is Windows only, the logic tests also run in CI.
+- **Simulator:** `simulator/core/` decides what Dot does and draws (faces, notifications with the app's icon, a spinning record with controls, clock, sleep and wake, the site's enter animation at power on, focus time when it lies face down, a toys card with answers and a tilt game, ringing the phone, greeting other Dots, a friendship that survives a power off). The site does not promise these new ones yet. `simulator/sim/` fakes the device and the phone. Build and test with `simulator/build.ps1 -Test -Run`; it is Windows only, the logic tests also run in CI.
 - **Backends:** `src/lib/api.js` is the only data layer. It supports **Supabase**, **Firebase** and a localStorage **mock**, chosen once at load by `VITE_BACKEND` (empty: Supabase if keys are set, else Firebase, else mock). Only one is active per build and nothing syncs orders between them.
   - Supabase: Google, password and email link; schema and migrations in `supabase/`; keys only in the untracked `.env.local`.
   - Firebase project `clasp-preorders`: Email/Password and Google sign-in on, Firestore in `asia-south1`, rules in `firestore.rules` (including the city-to-pincode table, generated from `CITIES` in `api.js` by `tools/sync-rules-cities.mjs`). Hosting is used for previews only.
@@ -61,13 +61,14 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Firmware on the real device (the behaviour exists in `simulator/`), phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `41b4796 README: new headline, pictures of the new model, and how to rebuild it` on `main` (2026-12-25); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `d30bf9e Website: the device no longer disappears if its model arrives while the first one is still starting` on `main` (2026-12-25); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin` (github.com/meghmavani/CLASP): ahead 13, behind 0 as of the last fetch
-- `parent` (github.com/GVishwasReddy/casp_blip): ahead 2, behind 0 as of the last fetch
+- `origin` (github.com/meghmavani/CLASP): ahead 14, behind 0 as of the last fetch
+- `parent` (github.com/GVishwasReddy/casp_blip): ahead 3, behind 0 as of the last fetch
 
 **Last 10 commits**
+- `d30bf9e` 2026-12-25 Website: the device no longer disappears if its model arrives while the first one is still starting
 - `41b4796` 2026-12-25 README: new headline, pictures of the new model, and how to rebuild it
 - `cf6f708` 2026-12-25 Website: catchier headline, faster start on slow connections, safer model loading
 - `9698aa1` 2026-12-25 Website: realistic Blender device model with studio lighting, and its source files
@@ -77,7 +78,6 @@ Generated on top of commit `41b4796 README: new headline, pictures of the new mo
 - `6d5b503` 2026-12-24 Merge pull request #2 from GVishwasReddy/auto-deploy-preview
 - `fda27c2` 2026-12-24 Auto-deploy the Firebase preview on every push to main; previews last 30 days
 - `c693164` 2026-12-24 README: new screenshots of the round CLASP Dot, text matches the site
-- `d7481fb` 2026-12-24 Round display, and Blip is now Dot
 
 **Page sections** (in `website/index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 

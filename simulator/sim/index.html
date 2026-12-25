@@ -27,6 +27,8 @@ section{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 label{font-size:14px;color:var(--dim);display:flex;align-items:center;gap:8px}label.g{flex:1;min-width:150px}input[type=range]{flex:1;min-width:70px;accent-color:#ececec}input[type=checkbox]{accent-color:#ececec;width:17px;height:17px}
 input[type=text]{flex:1;min-width:120px}.mt{margin-top:10px}.val{color:var(--txt);min-width:48px;text-align:right}
 #log{font:12px/1.55 Consolas,monospace;height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--dim)}#log .o{color:var(--txt)}#log .x{color:#ffb454}
+#rings{margin-top:10px;padding:10px 12px;border-radius:8px;background:#ececec;color:#111}#rings button{margin-left:8px;background:#111;color:#fff}
+#dev.down .body{z-index:2;background:radial-gradient(circle at 60% 25%,#38383c,#1d1d1f 60%,#131314)}#dev.down #btn{right:auto;left:-13px;transform:scaleX(-1)}
 #cov{width:76px;height:76px;border-radius:6px;margin-right:6px}
 .off{display:none;position:fixed;left:50%;top:14px;translate:-50% 0;background:#ececec;color:#111;padding:9px 16px;border-radius:8px;z-index:9}.lost .off{display:block}
 @media(max-width:860px){main{display:block;height:auto}aside{border:0}.stage{gap:26px}}
@@ -34,16 +36,18 @@ input[type=text]{flex:1;min-width:120px}.mt{margin-top:10px}.val{color:var(--txt
 </style></head><body>
 <div class="off" role="alert">The simulator program is not running.</div>
 <main><div class="stage">
-<header><h1>CLASP Dot simulator</h1><span>Drag it, shake it, or double-click the screen</span></header>
+<header><h1>CLASP Dot simulator</h1><span>Drag it, shake it, or double-click the screen. Arrow keys tilt it</span></header>
 <div id="dev"><div class="ring"></div><div class="lug"></div><button id="btn" aria-label="Side button. Hold for two seconds for the long press"></button><div class="body"></div><canvas id="c" width="240" height="240" role="img" aria-label="Dot's screen"></canvas></div>
-<div><div class="row" style="justify-content:center;margin-bottom:14px"><button class="b w" id="pwr">Shut down</button><button class="b" id="pick">Pick up</button><button class="b" id="tap">Double-tap</button><button class="b" id="shake">Shake</button><button class="b" id="press">Press button</button><button class="b" id="hold">Hold button 2 s</button></div><div id="state"></div></div>
+<div><div class="row" style="justify-content:center;margin-bottom:14px"><button class="b w" id="pwr">Shut down</button><button class="b" id="pick">Pick up</button><button class="b" id="tap">Double-tap</button><button class="b" id="shake">Shake</button><button class="b" id="press">Press button</button><button class="b" id="hold">Hold button 2 s</button></div><div class="row" style="justify-content:center;margin-bottom:14px"><label style="width:260px">Tilt <input type="range" id="tilt" min="-30" max="30" value="0"></label><button class="b" id="flip" aria-pressed="false">Put it face down</button></div><div id="state"></div></div>
 </div><aside>
-<section><h2>Phone</h2><div class="row"><label><input type="checkbox" id="ble" checked> Phone in range</label><button class="b" id="find">Find my CLASP</button></div></section>
+<section><h2>Phone</h2><div class="row"><label><input type="checkbox" id="ble" checked> Phone in range</label><button class="b" id="find">Find my CLASP</button></div><div id="rings" role="status" hidden><b>Your phone is ringing.</b> Dot is looking for it. <button class="b w" id="gotit">Here it is</button></div>
+<div class="row mt"><label>A friend's CLASP comes near <input type="text" id="pal" value="Riya" maxlength="10" size="8"></label><button class="b" id="meet">Say hi</button></div></section>
 <section><h2>Notifications</h2><form id="nf" class="row"><select id="app" aria-label="App"><option>Messages<option>WhatsApp<option>Gmail<option>Calendar<option>Missed call<option>Instagram</select><input type="text" id="who" value="Mom" aria-label="From" maxlength="40"><input type="text" id="txt" value="are you home?" aria-label="Message" maxlength="200" style="flex-basis:100%"><button class="b w">Send</button><button class="b" type="button" id="ncl">Clear the last one on the phone</button></form>
 <label class="mt">Favourite person <input type="text" id="fav" placeholder="nobody yet" maxlength="30"></label></section>
 <section><h2>Music</h2><div class="row"><canvas id="cov" width="100" height="100" role="img" aria-label="Album cover"></canvas><div><div id="trk" class="val" style="text-align:left"></div><button class="b mt" id="pic">Use my own cover</button><input type="file" id="file" accept="image/*" hidden></div></div><div class="row mt"><button class="b" id="prev">Previous</button><button class="b w" id="play">Play</button><button class="b" id="next">Next</button></div></section>
 <section><h2>Battery and settings</h2><div class="row"><label class="g">Battery <input type="range" id="lvl" min="0" max="100" value="80"><span class="val" id="pct"></span></label><label><input type="checkbox" id="chg"> Charging</label></div>
-<div class="row mt"><label class="g">Brightness <input type="range" id="bri" min="5" max="100" value="55"></label><label class="g">Sleep after <input type="range" id="slp" min="4" max="60" value="10"><span class="val" id="slpv">10 s</span></label></div></section>
+<div class="row mt"><label class="g">Brightness <input type="range" id="bri" min="5" max="100" value="55"></label><label class="g">Sleep after <input type="range" id="slp" min="4" max="60" value="10"><span class="val" id="slpv">10 s</span></label></div>
+<div class="row mt"><label>Focus time, face down <select id="foc"><option value="25">25 min<option value="50">50 min<option value="1">1 min, to try it<option value="0">off</select></label><button class="b" id="forget">Make Dot forget you</button></div></section>
 <section><h2>Messages between Dot and the phone</h2><div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="bad"> Bad connection</label><span id="wire" style="font-size:13px;color:var(--dim)"></span></div><div id="log" tabindex="0"></div></section>
 </aside></main>
 <script>
@@ -81,14 +85,19 @@ const inRange = () => $('ble').checked, at = () => pos + (playing ? (performance
 function song(go = playing, p = at()) { pos = p; since = performance.now(); playing = go; if (inRange()) send('MUSIC', go ? 'play' : 'pause', TR[ti][0], TR[ti][1], Math.floor(p), TR[ti][2]); cover(false); $('play').textContent = go ? 'Pause' : 'Play'; }
 const skip = (d) => { ti = (ti + d + TR.length) % TR.length; song(true, 0); };
 const time = () => send('TIME', Math.floor(Date.now() / 1000), -new Date().getTimezoneOffset());
-function settings() { send('CFG', 'brightness', $('bri').value); send('CFG', 'timeout', $('slp').value); send('CFG', 'favourite', $('fav').value.trim()); }
+function settings() { send('CFG', 'brightness', $('bri').value); send('CFG', 'timeout', $('slp').value); send('CFG', 'favourite', $('fav').value.trim()); send('CFG', 'focus', $('foc').value); }
 async function hello() { if (!inRange()) return; send('BLE', 'connected'); time(); await wait(250); settings(); if (playing || pos) { await wait(250); song(); cover(true); } }
 $('play').onclick = () => song(!playing); $('next').onclick = () => skip(1); $('prev').onclick = () => skip(-1);
 $('nf').onsubmit = (e) => { e.preventDefault(); if (!inRange()) return; live.push(++nid); send('NOTIF', nid, $('app').value, $('who').value || 'Someone', $('txt').value); };
 $('ncl').onclick = () => { if (live.length) send('NCLR', live.pop()); };
-$('ble').onchange = () => { const on = inRange(); for (const e of document.querySelectorAll('#nf button,#find,#play,#next,#prev')) e.disabled = !on; if (on) hello(); else send('BLE', 'lost'); };
+$('ble').onchange = () => { const on = inRange(); for (const e of document.querySelectorAll('#nf button,#find,#meet,#play,#next,#prev')) e.disabled = !on; if (on) hello(); else { ringing(false); send('BLE', 'lost'); } };
 $('find').onclick = () => send('FIND', S.finding ? 'stop' : 'start');
-$('bri').onchange = $('fav').onchange = settings; $('slp').oninput = () => $('slpv').textContent = $('slp').value + ' s'; $('slp').onchange = settings;
+$('bri').onchange = $('fav').onchange = $('foc').onchange = settings; $('slp').oninput = () => $('slpv').textContent = $('slp').value + ' s'; $('slp').onchange = settings;
+/* ---- a friend, and finding the phone ---- */
+$('meet').onclick = () => { const n = $('pal').value.trim() || 'Someone'; send('PEER', 'dot-' + n.toLowerCase(), n); };
+let rung = false; const ringing = (on) => { rung = on; $('rings').hidden = !on; };
+$('gotit').onclick = () => { ringing(false); send('RING', 'stop'); };
+$('forget').onclick = () => { sent = null; put('m'); $('log').textContent = ''; batt(); hello(); };
 const batt = () => put(`v ${$('lvl').value} ${+$('chg').checked}`);
 $('lvl').oninput = $('chg').onchange = batt; $('bad').onchange = () => put('l ' + ($('bad').checked ? 30 : 0));
 const restart = () => { sent = null; put('r'); $('log').textContent = ''; batt(); hello(); };
@@ -107,14 +116,22 @@ dev.onpointermove = (e) => { if (!drag) return; if (Math.hypot(e.clientX - drag.
 dev.onpointerup = dev.onpointercancel = () => { if (drag && !drag.far) knock = 2; drag = null; D.tx = D.ty = 0; };
 $('pick').onclick = () => { script = (t) => t < 700 && [0, -90 * Math.sin(t / 700 * Math.PI)]; script.t = 0; };
 $('shake').onclick = () => { script = (t) => t < 1200 && [130 * Math.sin(t / 1000 * 2 * Math.PI * 4), 0]; script.t = 0; };
+/* ---- leaning it by hand, and putting it face down ---- */
+let lean = 0, turn = 0, faceDown = false; const keys = new Set();
+$('tilt').onpointerup = $('tilt').onblur = () => { $('tilt').value = 0; }; // it swings back when you let go
+addEventListener('keydown', (e) => { if (/^Arrow(Left|Right)$/.test(e.key) && !/^(INPUT|SELECT)$/.test(e.target.tagName)) { keys.add(e.key); e.preventDefault(); } });
+addEventListener('keyup', (e) => keys.delete(e.key)); addEventListener('blur', () => keys.clear());
+$('flip').onclick = () => { faceDown = !faceDown; $('flip').textContent = faceDown ? 'Pick it back up' : 'Put it face down'; $('flip').setAttribute('aria-pressed', faceDown); };
 $('tap').onclick = async () => { knock = 2; await wait(200); knock = 2; };
 function sample() { // 10 ms
   const h = .01; if (script) { const p = script(script.t += 10); if (p) [D.tx, D.ty] = p; else { script = null; D.tx = D.ty = 0; } }
   const ax = 900 * (D.tx - D.x) - 42 * D.vx, ay = 900 * (D.ty - D.y) - 42 * D.vy;
   D.vx += ax * h; D.vy += ay * h; D.x += D.vx * h; D.y += D.vy * h;
   D.va += (-60 * D.a - 4 * D.va - ax * .0022) * h; D.a = Math.max(-.7, Math.min(.7, D.a + D.va * h)); // it swings on its ring
+  const want = keys.size === 1 ? (keys.has('ArrowRight') ? 28 : -28) : +$('tilt').value; lean += (want * Math.PI / 180 - lean) * .08;
+  turn += Math.max(-.05, Math.min(.05, (faceDown ? 1 : 0) - turn)); const up = Math.cos(turn * Math.PI / 2), over = Math.sin(turn * Math.PI / 2);
   const n = () => Math.random() * 12 - 6;
-  put(`a ${Math.round(-Math.sin(D.a) * 1000 + ax / G * 1000 + n())} ${Math.round(-Math.cos(D.a) * 1000 - ay / G * 1000 + n())} ${Math.round((knock > 0 ? 1700 : 0) + n())}`); if (knock) knock--;
+  put(`a ${Math.round((Math.sin(lean) - Math.sin(D.a)) * 1000 * up + ax / G * 1000 + n())} ${Math.round(-Math.cos(D.a) * Math.cos(lean) * 1000 * up - ay / G * 1000 + n())} ${Math.round((knock > 0 ? 1700 : 0) + over * 1000 + n())}`); if (knock) knock--;
 }
 /* ---- the screen ---- */
 const cx = $('c').getContext('2d'), img = cx.createImageData(240, 240), px = new Uint32Array(img.data.buffer), LUT = new Uint32Array(65536);
@@ -123,18 +140,18 @@ function show(buf) {
   const n = new DataView(buf).getUint32(0, true); S = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
   if (S.on) { const p = new Uint16Array(buf.slice(4 + n)); for (let i = 0; i < 57600; i++) px[i] = LUT[p[i]]; cx.putImageData(img, 0, 0); }
   $('c').style.filter = `brightness(${S.light ? .45 + .95 * S.light / 100 : 0})`; dev.classList.toggle('buzz', !!S.motor);
-  $('pwr').textContent = S.power ? 'Shut down' : 'Power on'; for (const i of ['pick', 'tap', 'shake', 'press', 'hold']) $(i).disabled = !S.power;
-  $('state').innerHTML = !S.power ? '<span><b>Dot is shut down</b></span>' : [['Mood', S.boot ? 'starting up' : S.on ? S.mood : 'asleep'], ['Showing', S.on ? (S.note ? 'notification' : S.view) : 'nothing'], ['Backlight', S.light + '%'], ['Vibration', S.motor ? 'on' : 'off'], ['Unread', S.unread], ['Do not disturb', S.dnd ? 'on' : 'off']].map(([a, b]) => `<span>${a} <b>${b}</b></span>`).join('');
+  $('pwr').textContent = S.power ? 'Shut down' : 'Power on'; for (const i of ['pick', 'tap', 'shake', 'press', 'hold', 'flip']) $(i).disabled = !S.power;
+  $('state').innerHTML = !S.power ? '<span><b>Dot is shut down</b></span>' : [['Mood', S.boot ? 'starting up' : S.focus ? 'keeping quiet while you focus' : S.on ? S.mood : 'asleep'], ['Showing', S.on ? (S.note ? 'notification' : S.view) : 'nothing'], ['Backlight', S.light + '%'], ['Vibration', S.motor ? 'on' : 'off'], ['Unread', S.unread], ['Do not disturb', S.dnd ? 'on' : 'off'], ['You two are', S.friend], ['Best catch', S.best]].map(([a, b]) => `<span>${a} <b>${b}</b></span>`).join('');
   $('pct').textContent = S.pct + '%'; $('find').textContent = S.finding ? 'Stop finding' : 'Find my CLASP'; $('wire').textContent = `${S.retries} sent again, ${S.bad} damaged, ${S.dropped} given up`;
   $('trk').textContent = `${TR[ti][0]}, ${TR[ti][1]}`;
-  for (const [t, a] of S.events) if (t === 'MCMD') { if (a === 'next') skip(1); else if (a === 'prev') skip(-1); else song(a === 'play'); }
+  for (const [t, a] of S.events) if (t === 'MCMD') { if (a === 'next') skip(1); else if (a === 'prev') skip(-1); else song(a === 'play'); } else if (t === 'RING') ringing(a === 'start');
   const L = $('log'), end = L.scrollTop + L.clientHeight > L.scrollHeight - 20;
   for (const l of S.log) { const d = document.createElement('div'); d.textContent = (l[0] === '>' ? 'to Dot    ' : 'from Dot  ') + l.slice(1); d.className = /\((lost|damaged)\)$/.test(l) ? 'x' : l[0] === '<' ? 'o' : ''; L.append(d); }
   while (L.childElementCount > 300) L.firstChild.remove(); if (S.log.length && end) L.scrollTop = 1e9;
 }
 async function loop() {
   const t = performance.now(); acc = Math.min(200, acc + t - prevT); prevT = t; while (acc >= 10) { acc -= 10; sample(); }
-  dev.style.transform = `translate(${D.x}px,${D.y}px) rotate(${D.a}rad)`;
+  dev.style.transform = `translate(${D.x}px,${D.y}px) rotate(${D.a + lean}rad) scaleX(${Math.abs(1 - 2 * turn).toFixed(3)})`; dev.classList.toggle('down', turn > .5);
   try { const r = await fetch('/io', { method: 'POST', body: q.splice(0).join('\n') }); show(await r.arrayBuffer()); document.body.classList.remove('lost'); }
   catch (e) { document.body.classList.add('lost'); console.warn(e); await wait(1000); }
   document.hidden ? setTimeout(loop, 100) : requestAnimationFrame(loop);
