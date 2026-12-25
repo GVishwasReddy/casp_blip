@@ -9,7 +9,7 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.MainScope
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 
-private val dot by lazy { DotController(MainScope(), Settings()) }
+private val dot by lazy { MainScope().let { DotController(it, Settings(), IosPhone(it)) } }
 
 /** Called from iosApp. */
 fun MainViewController() = ComposeUIViewController { CompositionLocalProvider(LocalCalm provides UIAccessibilityIsReduceMotionEnabled()) { App(dot) } }

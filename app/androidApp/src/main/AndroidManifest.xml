@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" tools:replace="android:maxSdkVersion" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.VIBRATE" /> <!-- when Dot looks for the phone -->
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <application android:name=".DotApp" android:label="CLASP" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:resizeableActivity="true" android:allowBackup="false" android:supportsRtl="true">

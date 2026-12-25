@@ -78,9 +78,16 @@ private val Edge = 20.dp
     Spacer(Modifier.height(12.dp))
     SwitchLine("Do not disturb", "Messages are kept, without a buzz", s.options.quiet, dot::setQuiet)
     Line("Showing", if (s.pinned == null) "Dot decides for itself" else "You chose this face") { Text(s.mood.label, color = colors.fg2) }
+
+    Spacer(Modifier.height(20.dp)); Chapter("02", "On your CLASP")
+    Line("Focus", if (s.options.focus == 0) "Off. Choose a time in Settings" else "Put it face down for ${s.options.focus} quiet minutes. Only your favourite person comes through, as a buzz")
+    Line("Ring this phone", "Press the side button until you see the clock, then hold it for 2 seconds")
+    Line("Ask Dot", "Press on to the toys, think of a yes or no question and shake it")
+    Line("Play catch", "On the toys, double tap, then lean it left and right. Hearts are 1 point, cookies are 2")
+    Line("Become friends", "Pick it up each day, pet it and focus together. The hearts on the toys show how close you are")
 }
 
-// ---------------------------------------------------------------- 02 Faces
+// ---------------------------------------------------------------- 03 Faces
 @Composable fun FacesScreen(dot: DotController, s: DotState) {
     var moment by rememberSaveable { mutableStateOf<Moment?>(null) } // the one whose face is being chosen
     var moments by rememberSaveable { mutableStateOf(false) }
@@ -88,7 +95,7 @@ private val Edge = 20.dp
     val whole: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
     LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Edge, end = Edge, bottom = 24.dp)) {
         item(span = whole) { Column {
-            Chapter("02", "Faces")
+            Chapter("03", "Faces")
             Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), Arrangement.spacedBy(20.dp)) {
                 listOf("Faces" to false, "Moments" to true).forEach { (n, m) ->
                     Text(n, Type.Title, Modifier.clickable(role = Role.Tab) { moments = m; moment = null }.semantics { selected = m == moments }.padding(vertical = 6.dp), if (m == moments) c.fg else c.fg2.copy(.55f))
@@ -112,9 +119,9 @@ private val Edge = 20.dp
 }
 private fun Modifier.selectable(on: Boolean, pick: () -> Unit) = clickable(role = Role.RadioButton, onClick = pick).semantics { selected = on }
 
-// ---------------------------------------------------------------- 03 Music
+// ---------------------------------------------------------------- 04 Music
 @Composable fun MusicScreen(dot: DotController, s: DotState) = BoxWithConstraints { val short = maxHeight < 520.dp; Page {
-    Chapter("03", "Music")
+    Chapter("04", "Music")
     val song = s.song?.takeIf { it.title.isNotEmpty() }
     var now by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
     LaunchedEffect(song) { now = Clock.System.now().toEpochMilliseconds(); while (song?.playing == true) { delay(500); now = Clock.System.now().toEpochMilliseconds() } }
@@ -167,30 +174,37 @@ private fun clock(ms: Long) = "${ms / 60_000}:${(ms / 1000 % 60).toString().padS
     }
 }
 
-// ---------------------------------------------------------------- 04 Settings
+// ---------------------------------------------------------------- 05 Settings
 @Composable fun SettingsScreen(dot: DotController, s: DotState) = Page {
     val o = s.options; val allowed = dot.phone.allowed.collectAsState().value
-    Chapter("04", "Messages")
+    Chapter("05", "Messages")
     if (dot.phone.canRead && !allowed) Line("Show messages on Dot", "The app needs to see your notifications for this") { Pill("Allow") { dot.phone.askToRead() } }
     else if (dot.phone.canRead) SwitchLine("Show messages on Dot", "Sender and text go to your CLASP, nowhere else", o.notices, dot::setNotices)
     Line("Send a test message") { Pill("Send", enabled = s.on) { dot.testNotice() } }
     Text("Favourite person", Type.Name, Modifier.padding(top = 16.dp)); Text("Their messages get the ${o.face(Moment.Favourite).label.lowercase()} face and a longer buzz.", Type.Small, Modifier.padding(top = 2.dp, bottom = 10.dp), colors.fg2)
     NameField(o.favourite, "Name, as in your contacts", "Favourite person", dot::setFavourite)
 
-    Spacer(Modifier.height(20.dp)); Chapter("05", "Screen")
+    Spacer(Modifier.height(20.dp)); Chapter("06", "Focus")
+    Text("Quiet time, face down", Type.Name); Text("Put your CLASP face down and messages wait until you pick it up. A new time counts from the next focus.", Type.Small, Modifier.padding(top = 2.dp, bottom = 10.dp), colors.fg2)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(0, 15, 25, 50, 90).forEach { m -> Pill(if (m == 0) "Off" else "$m min", Modifier.semantics { selected = o.focus == m }, filled = o.focus == m) { dot.setFocus(m) } }
+    }
+
+    Spacer(Modifier.height(20.dp)); Chapter("07", "Screen")
     SliderLine("Brightness", o.brightness, 5..100, "%", dot::setBrightness)
     SliderLine("Sleep after", o.sleepAfter, 4..60, " s", dot::setSleepAfter)
 
-    Spacer(Modifier.height(20.dp)); Chapter("06", "Look")
+    Spacer(Modifier.height(20.dp)); Chapter("08", "Look")
     Line("Your CLASP") { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Black" to false, "White" to true).forEach { (n, w) ->
         Box(Modifier.size(48.dp).clip(CircleShape).selectable(o.white == w) { dot.setWhite(w) }.semantics { contentDescription = n }.padding(8.dp).then(if (o.white == w) Modifier.border(1.5.dp, colors.fg, CircleShape) else Modifier).padding(5.dp).background(if (w) Color(0xFFF1F1F1) else Color(0xFF1C1C1C), CircleShape).border(1.dp, colors.lineStrong, CircleShape))
     } } }
     SwitchLine("Light theme", on = o.light, set = dot::setLight)
 
     if (s.demo) {
-        Spacer(Modifier.height(20.dp)); Chapter("07", "Demo Dot")
+        Spacer(Modifier.height(20.dp)); Chapter("09", "Demo Dot")
         SliderLine("Battery", s.battery?.percent ?: 80, 1..100, "%") { dot.demo.setBattery(dot.demo.battery.copy(percent = it)) }
         SwitchLine("Plugged in", on = s.battery?.charging == true) { dot.demo.setBattery(dot.demo.battery.copy(charging = it)) }
+        Line("Ring this phone", "As if you held the button on Dot’s clock") { Pill("Ring", enabled = s.on) { dot.demo.ringPhone() } }
     }
     Spacer(Modifier.height(24.dp))
     Pill(if (s.demo) "Leave the demo" else "Disconnect ${s.name}") { dot.disconnect() }

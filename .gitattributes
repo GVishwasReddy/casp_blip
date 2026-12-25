@@ -3,3 +3,6 @@
 *.sh text eol=lf
 # Made by simulator/tools/bake_fonts.py.
 simulator/core/fonts.cpp linguist-generated
+# The device model and its Blender source: never touch their bytes.
+*.glb binary
+*.blend binary

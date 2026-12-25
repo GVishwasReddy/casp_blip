@@ -32,5 +32,7 @@ The app uses the simulator's messages as they are, and adds two. Today's device 
 | `MOMENT\|shake\|wow` | From now on make this face when this happens. Ids are in `Mood.kt` (`Moment`) |
 
 - **Bluetooth:** the app looks for a serial-port style service and sends the link's lines over it. The ids in `Ble.kt` (`DotService`) are placeholders until the device has its own.
+- **Focus, the toys and friendship** stay on Dot: it does not tell the phone that it is focusing, the best score or how close you are, so the app explains them and shows no numbers.
+- **Dots say hi** (`PEER`) needs the owner's name on the device. No message sets it yet, so the app does not ask for one.
 - **Do not disturb** can be changed on Dot itself, but Dot does not tell the phone, so the app's switch can be out of date.
-- **iPhone** does not let apps read other apps' notifications or music. There the device has to get them from the system itself.
+- **iPhone** does not let apps read other apps' notifications or music. There the device has to get them from the system itself. It rings when Dot looks for it, but on silent it only vibrates.

@@ -16,9 +16,10 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - **Round device, called Dot:** the device and its screen are circles everywhere, and the character formerly called Blip is now Dot. Older files in `docs/` still show the rectangular Blip version.
 - **Look:** dark page adapted from ThreeUI's "Kage" landing page (MIT, credited in `THIRD_PARTY.md`), in neutral greys only; Dot's coral screen is the one colour. Dark is the default theme, light is the toggle. Shared page grammar is in `src/styles/night.css`; reveals, rail and cursor ring are in `src/lib/chrome.js`.
 - **Dot's face:** Kao, ported 1:1 from the approved concept into `src/lib/kao.js`. Six moods are from the concept (idle, happy, alert, sleepy, dizzy, petted); seven more were written in the same style (wink, hearts, cool, music, wow, sad, charge). The 3D screen, the key-ring demo, the expression tiles and the pre-order chapter all use it.
+- **3D device:** `src/scene/clasp.glb`, built in Blender by `tools/device/build.py` (outside only, no internals) and lit by `src/scene/studio.js`. If it has not arrived 1 s after the scene starts, the device built in code (`src/scene/model.js`) shows first and is swapped out; if it fails, that one stays. Import it with `?url` so its name carries a content hash.
 - **Sections, in page order:** hero, pip (Dot's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, faq, preorder (drawer: account, your CLASP, review, payment placeholder).
-- **Simulator:** `simulator/core/` decides what Dot does and draws (faces, notifications with the app's icon, a spinning record with controls, clock, sleep and wake, the site's enter animation at power on). `simulator/sim/` fakes the device and the phone. Build and test with `simulator/build.ps1 -Test -Run`; it is Windows only, the logic tests also run in CI.
-- **Phone app:** `app/`, first version. Connect, battery, faces, a face for each moment, music, messages, find my CLASP and settings, with a demo Dot inside. It speaks the simulator's messages and is tested against `simulator/core`. It adds `FACE` and `MOMENT`, which the device code does not act on yet, and its Bluetooth ids are placeholders (see `app/README.md`). Layouts for slab, open fold, half-folded and flip cover. Not yet run on a real phone.
+- **Simulator:** `simulator/core/` decides what Dot does and draws (faces, notifications with the app's icon, a spinning record with controls, clock, sleep and wake, the site's enter animation at power on, focus time when it lies face down, a toys card with answers and a tilt game, ringing the phone, greeting other Dots, a friendship that survives a power off). The site does not promise these new ones yet. `simulator/sim/` fakes the device and the phone. Build and test with `simulator/build.ps1 -Test -Run`; it is Windows only, the logic tests also run in CI.
+- **Phone app:** `app/`, first version. Connect, battery, faces, a face for each moment, music, messages, find my CLASP, ringing the phone from Dot, focus time and settings, with a demo Dot inside. It speaks the simulator's messages and is tested against `simulator/core`. It adds `FACE` and `MOMENT`, which the device code does not act on yet, and its Bluetooth ids are placeholders (see `app/README.md`). Layouts for slab, open fold, half-folded and flip cover. Runs on a real Android phone with the demo Dot; not yet tried against a real device. Focus, the toys and the friendship live on Dot and are not reported to the phone, so the app explains them but shows no numbers.
 - **Backends:** `src/lib/api.js` is the only data layer. It supports **Supabase**, **Firebase** and a localStorage **mock**, chosen once at load by `VITE_BACKEND` (empty: Supabase if keys are set, else Firebase, else mock). Only one is active per build and nothing syncs orders between them.
   - Supabase: Google, password and email link; schema and migrations in `supabase/`; keys only in the untracked `.env.local`.
   - Firebase project `clasp-preorders`: Email/Password and Google sign-in on, Firestore in `asia-south1`, rules in `firestore.rules` (including the city-to-pincode table, generated from `CITIES` in `api.js` by `tools/sync-rules-cities.mjs`). Hosting is used for previews only.
@@ -61,12 +62,13 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Firmware on the real device (the behaviour exists in `simulator/`), hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `a5ab88c Simulator: fixes for long ids, covers on a bad connection and Find my CLASP` on `phone-app` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `1b5f41d Phone app for Android and iPhone: connect, battery, faces, moments, music, messages and settings, with a demo Dot` on `phone-app` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
 - `origin`: no `phone-app` branch known locally (run `git fetch origin`)
 
 **Last 10 commits**
+- `1b5f41d` 2026-12-24 Phone app for Android and iPhone: connect, battery, faces, moments, music, messages and settings, with a demo Dot
 - `a5ab88c` 2026-12-24 Simulator: fixes for long ids, covers on a bad connection and Find my CLASP
 - `4c08009` 2026-12-24 Website in website/, and Dot's PC simulator in simulator/
 - `1a3da1a` 2026-12-24 Fix the layout when the window is resized, at every size
@@ -76,7 +78,6 @@ Generated on top of commit `a5ab88c Simulator: fixes for long ids, covers on a b
 - `d7481fb` 2026-12-24 Round display, and Blip is now Dot
 - `5e684e1` 2026-12-24 Merge pull request #1 from GVishwasReddy/kao-kage
 - `0e45d8d` 2026-12-21 context check: ignore the remote lines on branches and pull requests too
-- `abe8c42` 2026-12-21 Blip is now Kao, on a dark page built from the Kage layout
 
 **Page sections** (in `website/index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 

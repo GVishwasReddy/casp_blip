@@ -14,6 +14,9 @@ interface Phone {
     val song: StateFlow<Song?>
     val notices: Flow<Notice>
     fun command(c: Command)
+    /** Makes the phone easy to find, until [hush]. [found] is called if the phone can tell that someone has it in hand. */
+    fun ring(found: () -> Unit)
+    fun hush()
 }
 object NoPhone : Phone {
     override val canRead = false
@@ -22,5 +25,7 @@ object NoPhone : Phone {
     override val song = MutableStateFlow<Song?>(null)
     override val notices = emptyFlow<Notice>()
     override fun command(c: Command) {}
+    override fun ring(found: () -> Unit) {}
+    override fun hush() {}
 }
 expect fun utcOffsetMinutes(): Int

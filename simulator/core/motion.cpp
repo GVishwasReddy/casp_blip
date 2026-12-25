@@ -17,7 +17,7 @@ Motion::Event Motion::feed(int x, int y, int z, uint32_t now) {
     else if (big == axis_ && s != sign_) { sign_ = s; turns_++; lastTurn_ = now; }
   }
   const bool ready = int32_t(now - quietUntil_) >= 0;
-  if (turns_ >= SHAKE_TURNS && now - firstTurn_ < 1500 && ready) {
+  if (turns_ >= SHAKE_TURNS && now - firstTurn_ < 1500 && now - lastTurn_ < 350 && ready) { // still going, not one from before the quiet time
     turns_ = 0; tapped_ = false; quietUntil_ = now + 1500;
     return SHAKE;
   }

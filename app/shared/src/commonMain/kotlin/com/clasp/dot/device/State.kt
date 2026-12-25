@@ -27,6 +27,7 @@ data class DotState(
     val reaction: Mood? = null,
     val line: String? = null, // the reaction's own second line
     val finding: Boolean = false,
+    val ringing: Boolean = false, // Dot is looking for this phone
     val song: Song? = null,
     val options: Options = Options(),
 ) {
@@ -36,6 +37,7 @@ data class DotState(
         connection == Connection.Lost -> options.face(Moment.LeftBehind)
         connection != Connection.On -> Mood.Sleepy
         finding -> Mood.Wow
+        ringing -> Mood.Alert
         reaction != null -> reaction
         battery?.charging == true -> options.face(Moment.Charging)
         battery?.low == true -> options.face(Moment.LowBattery)
@@ -48,6 +50,7 @@ data class DotState(
         connection == Connection.Connecting -> "> looking for you"
         connection != Connection.On -> null
         finding -> "> here i am!!"
+        ringing -> "> ringing it..."
         reaction != null -> line
         battery?.charging == true -> if (battery.percent >= 100) "> 100%, all full" else "> ${battery.percent}%"
         battery?.low == true -> "> ${battery.percent}% left"
@@ -65,4 +68,5 @@ data class Options(
     val white: Boolean = false,
     val light: Boolean = false,
     val notices: Boolean = true,
+    val focus: Int = 25, // minutes of quiet when Dot lies face down, 0 = off
 ) { fun face(m: Moment) = moments[m] ?: m.default }

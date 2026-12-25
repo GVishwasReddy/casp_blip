@@ -20,7 +20,8 @@ const Glyph* findGlyph(const Font& f, uint32_t cp) {
   return nullptr;
 }
 static bool invisible(uint32_t cp) { return cp > 0xffff || cp == 0xfe0f || cp == 0x200d || cp < 32; } // emoji and joiners are left out
-static const Glyph* textGlyph(const Font& f, uint32_t cp) { if (invisible(cp)) return nullptr; auto* g = findGlyph(f, cp); return g ? g : findGlyph(f, '?'); }
+const Glyph* textGlyph(const Font& f, uint32_t cp) { if (invisible(cp)) return nullptr; auto* g = findGlyph(f, cp); return g ? g : findGlyph(f, '?'); }
+bool drawable(const Font& f, const char* s) { while (uint32_t cp = nextCp(s)) if (cp != ' ' && !invisible(cp) && findGlyph(f, cp)) return true; return false; }
 
 static int isqrt(int v) { int r = 0; while ((r + 1) * (r + 1) <= v) r++; return r; }
 int chord(int y, int h, int r) { int d = (y > H / 2 ? y - H / 2 : H / 2 - y) + h / 2; return d >= r ? 0 : 2 * isqrt(r * r - d * d); }

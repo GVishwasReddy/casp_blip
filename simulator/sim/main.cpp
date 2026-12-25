@@ -1,6 +1,7 @@
 // CLASP Dot on a PC. Runs the real core/ code in real time and serves a page to play with it.
 // Everything real is faked here: screen, motion, button, battery and the link to the phone.
 #include "../core/app.h"
+#include "../core/lines.h"
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
@@ -32,6 +33,7 @@ struct Sim {
   std::string art; size_t artAt = 0; bool artDone = true; int artSeq = -1; // the cover, base64, sent a piece at a time
   std::string music; uint32_t musicLost = 0, artLost = 0; // the last song sent, and how many messages were lost before it
   int level = 80; bool charging = false;
+  Memory memory; // what the device keeps when it is switched off; here, as long as this program runs
   std::deque<std::string> events, log;
 
   void put(std::string& to, char way, const char* b, int n) {
@@ -48,7 +50,7 @@ struct Sim {
     app = std::make_unique<App>(); toDot.clear(); toRadio.clear(); motion.clear(); events.clear(); log.clear(); art.clear(); music.clear(); artDone = true;
     radio.begin(this, [](void* c, const char* b, int n) { auto& s = *static_cast<Sim*>(c); s.put(s.toDot, '>', b, n); },
                 this, [](void* c, const Msg& m) { std::string s = "[\"" + esc(m.type) + "\""; for (int i = 0; i < m.n; i++) s += ",\"" + esc(m.f[i]) + "\""; auto& me = *static_cast<Sim*>(c); if (!strcmp(m.type, "ART")) { const size_t want = size_t(atoi(m.field(0)) / 216 * 288); if (want < me.artAt) { me.artAt = want; me.artDone = me.art.empty(); } return; } auto& e = me.events; e.push_back(s + "]"); if (e.size() > 100) e.pop_front(); });
-    radio.send("HELLO", "sim", "1");
+    radio.send("HELLO", "sim", "1"); app->remember(memory);
     app->begin(now, this, [](void* c, const char* b, int n) { auto& s = *static_cast<Sim*>(c); s.put(s.toRadio, '<', b, n); });
     app->battery(level, charging);
   }
@@ -65,6 +67,7 @@ struct Sim {
     if (now % 10 == 0) { if (!motion.empty()) { last = motion.front(); motion.pop_front(); } app->accel(last.x, last.y, last.z); }
     if (now % 1000 == 0) app->battery(level, charging);
     app->tick(now); radio.tick(now);
+    if (app->memoryChanged()) memory = app->memory();
     if (!artDone && radio.idle()) { // between other messages
       if (!music.empty() && radio.stats.dropped != musicLost) { std::string l; l.swap(music); input(l); return; } // the song never arrived: its cover must not go first
       music.clear(); // it arrived
@@ -85,6 +88,7 @@ struct Sim {
       else if (l[0] == 'b') { if (power) app->button(atoi(p) != 0); }
       else if (l[0] == 'v' && sscanf(p, "%d %d", &a, &b) == 2) { if (charging != (b != 0)) { level = a; charging = b; if (power) app->battery(level, charging); } level = a; }
       else if (l[0] == 'l') loss = atoi(p);
+      else if (l[0] == 'm') { memory = Memory(); power = true; restart(); }
       else if (l[0] == 'r') { power = true; restart(); }
       else if (l[0] == 'o') setPower(atoi(p) != 0);
       else if (!power) continue; // nothing is listening
@@ -99,10 +103,10 @@ struct Sim {
     }
   }
   std::string output() {
-    static const char* V[] = {"face", "clock", "music"};
-    char b[512];
-    snprintf(b, sizeof b, "{\"power\":%d,\"boot\":%d,\"on\":%d,\"light\":%d,\"motor\":%d,\"mood\":\"%s\",\"view\":\"%s\",\"unread\":%d,\"note\":%d,\"dnd\":%d,\"pct\":%d,\"asleep\":%d,\"finding\":%d,\"retries\":%u,\"bad\":%u,\"dropped\":%u,\"events\":[",
-      power, power && app->booting(), lit, power ? app->backlight() : 0, power && app->motor(), app->mood() < MOODS ? FACES[app->mood()].name : "", V[app->view()], app->unread(), app->showingNote(), app->dnd(), app->percent(), app->asleep(), app->finding(),
+    static const char* V[] = {"face", "clock", "toys", "music", "game"};
+    char b[900];
+    snprintf(b, sizeof b, "{\"power\":%d,\"boot\":%d,\"on\":%d,\"light\":%d,\"motor\":%d,\"mood\":\"%s\",\"view\":\"%s\",\"unread\":%d,\"note\":%d,\"dnd\":%d,\"pct\":%d,\"asleep\":%d,\"finding\":%d,\"focus\":%d,\"ringing\":%d,\"score\":%d,\"best\":%d,\"friend\":\"%s\",\"streak\":%d,\"line\":\"%s\",\"retries\":%u,\"bad\":%u,\"dropped\":%u,\"events\":[",
+      power, power && app->booting(), lit, power ? app->backlight() : 0, power && app->motor(), app->mood() < MOODS ? FACES[app->mood()].name : "", V[app->view()], app->unread(), app->showingNote(), app->dnd(), app->percent(), app->asleep(), app->finding(), power && app->focusing(), power && app->ringing(), app->score(), app->memory().best, LEVEL[app->level()].name, app->memory().streak, esc(app->line()).c_str(),
       app->link().stats.retries + radio.stats.retries, app->link().stats.badLines + radio.stats.badLines, app->link().stats.dropped + radio.stats.dropped);
     std::string j = b;
     for (size_t i = 0; i < events.size(); i++) j += (i ? "," : "") + events[i];

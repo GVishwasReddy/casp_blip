@@ -17,7 +17,8 @@ class ShotsTest {
     private class Case(val name: String, val w: Int, val h: Int, val tab: Tab = Tab.Dot, val fold: Fold? = null, val connected: Boolean = true, val scale: Float = 1f, val setup: DotController.() -> Unit = {})
     private val cases = listOf(
         Case("slab-connect", 411, 891, connected = false), Case("slab-dot", 411, 891), Case("slab-faces", 411, 891, Tab.Faces) { pin(Mood.Cool) },
-        Case("slab-music", 411, 891, Tab.Music) { command(Command.Play) }, Case("slab-settings", 411, 891, Tab.Settings),
+        Case("slab-music", 411, 891, Tab.Music) { command(Command.Play) }, Case("slab-settings", 411, 891, Tab.Settings), Case("slab-dot-tall", 411, 1700), Case("slab-settings-tall", 411, 1900, Tab.Settings),
+        Case("slab-ringing", 411, 891) { demo.ringPhone() }, Case("flip-half-ringing", 411, 960, fold = Fold(true, true, 480.dp, 480.dp)) { demo.ringPhone() }, Case("flip-cover-ringing", 360, 374) { demo.ringPhone() },
         Case("slab-light", 411, 891) { setLight(true); setWhite(true); pin(Mood.Hearts) }, Case("slab-small", 360, 640), Case("slab-bigtext", 411, 891, scale = 1.6f), Case("slab-side", 891, 411, Tab.Faces) { pin(Mood.Happy) },
         Case("fold-open", 790, 850, Tab.Faces, Fold(false, false, 395.dp, 395.dp)) { pin(Mood.Petted) }, Case("fold-book", 790, 850, Tab.Dot, Fold(false, true, 385.dp, 405.dp)), Case("fold-outside", 360, 860),
         Case("flip-open", 411, 960, fold = Fold(true, false, 480.dp, 480.dp)), Case("flip-half", 411, 960, Tab.Music, Fold(true, true, 480.dp, 480.dp)) { command(Command.Play) },

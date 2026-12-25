@@ -29,6 +29,7 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
     private var session: Job? = null
     private var reacting: Job? = null
     private var finding: Job? = null
+    private var ringing: Job? = null
     private var art: Job? = null
     private var artFrom = 0
     private var sample = 0
@@ -67,7 +68,7 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
         session?.cancel(); session = null; stopTimers()
         _state.update { it.copy(connection = Connection.None, battery = null, demo = false, song = phone.song.value) }
     }
-    private fun stopTimers() { reacting?.cancel(); finding?.cancel(); art?.cancel(); _state.update { it.copy(reaction = null, line = null, finding = false) } }
+    private fun stopTimers() { hush(); reacting?.cancel(); finding?.cancel(); art?.cancel(); _state.update { it.copy(reaction = null, line = null, finding = false) } }
 
     private suspend fun talk(pipe: Pipe, ackMs: Long) = kotlinx.coroutines.coroutineScope {
         val l = Link(ackMs, pipe::write, ::receive)
@@ -86,7 +87,7 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
         val l = link ?: return; val o = now.options
         l.send("HELLO", "app", 1); l.send("BLE", "connected"); time()
         l.send("CFG", "brightness", o.brightness); l.send("CFG", "timeout", o.sleepAfter)
-        l.send("CFG", "favourite", o.favourite); l.send("CFG", "dnd", if (o.quiet) 1 else 0)
+        l.send("CFG", "favourite", o.favourite); l.send("CFG", "dnd", if (o.quiet) 1 else 0); l.send("CFG", "focus", o.focus)
         o.moments.forEach { (m, f) -> l.send("MOMENT", m.id, f.id) }
         now.pinned?.let { l.send("FACE", it.id, 0) }
         if (now.demo && now.song == null) sampleSong(playing = false) else sendSong(now.song)
@@ -94,7 +95,7 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
 
     private suspend fun receive(m: Message) {
         when (m.type) {
-            "HELLO" -> greet()
+            "HELLO" -> { hush(); greet() } // it has restarted, so it is not looking for the phone any more
             "BATT" -> {
                 val b = Battery((m[0].toIntOrNull() ?: return).coerceIn(0, 100), m[1] == "1")
                 val plugged = b.charging && now.battery?.charging == false
@@ -102,6 +103,7 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
                 if (plugged) react(now.options.face(Moment.Charging), 5_000, "> ${b.percent}%")
             }
             "MCMD" -> when (m[0]) { "play" -> command(Command.Play); "pause" -> command(Command.Pause); "next" -> command(Command.Next); "prev" -> command(Command.Prev) }
+            "RING" -> if (m[0] == "start") ring() else hush()
             "ART" -> artFrom = ((m[0].toIntOrNull() ?: 0) / PIECE).coerceAtLeast(0) * PIECE // it missed a piece
         }
     }
@@ -136,12 +138,29 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
         _state.update { it.copy(finding = on) }
         if (on) finding = scope.launch { delay(60_000); _state.update { it.copy(finding = false) } } // Dot stops by itself too
     }
+    /** Dot is looking for this phone. It gives up after 30 s and says so; the limit here is for when that message is lost. */
+    private fun ring() {
+        if (now.ringing) return
+        _state.update { it.copy(ringing = true) }
+        phone.ring(::foundPhone)
+        ringing = scope.launch { delay(32_000); hush() }
+    }
+    private fun hush() {
+        if (!now.ringing) return
+        ringing?.cancel(); phone.hush()
+        _state.update { it.copy(ringing = false) }
+    }
+    fun foundPhone() {
+        if (!now.ringing) return
+        hush(); link?.send("RING", "stop"); react(Mood.Happy, 3_000, "> there it is!")
+    }
     fun setQuiet(on: Boolean) {
         change { it.copy(quiet = on) }; link?.send("CFG", "dnd", if (on) 1 else 0)
         if (now.on) react(if (on) Mood.Cool else Mood.Wink, 3_000, if (on) "> do not disturb" else "> i'm back")
     }
     fun setBrightness(v: Int) { change { it.copy(brightness = v) }; link?.send("CFG", "brightness", v) }
     fun setSleepAfter(s: Int) { change { it.copy(sleepAfter = s) }; link?.send("CFG", "timeout", s) }
+    fun setFocus(minutes: Int) { change { it.copy(focus = minutes) }; link?.send("CFG", "focus", minutes) }
     fun setFavourite(name: String) { change { it.copy(favourite = name.take(30)) }; link?.send("CFG", "favourite", now.options.favourite.trim()) }
     fun setWhite(on: Boolean) = change { it.copy(white = on) }
     fun setLight(on: Boolean) = change { it.copy(light = on) }
@@ -178,7 +197,7 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
     private fun play(s: Song?) {
         val before = now.song
         _state.update { it.copy(song = s) }
-        if (s?.playing == true && (before?.playing != true || before.title != s.title) && now.on && now.reaction == null) react(now.options.face(Moment.Song), 4_000, "> ${s.title}")
+        if (s?.playing == true && (before?.playing != true || before.title != s.title) && now.on && now.reaction == null) react(now.options.face(Moment.Song), 2_500, "> ${s.title}")
         sendSong(s, newCover = s?.cover !== before?.cover || s?.title != before?.title)
     }
     @OptIn(ExperimentalEncodingApi::class)
@@ -203,14 +222,14 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
         _state.update { it.copy(options = f(it.options)) }
         val o = now.options
         store.putInt("brightness", o.brightness); store.putInt("sleep", o.sleepAfter); store.putBoolean("quiet", o.quiet); store.putString("favourite", o.favourite)
-        store.putBoolean("white", o.white); store.putBoolean("light", o.light); store.putBoolean("notices", o.notices)
+        store.putBoolean("white", o.white); store.putBoolean("light", o.light); store.putBoolean("notices", o.notices); store.putInt("focus", o.focus)
         Moment.entries.forEach { m -> o.moments[m]?.let { store.putString("moment.${m.id}", it.id) } ?: store.remove("moment.${m.id}") }
     }
     private fun load() = Options().let { d ->
         Options(
             store.getInt("brightness", d.brightness).coerceIn(5, 100), store.getInt("sleep", d.sleepAfter).coerceIn(4, 60), store.getBoolean("quiet", false), store.getString("favourite", ""),
             Moment.entries.mapNotNull { m -> Mood.of(store.getStringOrNull("moment.${m.id}"))?.let { m to it } }.toMap(),
-            store.getBoolean("white", false), store.getBoolean("light", false), store.getBoolean("notices", true),
+            store.getBoolean("white", false), store.getBoolean("light", false), store.getBoolean("notices", true), store.getInt("focus", d.focus).coerceIn(0, 180),
         )
     }
 

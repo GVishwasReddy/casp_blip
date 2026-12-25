@@ -32,7 +32,7 @@ void Kao::step(int dt, Mood mood, int lookX, int lookY, const char* sub) {
   if (wantSub.startsWith(sub_)) subGoal_ = wantSub;
 }
 
-template <class L> static int widthOf(const Font& f, const L& l) { int w = 0; for (int i = 0; i < l.n; i++) if (auto* g = findGlyph(f, l.c[i])) w += g->adv; return w; }
+template <class L> static int widthOf(const Font& f, const L& l) { int w = 0; for (int i = 0; i < l.n; i++) if (auto* g = textGlyph(f, l.c[i])) w += g->adv; return w; }
 
 void Kao::draw(Gfx& g, int mid, int biggest, bool showSub, bool prompt) {
   if (mood_ == MOODS) return;
@@ -47,7 +47,7 @@ void Kao::draw(Gfx& g, int mid, int biggest, bool showSub, bool prompt) {
   for (int pass = 0; pass < 4; pass++) {
     int x = x0;
     for (int i = 0; i < text_.n; i++) {
-      const Glyph* q = findGlyph(*f, text_.c[i]);
+      const Glyph* q = textGlyph(*f, text_.c[i]);
       if (!q) continue;
       const int y = base + hop + (mood_ == DIZZY ? isin(int(t_ * 573 / 1000 % 360) + i * 57) * 4 / 256 : 0);
       if (pass == 0) g.glow(*f, *q, x, y, CORAL);
@@ -62,7 +62,7 @@ void Kao::draw(Gfx& g, int mid, int biggest, bool showSub, bool prompt) {
   else {
     const Font& s = widthOf(text14, subGoal_) + 14 <= chord(mid + 36, 14) ? text14 : text11;
     int x = (W - widthOf(s, sub_)) / 2;
-    for (int i = 0; i < sub_.n; i++) if (auto* q = findGlyph(s, sub_.c[i])) { g.glyph(s, *q, x, mid + 40, PHOSPHOR); x += q->adv; }
+    for (int i = 0; i < sub_.n; i++) if (auto* q = textGlyph(s, sub_.c[i])) { g.glyph(s, *q, x, mid + 40, PHOSPHOR); x += q->adv; }
     if (cursor) g.rect(x + 3, mid + 29, 7, 13, PHOSPHOR);
   }
   if (mood_ == PETTED || mood_ == HEARTS) if (auto* q = findGlyph(text18, 0x2661)) for (int i = 0; i < 4; i++) {

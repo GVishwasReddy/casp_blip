@@ -1,19 +1,26 @@
 package com.clasp.dot.android
 
 import android.app.Notification
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.media.AudioAttributes
 import android.media.MediaMetadata
+import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -78,6 +85,26 @@ class AndroidPhone(private val context: Context) : Phone {
         return Cover(square(320, Bitmap.Config.ARGB_8888).asImageBitmap(), bytes.array()).also { art = b to it }
     }
     override fun command(c: Command) { player?.transportControls?.run { when (c) { Command.Play -> play(); Command.Pause -> pause(); Command.Next -> skipToNext(); Command.Prev -> skipToPrevious() } } }
+
+    // ---- Dot is looking for this phone
+    private var sound: MediaPlayer? = null
+    private var unlocked: BroadcastReceiver? = null
+    private val vibrator = context.getSystemService(Vibrator::class.java)
+    /** Rings as an alarm, so it is heard on silent too. Unlocking the phone means it was found. */
+    override fun ring(found: () -> Unit) {
+        hush()
+        val alarm = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        for (type in listOf(RingtoneManager.TYPE_ALARM, RingtoneManager.TYPE_RINGTONE)) { // either can be set to none
+            val uri = RingtoneManager.getDefaultUri(type) ?: continue; val p = MediaPlayer()
+            try { p.setAudioAttributes(alarm); p.setDataSource(context, uri); p.isLooping = true; p.prepare(); p.start(); sound = p; break } catch (_: Exception) { p.release() }
+        }
+        @Suppress("DEPRECATION") vibrator?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 300), 0), alarm)
+        unlocked = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = found() }.also { context.registerReceiver(it, IntentFilter(Intent.ACTION_USER_PRESENT)) }
+    }
+    override fun hush() {
+        sound?.release(); sound = null; vibrator?.cancel()
+        unlocked?.let(context::unregisterReceiver); unlocked = null
+    }
 
     init { check() }
 

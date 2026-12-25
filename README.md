@@ -1,10 +1,10 @@
 # CLASP Dot
 
-**A connected display for your key ring.**
+**Your keys have feelings now.**
 
-CLASP Dot is a small round color screen that hangs on your keys or your bag. A character called **Dot** lives on that screen. It wakes up when you pick your things up, shows phone notifications and the song that's playing, and dozes off when you leave them still.
+CLASP Dot is a connected display for your key ring: a small round color screen that hangs on your keys or your bag. A character called **Dot** lives on that screen. It wakes up when you pick your things up, shows phone notifications and the song that's playing, and dozes off when you leave them still.
 
-![CLASP: a connected display for your key ring](website/docs/screenshots/hero.png)
+![The CLASP website: your keys have feelings now](website/docs/screenshots/hero.png)
 
 > **Status: in development.** CLASP is not shipping yet. All specifications are estimates and may change. The pre-order flow takes reservations only: no payment is taken, and no ship date is set.
 
@@ -66,6 +66,8 @@ CLASP comes in **Black** and **White**.
 
 **Pre-order price: Rs 4,999, including GST.** The price may change before launch. Accessories are still to be confirmed.
 
+![CLASP Dot in black and in white](website/docs/screenshots/model.png)
+
 ![Choosing a color](website/docs/screenshots/colors.png)
 
 ## Pre-order
@@ -82,7 +84,7 @@ Reserving takes a minute: **Account** (email and password, Google, or an email l
 - [x] Product concept, industrial design and the Dot character
 - [x] Launch website: interactive 3D device, Dot expressions, now-playing demo, pre-order reservations
 - [x] Real accounts and reservations (Supabase and Firebase, both set up)
-- [x] Dot's behaviour in a PC simulator: faces, notifications, music, clock, sleep and wake ([`simulator/`](simulator/))
+- [x] Dot's behaviour in a PC simulator: faces, notifications, music, clock, sleep and wake, focus time, a game, phone finder and friends ([`simulator/`](simulator/))
 - [ ] Device firmware: the same behaviour running on the device
 - [ ] CLASP phone app for iOS and Android: pairing, notification filters, music linking
 - [ ] Hardware prototype, battery-life testing and final specifications
@@ -101,6 +103,10 @@ Reserving takes a minute: **Account** (email and password, Google, or an email l
 
 ![Dot in the simulator, playing a song](simulator/docs/music.png)
 
+New in the simulator: put Dot face down to focus, shake it for an answer, lean it to play catch, ring your phone from your keys, and let two Dots say hi. These are ideas being tried out, not promised features.
+
+![New things Dot can do](simulator/docs/features.png)
+
 To try the simulator you need g++ (MinGW-w64). It opens at http://localhost:5190. More in [`simulator/README.md`](simulator/README.md).
 
 ```powershell
@@ -112,7 +118,7 @@ cd simulator
 
 Vanilla JS, Vite and three.js. Everything below is in `website/`.
 
-- A real-time 3D model of CLASP that you can drag. Dot's eyes follow your cursor, and you can tap or shake the device.
+- A realistic 3D model of CLASP, made in Blender and lit like a studio photo, that you can drag. Dot's eyes follow your cursor, and you can tap or shake the device.
 - Twelve Dot expressions, a spinning-record now-playing demo with distinct Spotify and Apple Music players, and a key ring you can swing.
 - A color picker that recolors the 3D device, and a specifications section.
 - A pre-order drawer with a progress bar, "keep me signed in", and a receipt when you finish.
@@ -129,6 +135,24 @@ npm run dev        # http://localhost:5173
 npx vite build     # production build into dist/
 npm run preview    # serve the build on http://localhost:4173
 ```
+
+### The 3D model
+
+The device is built in Blender by a script, so anyone can change it and rebuild it. The files are in [`website/tools/device/`](website/tools/device/):
+
+| File | What it is |
+|---|---|
+| [`build.py`](website/tools/device/build.py) | Builds the model. Edit this one |
+| [`clasp.blend`](website/tools/device/clasp.blend) | The built model, to open in Blender |
+| [`src/scene/clasp.glb`](website/src/scene/clasp.glb) | The file the website loads |
+
+To rebuild it you need Blender 5.2. Run this in `website/`:
+
+```bash
+blender --background --factory-startup --python tools/device/build.py
+```
+
+On a slow connection the site shows a simpler device first and swaps in the realistic one when it arrives. If the file can't be loaded, the simpler one stays.
 
 ### Backends
 
@@ -161,6 +185,8 @@ index.html                  Page shell, SEO metadata, loader
 src/main.js                 Boots the sections, 3D scene, theme and scroll progress
 src/state.js                Tiny store: theme, colorway, mood, user, drawer
 src/scene/                  three.js device model, Dot's face and the camera rig
+src/scene/clasp.glb         The device model the scene loads (src/scene/model.js stands in if it is late or fails)
+tools/device/               Blender source of that model, and how to rebuild it
 src/sections/<name>.js      One module and one stylesheet per section
 src/lib/api.js              Accounts and reservations (the only data layer sections use)
 src/lib/supabase.js         Supabase adapter

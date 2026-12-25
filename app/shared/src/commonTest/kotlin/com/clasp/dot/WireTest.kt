@@ -69,6 +69,22 @@ class WireTest {
         advanceTimeBy(2_000); assertEquals(Connection.On, c.state.value.connection)
         c.disconnect(); advanceTimeBy(100); assertEquals(Connection.None, c.state.value.connection)
     }
+    private class Ringer : Phone by NoPhone { var on = false; var found: (() -> Unit)? = null
+        override fun ring(found: () -> Unit) { on = true; this.found = found }
+        override fun hush() { on = false } }
+    @Test fun dotCanRingThePhone() = runTest {
+        val phone = Ringer(); val c = DotController(backgroundScope, MapSettings(), phone); c.connect(c.demo); advanceTimeBy(3_000)
+        c.demo.ringPhone(); advanceTimeBy(500); assertTrue(phone.on && c.state.value.ringing); assertEquals(Mood.Alert, c.state.value.mood)
+        phone.found!!(); advanceTimeBy(500); assertFalse(phone.on || c.state.value.ringing)
+        assertEquals(Message("RING", "stop"), c.demo.heard.last()); assertEquals("> there it is!", c.state.value.sub)
+        c.demo.ringPhone(); advanceTimeBy(29_000); assertTrue(phone.on); advanceTimeBy(2_000); assertFalse(phone.on) // Dot gives up
+        c.demo.ringPhone(); advanceTimeBy(500); assertTrue(phone.on); c.disconnect(); assertFalse(phone.on || c.state.value.ringing)
+    }
+    @Test fun focusTimeReachesDotAndIsKept() = runTest {
+        val store = MapSettings(); val c = app(store); c.connect(c.demo); advanceTimeBy(3_000)
+        assertTrue(Message("CFG", "focus", 25) in c.demo.heard)
+        c.setFocus(50); advanceTimeBy(500); assertEquals(Message("CFG", "focus", 50), c.demo.heard.last()); assertEquals(50, app(store).state.value.options.focus)
+    }
     @Test fun musicFollowsDotsButtons() = runTest {
         val c = app(); c.connect(c.demo); advanceTimeBy(3_000)
         c.demo.press("play"); advanceTimeBy(500); assertTrue(c.state.value.song!!.playing)

@@ -66,7 +66,16 @@ fun shapeOf(w: Dp, h: Dp, fold: Fold?) = when {
                     panel(Modifier.weight(1f))
                 }
             }
+            if (s.ringing) Ringing(Modifier.padding(top = if (shape == Shape.Tabletop) fold!!.end else 0.dp).windowInsetsPadding(sides)) { dot.foundPhone() }
         }
+    }
+}
+
+/** Over everything while Dot looks for this phone. A tap anywhere stops it. */
+@Composable private fun Ringing(modifier: Modifier, found: () -> Unit) = Box(Modifier.fillMaxSize().background(colors.bg).press(onClick = found)) {
+    Column(modifier.fillMaxSize().padding(24.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        Text("Dot is looking for your phone.", Type.Title, align = TextAlign.Center)
+        Pill("Here it is", filled = true, onClick = found)
     }
 }
 

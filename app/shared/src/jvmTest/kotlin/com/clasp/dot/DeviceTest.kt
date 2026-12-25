@@ -32,6 +32,13 @@ class DeviceTest {
             dot.find(true); until("finding") { said[3] == "1" && said[0] == "wow" }; dot.find(false); until("found") { said[3] == "0" }
             dot.pin(Mood.Cool); dot.setMoment(Moment.Shake, Mood.Wow); delay(500) // it does not know these yet: they must do no harm
             dot.setQuiet(false); until("still listening") { said[2] == "0" }; assertEquals("0", said[5])
+            fun hand(what: Int) { p.outputStream.write(what); p.outputStream.flush() } // see main.cpp
+            withTimeoutOrNull(20_000) { while (said[6] != "1") { hand(1); delay(400) } } ?: fail("no clock. Dot says $said")
+            hand(2); until("Dot rings the phone") { dot.state.value.ringing && said[7] == "1" }
+            dot.foundPhone(); until("Dot knows it was found") { said[7] == "0" && said[0] == "happy" }; delay(3_200)
+            withTimeoutOrNull(20_000) { while (said[6] != "1") { hand(1); delay(400) } } ?: fail("no clock again. Dot says $said")
+            hand(2); until("ringing again") { dot.state.value.ringing }; delay(600) /* the hold lets go */; hand(1); until("stopped on Dot") { !dot.state.value.ringing }
+            dot.setFocus(50); hand(3); until("focus") { said[8] == "50" }
             work.cancel()
         } } finally { p.destroyForcibly() }
     }
