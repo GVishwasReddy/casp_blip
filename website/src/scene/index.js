@@ -147,7 +147,7 @@ export default async function init(canvas, glb) {
   if (waiting) { addEventListener('clasp:ready', release, { once: true }); setTimeout(release, 6000); }
   // build shaders off the main thread before showing the device, so the first intro frames do not stall
   let compiled = false;
-  renderer.compileAsync(scene, camera).catch(() => {}).then(() => { compiled = true; });
+  const built = renderer.compileAsync(scene, camera).catch(() => {}).then(() => { compiled = true; });
   let exposure = 1.05, rimI = 0.4, level = 1.35, lastScroll = scrollY;
   let host = 'hero'; // the section the device belongs to
   const els = SECTIONS.map((id) => document.getElementById(id));
@@ -255,6 +255,7 @@ export default async function init(canvas, glb) {
   if (!real) file.then(async (late) => {
     if (!late) return;
     const stage = new THREE.Scene(); stage.environment = late.env.texture; stage.add(late.model.root);
+    await built; // three.js is still polling the first device's shaders until then: disposing them early would leave it waiting for good
     await renderer.compileAsync(stage, camera);
     const old = model;
     late.model.setColor(COLORWAYS[get('colorway')] || COLORWAYS.charcoal, 1);
