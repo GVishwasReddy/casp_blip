@@ -20,11 +20,11 @@ In `core/`: `app` (what Dot does), `kao` (the face), `motion` (pick up, shake, d
 
 - Power on plays the website's enter animation once. Waking from sleep does not. A press skips it.
 - The side button moves between the face, the clock, the toys and music. Holding it for 2 s is do not disturb, except on the clock, where it rings your phone.
-- **Flip to focus.** Put it face down and it keeps quiet: 25 minutes, or the time you choose. Messages wait, and only your favourite person comes through, as a buzz. It hums when it starts and buzzes when the time is up. Pick it up and it says how long you focused, then shows what you missed.
+- **Flip to focus.** Put it face down and it keeps quiet: 25 minutes, or the time you choose. Messages wait, and only your favourite person comes through, as a buzz. It hums when it starts and buzzes when the time is up. Pick it up and it says how long you focused, up to the time you chose, then shows what you missed.
 - **Ask Dot.** On the toys card, ask a yes or no question and shake it.
 - **Catch.** On the toys card, double tap, then lean it left and right. A heart is 1 point, a cookie is 2, and three misses end the game. The best score is kept.
 - **Ring my phone.** Hold the button on the clock. It stops after 30 s, at a press, or when you pick the phone up.
-- **Dots say hi.** Near a friend's CLASP, both light up and greet each other by name. Dot remembers the last eight it met.
+- **Dots say hi.** Near a friend's CLASP, both light up and greet each other by name, once each time you meet. Dot remembers the last eight it met.
 - **Friendship.** Picking it up each day, petting it, focusing and meeting others bring you closer, in five steps. The first pick up of the day gets a greeting, and Dot counts the days in a row. It all survives a power off.
 - With a song loaded, on the music screen a press plays or pauses, a double tap is next and a 2 s hold is previous. The icons show this; they are not touch buttons. To get back to the face, let it sleep and press.
 - The record's label is the song's album cover, sent over the same link in about 3 seconds. The sample songs have made-up covers; "Use my own cover" loads any picture from your PC.

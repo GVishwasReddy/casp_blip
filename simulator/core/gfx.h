@@ -11,6 +11,8 @@ constexpr uint16_t BG = rgb(11, 7, 6), PHOSPHOR = rgb(255, 138, 114), CORAL = rg
 
 uint32_t nextCp(const char*& s);                        // next UTF-8 character, 0 at the end; bad bytes are skipped
 const Glyph* findGlyph(const Font& f, uint32_t cp);     // null if the font lacks it
+const Glyph* textGlyph(const Font& f, uint32_t cp);     // '?' if the font lacks it, null for emoji and joiners
+bool drawable(const Font& f, const char* s);            // is there any letter in it that the font has?
 int chord(int y, int h, int r = 110);                   // width of the round screen's safe area for a line centred at y
 int isin(int deg);                                      // sine x 256
 

@@ -211,6 +211,59 @@ static void growing() { // friendship, days in a row, and all of it survives a p
   at(b, day + 5, 13); CHECK(b.app.memory().streak == 1 && !strcmp(b.app.line(), "> good afternoon!"));
   Memory bad; bad.magic = 7; bad.points = 999; Rig z(1000, true, &bad); CHECK(z.app.memory().points == 0); // an empty or damaged store
 }
+static void mended() { // bugs a review found once
+  auto turn = [](Rig& r, bool down) { r.ay = down ? 0 : -1000; r.az = down ? 1000 : 0; };
+  { // already face down for long: a message, a lost phone and find my CLASP work as always, and nothing counts as focus
+    Rig r; r.radio.send("BLE", "connected"); r.radio.send("CFG", "focus", "0"); turn(r, true); r.run(3600000); r.radio.send("CFG", "focus", "25"); r.run(200); CHECK(!r.app.screenOn());
+    r.radio.send("NOTIF", "1", "Mail", "Boss", "hi"); r.run(3000); CHECK(r.app.screenOn() && r.app.showingNote() && !r.app.focusing()); r.run(20000);
+    r.radio.send("BLE", "lost"); r.run(3000); CHECK(r.app.screenOn() && !strcmp(r.app.line(), "> wait for me!") && !r.app.focusing()); r.run(20000);
+    r.radio.send("FIND", "start"); r.run(3000); CHECK(r.app.finding()); r.radio.send("FIND", "stop"); r.run(3000); CHECK(!r.app.focusing() && r.app.memory().points == 0 && r.app.memory().focusMin == 0);
+  }
+  { // turned over while asleep still starts it; lost in the first moments does not get swallowed
+    Rig r; r.radio.send("BLE", "connected"); r.sleep(); turn(r, true); r.run(4000); CHECK(r.app.focusing()); turn(r, false); r.run(8000);
+    turn(r, true); r.run(700); r.radio.send("BLE", "lost"); r.run(4000); CHECK(!r.app.focusing() && !strcmp(r.app.line(), "> wait for me!"));
+  }
+  { // a bag: long face down and jostled, then still
+    Rig b; b.sleep(); turn(b, true); for (int i = 0; i < 180000; i++) { b.ax = i / 20 % 2 ? 400 : -400; b.step(); } b.ax = 0; b.run(5000); CHECK(!b.app.focusing() && b.app.memory().focusMin == 0);
+  }
+  { // changing the time during focus is for the next one, and a night on the table is not eight hours of focus
+    Rig r; turn(r, true); r.run(4000); r.run(60000); r.radio.send("CFG", "focus", "0"); r.run(60000); CHECK(r.app.focusing() && r.app.napMs() > 0); r.run(60000 * 200); turn(r, false); r.run(900); CHECK(!strcmp(r.app.line(), "> 25 min focused!"));
+  }
+  for (int way = 0; way < 6; way++) { // the best score stays, however the game ends
+    Rig r; r.radio.send("BLE", "connected"); r.app.battery(50, false); r.run(100); r.press(); r.press(); r.doubleTap();
+    for (int i = 0; i < 6000 && r.app.score() < 3; i++) { int bx = -1; for (int y = 168; y > 62 && bx < 0; y--) for (int x = 45; x < 195; x++) if (fb[y * W + x] >> 11 > 24) { bx = x; break; } r.ax = bx < 0 ? 0 : (bx + 1 - W / 2) * 400 / 58; r.step(); }
+    const int had = r.app.score(); CHECK(had >= 3 && r.app.memory().best == had);
+    if (way == 0) r.press(2300); else if (way == 1) r.radio.send("FIND", "start"); else if (way == 2) r.app.battery(50, true); else if (way == 3) r.radio.send("BLE", "lost"); else if (way == 4) turn(r, true); else if (way == 5) r.press();
+    r.run(5000); CHECK(r.app.view() != App::GAME && r.app.memory().best == had && r.app.memoryChanged());
+  }
+  { // days count although a message is waiting: the greeting first, then the message
+    Rig r; auto day = [&](int d) { r.radio.send("TIME", std::to_string((20600 + d) * 86400ll + 28800).c_str(), "0"); r.run(100); r.sleep(); r.nudge(); };
+    day(0); CHECK(r.app.memory().streak == 1); r.sleep(); r.radio.send("NOTIF", "1", "Mail", "Boss", "hi"); r.run(12000);
+    day(1); CHECK(r.app.memory().streak == 2 && !strcmp(r.app.line(), "> day 2 together!") && !r.app.showingNote()); r.run(4200); CHECK(r.app.showingNote());
+    day(2); CHECK(r.app.memory().streak == 3 && r.app.memory().points == 9); r.press(); r.run(50); CHECK(r.app.showingNote() && r.app.view() == App::FACE); // the button goes straight to it
+    r.press(); r.run(300); r.radio.send("TIME", std::to_string(20603 * 86400ll + 28800).c_str(), "0"); r.run(100); r.doubleTap(); CHECK(r.app.mood() == PETTED && !strcmp(r.app.line(), "> day 4 together!") && r.app.memory().points == 13); // a pet first
+  }
+  { // an answer never covers something urgent
+    Rig r; r.radio.send("BLE", "connected"); r.press(); r.press(); r.shake(); r.radio.send("FIND", "start"); r.run(3000); CHECK(!strcmp(r.app.line(), "> here i am!!")); r.press(); r.run(300);
+    r.press(); r.press(); r.shake(); r.radio.send("BLE", "lost"); r.run(3000); CHECK(!strcmp(r.app.line(), "> wait for me!"));
+  }
+  { // names in letters the font lacks
+    Rig r; r.radio.send("PEER", "x", "\xf0\x9f\x98\x80"); r.run(100); CHECK(!strcmp(r.app.line(), "> hi, someone's dot!")); Gfx g{fb}; CHECK(g.width(text11, "\xe0\xa4\xb0") > 0);
+    r.run(8000); r.radio.send("PEER", "y", "An\xe0\xa4\xb0"); r.run(100); CHECK(!strncmp(r.app.line(), "> hi, An", 8));
+  }
+  { // a waiting message is shown after "back so soon?", also with a short screen time, and not at some later moment
+    Rig r; r.radio.send("CFG", "timeout", "4"); turn(r, true); r.run(4000); r.radio.send("NOTIF", "1", "Mail", "Boss", "hi"); r.run(100); turn(r, false); r.run(900); CHECK(!r.app.showingNote()); r.press(); r.run(50); CHECK(r.app.showingNote());
+  }
+  { // two friends sitting nearby: greeted once, not for the whole hour
+    Rig r; r.radio.send("CFG", "timeout", "4"); int hellos = 0; bool was = false; for (int i = 0; i < 600; i++) { r.radio.send("PEER", i % 2 ? "a" : "b", i % 2 ? "Riya" : "Sam"); r.run(1000); const bool now = r.app.line()[0]; hellos += now && !was; was = now; } CHECK(hellos <= 2 && r.app.memory().points <= 6);
+  }
+  { // ringing the phone and looking for the CLASP at once; a phone that goes; a stray start
+    Rig r; r.radio.send("BLE", "connected"); r.run(100); r.press(); r.press(2300); CHECK(r.app.ringing()); r.radio.send("RING", "start"); r.run(100); CHECK(r.app.ringing());
+    r.radio.send("FIND", "start"); r.run(100); CHECK(r.app.finding() && !r.app.ringing() && r.sent("RING|stop")); r.press(); r.run(100); CHECK(!r.app.finding());
+    r.press(); r.press(2300); CHECK(r.app.ringing()); r.radio.send("BLE", "disconnected"); r.run(100); CHECK(!r.app.ringing() && !r.app.line()[0]);
+  }
+  Memory junk; junk.best = 65535; Rig z(1000, true, &junk); CHECK(z.app.memory().best == 0); Memory far; far.day = 2147483647; Rig y(1000, true, &far); CHECK(y.app.memory().day == 0);
+}
 static void lines() { // everything Dot can say fits under its face
   Gfx g{fb}; std::vector<std::string> all = {"> let me think...", "> 1440 min focused!", "> back so soon?", "> day 60000 together!", "> good afternoon!", "> hi again, MMMMMMMMMM!", "> hi, MMMMMMMMMM's dot!", "> phone is too far", "> ringing it...", "> there it is!", "> 999, best is 999", "> 999, new best!"};
   for (auto& a : ANSWERS) all.push_back(a.line);
@@ -219,7 +272,7 @@ static void lines() { // everything Dot can say fits under its face
 }
 int main() {
   powerOn(); sleeping(); gestures(); views(); notes(); music(); record(); power(); leftBehind(); wire(); words();
-  focus(); toys(); game(); ringPhone(); friends(); growing(); lines(); garbage();
+  focus(); toys(); game(); ringPhone(); friends(); growing(); mended(); lines(); garbage();
   printf("%d checks, %d failed\n", checks, fails);
   return fails != 0;
 }

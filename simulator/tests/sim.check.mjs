@@ -67,6 +67,7 @@ await Promise.all([
     await t.p.locator('#slp').fill('4'); await t.is('asleep', () => !S.on && S.asleep, 12000); await t.click('pick'); await t.is('greets you', () => /good|late/.test(S.line)); await t.p.locator('#slp').fill('60'); await t.w(1400); await t.shot('first today'); await t.w(3000);
     await t.click('press'); await t.w(3200); await t.shot('clock hint'); await t.click('hold'); await t.is('rings the phone', () => S.ringing && rung); await t.w(900); await t.shot('ringing'); await t.page('sim-ring');
     await t.click('gotit'); await t.is('phone found', () => !S.ringing && S.mood === 'happy' && !rung); await t.w(3300); await t.is('back to the clock', () => S.view === 'clock');
+    await t.click('hold'); await t.is('rings again', () => rung); await t.click('pwr'); await t.is('shut down: the phone stops', () => !S.power && !rung && document.getElementById('rings').hidden); await t.click('pwr'); await t.is('starts again', () => S.power && !S.boot && S.on, 6000); await t.click('press'); await t.w(400);
     await t.click('press'); await t.w(300); await t.click('shake'); await t.is('asks', () => /think/.test(S.line)); await t.is('answers', () => S.line && !/think/.test(S.line)); await t.w(1200); await t.shot('answer'); await t.w(4500);
     await t.click('tap'); await t.is('game', () => S.view === 'game'); await t.w(2000); await t.shot('game'); // chase the lowest thing with the arrow keys, for 25 s or until it is over
     const end = Date.now() + 25000; let key = null, best = 0;

@@ -61,13 +61,14 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Firmware on the real device (the behaviour exists in `simulator/`), phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `d30bf9e Website: the device no longer disappears if its model arrives while the first one is still starting` on `main` (2026-12-25); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `ad46e16 Simulator: focus time, ask Dot, a tilt game, phone finder, greeting other Dots, and friendship` on `main` (2026-12-25); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin` (github.com/meghmavani/CLASP): ahead 14, behind 0 as of the last fetch
-- `parent` (github.com/GVishwasReddy/casp_blip): ahead 3, behind 0 as of the last fetch
+- `origin` (github.com/meghmavani/CLASP): ahead 15, behind 0 as of the last fetch
+- `parent` (github.com/GVishwasReddy/casp_blip): ahead 1, behind 0 as of the last fetch
 
 **Last 10 commits**
+- `ad46e16` 2026-12-25 Simulator: focus time, ask Dot, a tilt game, phone finder, greeting other Dots, and friendship
 - `d30bf9e` 2026-12-25 Website: the device no longer disappears if its model arrives while the first one is still starting
 - `41b4796` 2026-12-25 README: new headline, pictures of the new model, and how to rebuild it
 - `cf6f708` 2026-12-25 Website: catchier headline, faster start on slow connections, safer model loading
@@ -77,7 +78,6 @@ Generated on top of commit `d30bf9e Website: the device no longer disappears if 
 - `1a3da1a` 2026-12-24 Fix the layout when the window is resized, at every size
 - `6d5b503` 2026-12-24 Merge pull request #2 from GVishwasReddy/auto-deploy-preview
 - `fda27c2` 2026-12-24 Auto-deploy the Firebase preview on every push to main; previews last 30 days
-- `c693164` 2026-12-24 README: new screenshots of the round CLASP Dot, text matches the site
 
 **Page sections** (in `website/index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 

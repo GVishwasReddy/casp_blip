@@ -95,7 +95,7 @@ $('find').onclick = () => send('FIND', S.finding ? 'stop' : 'start');
 $('bri').onchange = $('fav').onchange = $('foc').onchange = settings; $('slp').oninput = () => $('slpv').textContent = $('slp').value + ' s'; $('slp').onchange = settings;
 /* ---- a friend, and finding the phone ---- */
 $('meet').onclick = () => { const n = $('pal').value.trim() || 'Someone'; send('PEER', 'dot-' + n.toLowerCase(), n); };
-let rung = false; const ringing = (on) => { rung = on; $('rings').hidden = !on; };
+let rung = false; let rungOut; const ringing = (on) => { rung = on; $('rings').hidden = !on; clearTimeout(rungOut); if (on) rungOut = setTimeout(ringing, 32000, false); }; // a phone gives up by itself too
 $('gotit').onclick = () => { ringing(false); send('RING', 'stop'); };
 $('forget').onclick = () => { sent = null; put('m'); $('log').textContent = ''; batt(); hello(); };
 const batt = () => put(`v ${$('lvl').value} ${+$('chg').checked}`);
@@ -118,7 +118,7 @@ $('pick').onclick = () => { script = (t) => t < 700 && [0, -90 * Math.sin(t / 70
 $('shake').onclick = () => { script = (t) => t < 1200 && [130 * Math.sin(t / 1000 * 2 * Math.PI * 4), 0]; script.t = 0; };
 /* ---- leaning it by hand, and putting it face down ---- */
 let lean = 0, turn = 0, faceDown = false; const keys = new Set();
-$('tilt').onpointerup = $('tilt').onblur = () => { $('tilt').value = 0; }; // it swings back when you let go
+$('tilt').onpointerup = $('tilt').onpointercancel = $('tilt').onblur = () => { $('tilt').value = 0; }; // it swings back when you let go
 addEventListener('keydown', (e) => { if (/^Arrow(Left|Right)$/.test(e.key) && !/^(INPUT|SELECT)$/.test(e.target.tagName)) { keys.add(e.key); e.preventDefault(); } });
 addEventListener('keyup', (e) => keys.delete(e.key)); addEventListener('blur', () => keys.clear());
 $('flip').onclick = () => { faceDown = !faceDown; $('flip').textContent = faceDown ? 'Pick it back up' : 'Put it face down'; $('flip').setAttribute('aria-pressed', faceDown); };
@@ -145,6 +145,7 @@ function show(buf) {
   $('pct').textContent = S.pct + '%'; $('find').textContent = S.finding ? 'Stop finding' : 'Find my CLASP'; $('wire').textContent = `${S.retries} sent again, ${S.bad} damaged, ${S.dropped} given up`;
   $('trk').textContent = `${TR[ti][0]}, ${TR[ti][1]}`;
   for (const [t, a] of S.events) if (t === 'MCMD') { if (a === 'next') skip(1); else if (a === 'prev') skip(-1); else song(a === 'play'); } else if (t === 'RING') ringing(a === 'start');
+  if (rung && (!S.power || S.boot)) ringing(false); // Dot is gone
   const L = $('log'), end = L.scrollTop + L.clientHeight > L.scrollHeight - 20;
   for (const l of S.log) { const d = document.createElement('div'); d.textContent = (l[0] === '>' ? 'to Dot    ' : 'from Dot  ') + l.slice(1); d.className = /\((lost|damaged)\)$/.test(l) ? 'x' : l[0] === '<' ? 'o' : ''; L.append(d); }
   while (L.childElementCount > 300) L.firstChild.remove(); if (S.log.length && end) L.scrollTop = 1e9;
