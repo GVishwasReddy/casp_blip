@@ -16,6 +16,7 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - **Round device, called Dot:** the device and its screen are circles everywhere, and the character formerly called Blip is now Dot. Older files in `docs/` still show the rectangular Blip version.
 - **Look:** dark page adapted from ThreeUI's "Kage" landing page (MIT, credited in `THIRD_PARTY.md`), in neutral greys only; Dot's coral screen is the one colour. Dark is the default theme, light is the toggle. Shared page grammar is in `src/styles/night.css`; reveals, rail and cursor ring are in `src/lib/chrome.js`.
 - **Dot's face:** Kao, ported 1:1 from the approved concept into `src/lib/kao.js`. Six moods are from the concept (idle, happy, alert, sleepy, dizzy, petted); seven more were written in the same style (wink, hearts, cool, music, wow, sad, charge). The 3D screen, the key-ring demo, the expression tiles and the pre-order chapter all use it.
+- **3D device:** `src/scene/clasp.glb`, built in Blender by `tools/device/build.py` (outside only, no internals) and lit by `src/scene/studio.js`. If it has not arrived 1 s after the scene starts, the device built in code (`src/scene/model.js`) shows first and is swapped out; if it fails, that one stays. Import it with `?url` so its name carries a content hash.
 - **Sections, in page order:** hero, pip (Dot's 12 expressions), music (spinning record), film (swingable key ring), explode (specs tiles only), colors, faq, preorder (drawer: account, your CLASP, review, payment placeholder).
 - **Simulator:** `simulator/core/` decides what Dot does and draws (faces, notifications with the app's icon, a spinning record with controls, clock, sleep and wake, the site's enter animation at power on). `simulator/sim/` fakes the device and the phone. Build and test with `simulator/build.ps1 -Test -Run`; it is Windows only, the logic tests also run in CI.
 - **Backends:** `src/lib/api.js` is the only data layer. It supports **Supabase**, **Firebase** and a localStorage **mock**, chosen once at load by `VITE_BACKEND` (empty: Supabase if keys are set, else Firebase, else mock). Only one is active per build and nothing syncs orders between them.
@@ -60,13 +61,14 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Firmware on the real device (the behaviour exists in `simulator/`), phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `9698aa1 Website: realistic Blender device model with studio lighting, and its source files` on `main` (2026-12-25); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `cf6f708 Website: catchier headline, faster start on slow connections, safer model loading` on `main` (2026-12-25); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin` (github.com/meghmavani/CLASP): ahead 11, behind 0 as of the last fetch
-- `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
+- `origin` (github.com/meghmavani/CLASP): ahead 12, behind 0 as of the last fetch
+- `parent` (github.com/GVishwasReddy/casp_blip): ahead 1, behind 0 as of the last fetch
 
 **Last 10 commits**
+- `cf6f708` 2026-12-25 Website: catchier headline, faster start on slow connections, safer model loading
 - `9698aa1` 2026-12-25 Website: realistic Blender device model with studio lighting, and its source files
 - `a5ab88c` 2026-12-24 Simulator: fixes for long ids, covers on a bad connection and Find my CLASP
 - `4c08009` 2026-12-24 Website in website/, and Dot's PC simulator in simulator/
@@ -76,7 +78,6 @@ Generated on top of commit `9698aa1 Website: realistic Blender device model with
 - `c693164` 2026-12-24 README: new screenshots of the round CLASP Dot, text matches the site
 - `d7481fb` 2026-12-24 Round display, and Blip is now Dot
 - `5e684e1` 2026-12-24 Merge pull request #1 from GVishwasReddy/kao-kage
-- `0e45d8d` 2026-12-21 context check: ignore the remote lines on branches and pull requests too
 
 **Page sections** (in `website/index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 
