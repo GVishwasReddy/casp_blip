@@ -27,7 +27,10 @@ const parts = {
 for (const [id, load] of Object.entries(parts)) {
   load().then((m) => { const el = document.getElementById(id); m.default(el); reveal(el); }).catch((e) => console.error('[clasp]', id, e));
 }
-const scene = () => import('./scene/index.js').then((m) => m.default(document.getElementById('stage'))).catch((e) => { console.warn('[clasp] 3D off', e); document.body.classList.add('no-3d'); });
+// the device model starts downloading now, so it is ready when the scene is
+const glb = fetch(`${import.meta.env.BASE_URL}models/clasp.glb`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))));
+glb.catch(() => {}); // reported by the scene, which then builds the device in code
+const scene = () => import('./scene/index.js').then((m) => m.default(document.getElementById('stage'), glb)).catch((e) => { console.warn('[clasp] 3D off', e); document.body.classList.add('no-3d'); });
 // building the 3D scene blocks the main thread, so wait until the loader has finished drawing (1.5s)
 if (document.getElementById('loader')) setTimeout(scene, 1600); else scene();
 

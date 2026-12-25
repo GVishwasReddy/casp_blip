@@ -60,12 +60,14 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Firmware on the real device (the behaviour exists in `simulator/`), phone app, hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `4c08009 Website in website/, and Dot's PC simulator in simulator/` on `main` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `a5ab88c Simulator: fixes for long ids, covers on a bad connection and Find my CLASP` on `main` (2026-12-24); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `parent` (github.com/GVishwasReddy/casp_blip): ahead 2, behind 0 as of the last fetch
+- `origin` (github.com/meghmavani/CLASP): ahead 10, behind 0 as of the last fetch
+- `parent` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
 
 **Last 10 commits**
+- `a5ab88c` 2026-12-24 Simulator: fixes for long ids, covers on a bad connection and Find my CLASP
 - `4c08009` 2026-12-24 Website in website/, and Dot's PC simulator in simulator/
 - `1a3da1a` 2026-12-24 Fix the layout when the window is resized, at every size
 - `6d5b503` 2026-12-24 Merge pull request #2 from GVishwasReddy/auto-deploy-preview
@@ -75,7 +77,6 @@ Generated on top of commit `4c08009 Website in website/, and Dot's PC simulator 
 - `5e684e1` 2026-12-24 Merge pull request #1 from GVishwasReddy/kao-kage
 - `0e45d8d` 2026-12-21 context check: ignore the remote lines on branches and pull requests too
 - `abe8c42` 2026-12-21 Blip is now Kao, on a dark page built from the Kage layout
-- `aa970de` 2026-12-12 context: fix the staleness check so it ignores the commit line
 
 **Page sections** (in `website/index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 

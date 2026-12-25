@@ -114,9 +114,22 @@ const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
   m.position.set(x, y, z);
   return m;
 };
-const spring = () => ({ a: 0, v: 0 });
-const step = (s, dt, w, z) => { s.v += (-w * w * s.a - 2 * z * w * s.v) * dt; s.a += s.v * dt; s.a = Math.max(-0.7, Math.min(0.7, s.a)); };
-const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+export const spring = () => ({ a: 0, v: 0 });
+export const step = (s, dt, w, z) => { s.v += (-w * w * s.a - 2 * z * w * s.v) * dt; s.a += s.v * dt; s.a = Math.max(-0.7, Math.min(0.7, s.a)); };
+export const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+
+// shake, notify and pet wobbles; wob holds what is left of each (1 fades to 0)
+export function jiggle(wobble, wob, dt, t) {
+  wob.shake = Math.max(0, wob.shake - dt / 1.5);
+  wob.notify = Math.max(0, wob.notify - dt / 0.7);
+  wob.pet = Math.max(0, wob.pet - dt / 0.55);
+  const s = wob.shake, n = wob.notify, pt = wob.pet;
+  wobble.rotation.z = Math.sin(t * 38) * 0.05 * s + Math.sin(t * 23) * 0.03 * s + Math.sin(t * 64) * 0.02 * n;
+  wobble.rotation.x = Math.sin(t * 29) * 0.03 * s;
+  wobble.position.x = Math.sin(t * 31) * 0.012 * s + Math.sin(t * 70) * 0.004 * n;
+  wobble.position.y = Math.abs(Math.sin(t * 14)) * 0.025 * pt * pt;
+  wobble.scale.setScalar(1 + Math.sin(t * 22) * 0.025 * pt);
+}
 
 export function createModel(screenTexture, maxAniso = 4) {
   screenTexture.anisotropy = Math.min(maxAniso, 8);
@@ -305,15 +318,7 @@ export function createModel(screenTexture, maxAniso = 4) {
       loopPivot.rotation.set(p.b.a, 0, p.a.a);
       ringPivot.rotation.set(p.b2.a, 0, p.a2.a);
 
-      wob.shake = Math.max(0, wob.shake - dt / 1.5);
-      wob.notify = Math.max(0, wob.notify - dt / 0.7);
-      wob.pet = Math.max(0, wob.pet - dt / 0.55);
-      const s = wob.shake, n = wob.notify, pt = wob.pet;
-      wobble.rotation.z = Math.sin(t * 38) * 0.05 * s + Math.sin(t * 23) * 0.03 * s + Math.sin(t * 64) * 0.02 * n;
-      wobble.rotation.x = Math.sin(t * 29) * 0.03 * s;
-      wobble.position.x = Math.sin(t * 31) * 0.012 * s + Math.sin(t * 70) * 0.004 * n;
-      wobble.position.y = Math.abs(Math.sin(t * 14)) * 0.025 * pt * pt;
-      wobble.scale.setScalar(1 + Math.sin(t * 22) * 0.025 * pt);
+      jiggle(wobble, wob, dt, t);
     },
     // project a part's anchor to viewport px. Call after root transform is set.
     project(name, camera, out, w = innerWidth, h = innerHeight) {

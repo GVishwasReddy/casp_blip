@@ -4,6 +4,8 @@ import { get, subscribe, set, bump } from '../state.js';
 import { createPipFace } from './pip-face.js';
 import { createRig, deviceRect, isOn, layoutFor, shiftFor, D, FOV_HALF } from './rig.js';
 import { createModel, COLORWAYS } from './model.js';
+import { createDevice, loadDevice } from './device.js';
+import { studio } from './studio.js';
 import { onPixelResize } from '../lib/ui.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,7 +24,8 @@ function blobTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-export default function init(canvas) {
+// glb: the model file as an ArrayBuffer promise, started early by main.js. Without it the device is built in code (model.js).
+export default async function init(canvas, glb) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -31,16 +34,18 @@ export default function init(canvas) {
   }
   if (!renderer.getContext()) throw new Error('[clasp] 3D scene unavailable: no WebGL context');
   renderer.setClearColor(0x000000, 0);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+
+  const parts = await loadDevice(glb).catch((e) => { console.warn('[clasp] model file unavailable, using the built-in device', e); return null; });
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = (parts ? pmrem.fromScene(studio()) : pmrem.fromScene(new RoomEnvironment(), 0.04)).texture;
   pmrem.dispose();
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(1.6, 2.4, 3);
+  const KEY = new THREE.Vector3(1.6, 2.4, 3), key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.copy(KEY);
   const rim = new THREE.DirectionalLight(0xdfdfdf, 0.4); rim.position.set(-2.5, 1.5, -2.5);
-  scene.add(key, rim);
+  if (!parts) scene.add(key, key.target, rim); // the model file is lit by its studio alone
 
   // canvas CSS size is the single source of truth (excludes the scrollbar, follows orientation and visual viewport)
   const view = { w: 1, h: 1, s: 1, u: 1, layout: 'wide' }; // see rig.js; filled by resize()
@@ -50,7 +55,7 @@ export default function init(canvas) {
   const camera = new THREE.PerspectiveCamera(32, view.w / view.h, 0.05, 60);
   const face = createPipFace();
   const rig = createRig();
-  const model = createModel(face.texture, renderer.capabilities.getMaxAnisotropy());
+  const model = (parts ? createDevice : createModel)(face.texture, renderer.capabilities.getMaxAnisotropy(), parts && { ...parts, cheap: LOW_POWER });
   scene.add(model.root);
 
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, opacity: 0.5 }));
@@ -136,7 +141,7 @@ export default function init(canvas) {
   // build shaders off the main thread before showing the device, so the first intro frames do not stall
   let compiled = false;
   renderer.compileAsync(scene, camera).catch(() => {}).then(() => { compiled = true; });
-  let exposure = 1.05, rimI = 0.4, lastScroll = scrollY;
+  let exposure = 1.05, rimI = 0.4, level = 1.35, lastScroll = scrollY;
   let host = 'hero'; // the section the device belongs to
   const els = SECTIONS.map((id) => document.getElementById(id));
   const box = (id) => els[SECTIONS.indexOf(id)].getBoundingClientRect();
@@ -159,7 +164,7 @@ export default function init(canvas) {
     rim.color.lerp(tmp.set(dark ? '#b6b6b6' : '#ffffff'), kDamp);
     key.color.lerp(white, kDamp);
     renderer.toneMappingExposure = exposure; rim.intensity = rimI;
-    scene.environmentIntensity = dark ? 0.55 : 1;
+    if (parts) renderer.toneMappingExposure = 1; else scene.environmentIntensity = dark ? 0.55 : 1;
 
     // scroll -> pendulum
     const dS = scrollY - lastScroll; lastScroll = scrollY;
@@ -205,8 +210,10 @@ export default function init(canvas) {
     root.rotation.set(cur.rot.x + drag.pitch - smooth.y * 0.08 * par, cur.rot.y + drag.yaw + smooth.x * 0.12 * par, cur.rot.z);
     root.scale.setScalar(cur.scale);
     root.visible = cur.scale > 0.004 && !waiting && compiled;
-
+    key.target.position.copy(root.position); key.position.copy(root.position).add(KEY);
     model.update(dt, { e: 0, intro: -1, t });
+    level += ((dark ? 1.35 : 1.5) - level) * damp(4, dt);
+    model.light?.(level); // after root is placed
 
     // the lit disc behind the device in Colors stays centred on it and fades in as that section arrives (colors.css)
     const cb = box('colors');
