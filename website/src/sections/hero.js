@@ -9,8 +9,8 @@ export default function mount(el) {
   el.setAttribute('aria-labelledby', 'hero-title');
   el.innerHTML = `
     <div class="hero-top">
-      <h1 id="hero-title" class="hero-h1">${['A small screen', 'for your keys,', 'with a face.'].map((l, i) => `<span class="mask"><span style="--d:${i}">${l}</span></span>`).join(' ')}</h1>
-      <p class="hero-fact hero-in" style="--d:3">Phone notifications and the song you are playing, on a 1.69-inch color screen. About a week per charge, estimated.</p>
+      <h1 id="hero-title" class="hero-h1">${['Your keys', 'have feelings', 'now.'].map((l, i) => `<span class="mask"><span style="--d:${i}">${l}</span></span>`).join(' ')}</h1>
+      <p class="hero-fact hero-in" style="--d:3">Notifications and music from your phone, on a 1.69-inch screen for your keys. About a week per charge, estimated.</p>
       <div class="hero-actions hero-in" style="--d:4">
         <a class="btn btn-primary btn-lg" href="#preorder" data-preorder>Pre-order CLASP</a>
         <a class="btn btn-ghost btn-lg" href="#explode">View specifications</a>

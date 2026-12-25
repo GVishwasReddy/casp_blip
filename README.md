@@ -161,7 +161,7 @@ index.html                  Page shell, SEO metadata, loader
 src/main.js                 Boots the sections, 3D scene, theme and scroll progress
 src/state.js                Tiny store: theme, colorway, mood, user, drawer
 src/scene/                  three.js device model, Dot's face and the camera rig
-public/models/clasp.glb     The device model the scene loads (src/scene/model.js is the fallback)
+src/scene/clasp.glb         The device model the scene loads (src/scene/model.js stands in if it is late or fails)
 tools/device/               Blender source of that model, and how to rebuild it
 src/sections/<name>.js      One module and one stylesheet per section
 src/lib/api.js              Accounts and reservations (the only data layer sections use)

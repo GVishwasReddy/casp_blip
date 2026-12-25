@@ -1,4 +1,4 @@
-// The CLASP Dot model, made in Blender by tools/device/build.py (public/models/clasp.glb). Same interface as createModel in
+// The CLASP Dot model, made in Blender by tools/device/build.py (clasp.glb). Same interface as createModel in
 // model.js, which stays as the fallback. Hierarchy: root (rig pose) > wobble > inner (metres scaled so the body is 1 wide) > parts.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -6,14 +6,14 @@ import { COLORWAYS, MM, ease, jiggle, spring, step } from './model.js';
 import { diffuse, glassMaterial } from './studio.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const WAIT = 4000; // ms to wait for the file before the built-in device is used
 const NEEDED = ['body', 'lug', 'bezel', 'glass', 'screen', 'button', 'port', 'link', 'ring'];
 
 // resolves to the parts by name
 export async function loadDevice(buffer) {
   if (!buffer) throw new Error('no model file');
-  const data = await Promise.race([buffer, new Promise((_, no) => { setTimeout(no, WAIT, new Error('timed out')); })]);
-  const gltf = await new GLTFLoader().parseAsync(data, '');
+  const gltf = await new GLTFLoader().parseAsync(await buffer, '');
+  // the loader only logs a picture it cannot read and carries on without it
+  if ((await gltf.parser.getDependencies('texture')).some((t) => !t)) throw new Error('model has an unreadable picture');
   const parts = {};
   gltf.scene.traverse((o) => { if (o.isMesh) parts[o.name] = o; });
   for (const k of NEEDED) if (!parts[k]) throw new Error(`model has no part "${k}"`);

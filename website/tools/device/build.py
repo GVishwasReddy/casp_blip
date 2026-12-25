@@ -1,4 +1,4 @@
-"""Builds the CLASP Dot exterior and writes public/models/clasp.glb and tools/device/clasp.blend.
+"""Builds the CLASP Dot exterior and writes src/scene/clasp.glb and tools/device/clasp.blend.
 
 Run from the site folder:  blender --background --factory-startup --python tools/device/build.py
 
@@ -20,7 +20,7 @@ import openvdb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(os.path.dirname(HERE))
-GLB = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else os.path.join(SITE, 'public', 'models', 'clasp.glb')
+GLB = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else os.path.join(SITE, 'src', 'scene', 'clasp.glb')
 BLEND = os.path.join(HERE, 'clasp.blend')
 U = 0.048 / 66  # metres per design unit
 
