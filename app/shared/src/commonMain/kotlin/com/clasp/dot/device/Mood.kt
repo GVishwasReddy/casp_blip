@@ -1,7 +1,10 @@
 package com.clasp.dot.device
 
+/** Something Dot can show: one of its own [Mood]s, or one the person made. It goes round [faces]; [sub] is the line under them. */
+sealed interface Face { val id: String; val label: String; val sub: String; val faces: List<String> }
+
 /** Dot's faces and lines, the same ones as simulator/core/faces.h and the website. [id] is what goes over the link. */
-enum class Mood(val label: String, val sub: String, vararg val faces: String) {
+enum class Mood(override val label: String, override val sub: String, vararg all: String) : Face {
     Idle("Calm", "", "(・ω・)", "(・ᴗ・)", "(°ω°)", "(・ω・)"),
     Happy("Happy", "> yay!!", "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧", "٩(ˊᗜˋ)و", "(＾▽＾)", "\\(^o^)/"),
     Alert("Alert", "> hey, look!", "(⊙_⊙)!", "(°ロ°)!!", "(ʘᗝʘ)"),
@@ -16,7 +19,8 @@ enum class Mood(val label: String, val sub: String, vararg val faces: String) {
     Sad("Missed you", "> missed you", "(╥_╥)", "(;ω;)", "(｡•́︿•̀｡)"),
     Charge("Charging", "> nom nom nom", "(ᵔᴗᵔ)+", "(ᵔᴗᵔ)++", "(ᵔᴗᵔ)+++");
 
-    val id: String get() = name.lowercase()
+    override val faces = all.toList()
+    override val id: String get() = name.lowercase()
     companion object { fun of(id: String?): Mood? = entries.firstOrNull { it.id == id } }
 }
 

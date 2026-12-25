@@ -85,6 +85,26 @@ class WireTest {
         assertTrue(Message("CFG", "focus", 25) in c.demo.heard)
         c.setFocus(50); advanceTimeBy(500); assertEquals(Message("CFG", "focus", 50), c.demo.heard.last()); assertEquals(50, app(store).state.value.options.focus)
     }
+    @Test fun aFaceOfYourOwnIsKeptUsedAndDeleted() = runTest {
+        val store = MapSettings(); val c = app(store); c.connect(c.demo); advanceTimeBy(3_000)
+        val f = OwnFace("own-1", "Party", "> woo", listOf("\\(^o^)/", "٩(^o^)و")); c.saveFace(f); c.pin(f); c.setMoment(Moment.Shake, f); advanceTimeBy(500)
+        val sent = c.demo.heard.toList(); val taught = sent.indexOf(Message("OWN", "own-1", "> woo", "\\(^o^)/", "٩(^o^)و"))
+        assertTrue(taught >= 0 && taught < sent.indexOf(Message("FACE", "own-1", 0)) && Message("MOMENT", "shake", "own-1") in sent)
+        app(store).state.value.let { assertEquals(listOf(f), it.options.own); assertEquals<Face?>(f, it.pinned); assertEquals<Face>(f, it.options.face(Moment.Shake)) }
+        val g = f.copy(faces = listOf("(-.-)")); c.saveFace(g); assertEquals<Face?>(g, c.state.value.pinned); assertEquals<Face>(g, c.state.value.options.face(Moment.Shake)); assertEquals(1, c.state.value.options.own.size)
+        c.deleteFace("own-1"); advanceTimeBy(500); assertNull(c.state.value.pinned); assertEquals<Face>(Mood.Dizzy, c.state.value.options.face(Moment.Shake)); assertEquals<Face>(Mood.Idle, c.state.value.mood)
+        assertEquals(Message("MOMENT", "shake", "dizzy"), c.demo.heard.last { it.type == "MOMENT" })
+        app(store).state.value.let { assertTrue(it.options.own.isEmpty()); assertNull(it.pinned) }
+    }
+    @Test fun everyPieceCanBeDrawnAndFits() {
+        fun check(p: Parts) { val s = p.toString(); assertEquals(s, OwnFace.face(s), "$p"); assertEquals(s, Parts.of(s).toString()) }
+        for (i in Parts.EYES.indices) check(Parts(eyes = i)); for (i in Parts.MOUTHS.indices) check(Parts(mouth = i)); for (i in Parts.CHEEKS.indices) check(Parts(cheeks = i))
+        for (i in Parts.ARMS.indices) check(Parts(arms = i)); for (i in Parts.EXTRAS.indices) check(Parts(extra = i))
+        for (e in Parts.EYES.indices) for (k in Parts.CHEEKS.indices) for (a in Parts.ARMS.indices) for (x in Parts.EXTRAS.indices) assertTrue("${Parts(e, 0, k, a, x)}".length <= OwnFace.LENGTH, "${Parts(e, 0, k, a, x)}")
+        assertNull(Parts.of("hello")); assertEquals("()", OwnFace.face("(🙂)"))
+        val long = OwnFace("own-zzzzzzzzz", "x", "> " + "♡".repeat(OwnFace.LINE), List(OwnFace.VERSIONS) { "◕".repeat(OwnFace.LENGTH) })
+        val m = Message("OWN", long.id, long.sub, *long.faces.toTypedArray()); assertEquals(m, Wire.decode(Wire.encode(255, m).dropLast(1).toByteArray())!!.message)
+    }
     @Test fun musicFollowsDotsButtons() = runTest {
         val c = app(); c.connect(c.demo); advanceTimeBy(3_000)
         c.demo.press("play"); advanceTimeBy(500); assertTrue(c.state.value.song!!.playing)

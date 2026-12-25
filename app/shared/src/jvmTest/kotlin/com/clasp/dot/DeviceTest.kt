@@ -30,7 +30,7 @@ class DeviceTest {
             dot.notice(Notice.Removed("test")); until("the message is gone") { said[1] == "0" }
             dot.setQuiet(true); until("do not disturb") { said[2] == "1" }
             dot.find(true); until("finding") { said[3] == "1" && said[0] == "wow" }; dot.find(false); until("found") { said[3] == "0" }
-            dot.pin(Mood.Cool); dot.setMoment(Moment.Shake, Mood.Wow); delay(500) // it does not know these yet: they must do no harm
+            dot.pin(Mood.Cool); dot.setMoment(Moment.Shake, Mood.Wow); dot.pin(OwnFace("own-1", "Mine", "> hi", listOf("(◕ᴗ◕)", "(-.-)"))); delay(500) // it does not know these yet: they must do no harm
             dot.setQuiet(false); until("still listening") { said[2] == "0" }; assertEquals("0", said[5])
             fun hand(what: Int) { p.outputStream.write(what); p.outputStream.flush() } // see main.cpp
             withTimeoutOrNull(20_000) { while (said[6] != "1") { hand(1); delay(400) } } ?: fail("no clock. Dot says $said")

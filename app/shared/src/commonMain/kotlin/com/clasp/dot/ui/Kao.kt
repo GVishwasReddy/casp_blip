@@ -17,6 +17,7 @@ import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
+import com.clasp.dot.device.Face
 import com.clasp.dot.device.Mood
 import com.clasp.dot.res.*
 import org.jetbrains.compose.resources.Font
@@ -32,8 +33,8 @@ private const val SAFE = 166f
 private val Coral = Color(0xFFFF6B57)
 val Phosphor = Color(0xFFFF8A72)
 val ScreenBg = Color(0xFF0B0706)
-private val Hop = setOf(Mood.Happy, Mood.Music)
-private val Love = setOf(Mood.Petted, Mood.Hearts)
+private val Hop = setOf<Face>(Mood.Happy, Mood.Music)
+private val Love = setOf<Face>(Mood.Petted, Mood.Hearts)
 private const val LEFT = "(・ω・  )"; private const val RIGHT = "(  ・ω・)"; private const val UP = "(˙ω˙)"; private const val BLINK = "(－ω－)"
 private val Looks = setOf(LEFT, RIGHT, UP, BLINK)
 
@@ -42,16 +43,16 @@ class Look { var x by mutableFloatStateOf(0f); var y by mutableFloatStateOf(0f);
 
 private class Typing {
     var text = ""; var sub = ""; var goal = ""; var subGoal = ""
-    private var shown: Mood? = null; private var vi = 0; private var vt = 0f; private var tick = 0f; private var blinkIn = 2f
+    private var shown: Face? = null; private var vi = 0; private var vt = 0f; private var tick = 0f; private var blinkIn = 2f
     var lookX = 0f; private var lookY = 0f
 
-    fun settle(m: Mood, line: String?) { text = m.faces[0]; sub = line ?: m.sub; goal = text; subGoal = sub; shown = m; vi = 0; vt = 0f }
+    fun settle(m: Face, line: String?) { text = m.faces[0]; sub = line ?: m.sub; goal = text; subGoal = sub; shown = m; vi = 0; vt = 0f }
     private fun blink(dt: Float): Float {
         blinkIn -= dt; if (blinkIn > 0) return 1f
         val p = -blinkIn / .15f; if (p >= 1) blinkIn = 2.4f + Random.nextFloat() * 3
         return 1 - sin(min(1f, p) * PI.toFloat())
     }
-    fun step(dt: Float, m: Mood, line: String?, look: Look) {
+    fun step(dt: Float, m: Face, line: String?, look: Look) {
         val k = 1 - exp(-dt * 6); lookX += ((if (look.active) look.x else 0f) - lookX) * k; lookY += ((if (look.active) look.y else 0f) - lookY) * k
         val blink = if (m == Mood.Sleepy) 1f else blink(dt)
         if (shown != m) { shown = m; vi = 0; vt = 0f }
@@ -73,7 +74,9 @@ private class Typing {
 
 /** Splits a line over the fonts that have its characters, so faces look the same on every phone. */
 class KaoFonts(val mono: FontFamily, private val cjk: FontFamily, private val thai: FontFamily) {
+    /** Two of the arms are Arabic letters, which would turn the text around them right to left. Dot draws one character after another, so this starts with a mark that keeps that order. */
     fun spans(s: String) = buildAnnotatedString {
+        if (s.any { it == '\u0669' || it == '\u0648' }) append('\u202d')
         for (c in s) { val f = when (c) { in CJK_CHARS -> cjk; in THAI_CHARS -> thai; else -> null }; if (f == null) append(c) else withStyle(SpanStyle(fontFamily = f)) { append(c) } }
     }
 }
@@ -83,7 +86,7 @@ class KaoFonts(val mono: FontFamily, private val cjk: FontFamily, private val th
 }
 
 /** @param live false draws the settled face once: for tiles, and when the person has asked for less motion. */
-@Composable fun KaoScreen(mood: Mood, modifier: Modifier = Modifier, line: String? = null, live: Boolean = true, look: Look = remember { Look() }, prompt: Boolean = true) {
+@Composable fun KaoScreen(mood: Face, modifier: Modifier = Modifier, line: String? = null, live: Boolean = true, look: Look = remember { Look() }, prompt: Boolean = true) {
     val fonts = rememberKaoFonts(); val measurer = rememberTextMeasurer(48); val typing = remember { Typing() }
     val calm = !live || LocalCalm.current
     var time by remember { mutableFloatStateOf(0f) }
@@ -104,7 +107,7 @@ val LocalCalm = staticCompositionLocalOf { false }
 
 private fun fit(w: Float, y: Float, h: Float) = min(1f, 2 * sqrt(max(0f, SAFE * SAFE - (abs(y - S / 2) + h / 2).pow(2))) / max(w, 1f))
 
-private fun DrawScope.drawKao(s: Typing, mood: Mood, t: Float, calm: Boolean, m: TextMeasurer, fonts: KaoFonts, scale: Float, prompt: Boolean) {
+private fun DrawScope.drawKao(s: Typing, mood: Face, t: Float, calm: Boolean, m: TextMeasurer, fonts: KaoFonts, scale: Float, prompt: Boolean) {
     drawRect(ScreenBg, size = Size(S, S))
     val unit = Density(1f, 1f) // sizes below are in the 360 space, not in the phone's
     fun lay(str: String, px: Float) = m.measure(fonts.spans(str), TextStyle(fontFamily = fonts.mono, fontSize = px.sp), softWrap = false, maxLines = 1, density = unit)

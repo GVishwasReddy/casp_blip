@@ -20,7 +20,7 @@ import kotlin.time.Clock
 
 /** Everything the app knows and does about one Dot. There is one for the whole app, so folding or turning the phone loses nothing. */
 class DotController(private val scope: CoroutineScope, private val store: Settings, val phone: Phone = NoPhone) {
-    private val _state = MutableStateFlow(DotState(options = load(), pinned = Mood.of(store.getStringOrNull("pinned"))))
+    private val _state = MutableStateFlow(load().let { DotState(options = it, pinned = it.find(store.getStringOrNull("pinned"))) })
     val state: StateFlow<DotState> = _state.asStateFlow()
     private val now get() = _state.value
     val demo = DemoDot(scope)
@@ -88,6 +88,7 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
         l.send("HELLO", "app", 1); l.send("BLE", "connected"); time()
         l.send("CFG", "brightness", o.brightness); l.send("CFG", "timeout", o.sleepAfter)
         l.send("CFG", "favourite", o.favourite); l.send("CFG", "dnd", if (o.quiet) 1 else 0); l.send("CFG", "focus", o.focus)
+        (o.moments.values + now.pinned).filterIsInstance<OwnFace>().distinct().forEach(::teach)
         o.moments.forEach { (m, f) -> l.send("MOMENT", m.id, f.id) }
         now.pinned?.let { l.send("FACE", it.id, 0) }
         if (now.demo && now.song == null) sampleSong(playing = false) else sendSong(now.song)
@@ -110,24 +111,43 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
 
     // ---- faces
     /** Keeps a face on until another is chosen. Null: Dot decides for itself. */
-    fun pin(m: Mood?) {
+    fun pin(m: Face?) {
         if (m == null) store.remove("pinned") else store.putString("pinned", m.id)
         reacting?.cancel()
         _state.update { it.copy(pinned = m, reaction = null, line = null) }
+        teach(m)
         link?.send("FACE", m?.id ?: "auto", 0)
         if (m != null) react(m, 2_500) // seen at once, even while it charges
     }
     /** A short reaction, on Dot too. */
-    fun poke(m: Mood, ms: Int = 4_000) { react(m, ms.toLong()); link?.send("FACE", m.id, ms / 1000) }
-    private fun react(m: Mood, ms: Long, line: String? = null) {
+    fun poke(m: Face, ms: Int = 4_000) { react(m, ms.toLong()); teach(m); link?.send("FACE", m.id, ms / 1000) }
+    private fun react(m: Face, ms: Long, line: String? = null) {
         reacting?.cancel()
         _state.update { it.copy(reaction = m, line = line) }
         reacting = scope.launch { delay(ms); _state.update { it.copy(reaction = null, line = null) } }
     }
-    fun setMoment(m: Moment, f: Mood) {
+    fun setMoment(m: Moment, f: Face) {
         change { it.copy(moments = if (f == m.default) it.moments - m else it.moments + (m to f)) }
-        link?.send("MOMENT", m.id, f.id)
+        teach(f); link?.send("MOMENT", m.id, f.id)
         if (now.on) react(f, 2_500)
+    }
+
+    /** Tells Dot what a face the person made looks like, before it is asked to show it. */
+    private fun teach(f: Face?) { if (f is OwnFace) link?.send("OWN", f.id, f.sub, *f.faces.toTypedArray()) }
+    /** Adds a face, or changes the one with the same id wherever it is used. */
+    fun saveFace(f: OwnFace) {
+        change { o -> o.copy(own = if (o.own.any { it.id == f.id }) o.own.map { if (it.id == f.id) f else it } else o.own + f, moments = o.moments.mapValues { if (it.value.id == f.id) f else it.value }) }
+        if (now.pinned?.id == f.id) _state.update { it.copy(pinned = f) }
+        if (now.pinned == f || f in now.options.moments.values) teach(f)
+        if (now.on) react(f, 2_500)
+    }
+    /** Where it was used, Dot goes back to its own faces. */
+    fun deleteFace(id: String) {
+        if (now.pinned?.id == id) pin(null)
+        if (now.reaction?.id == id) { reacting?.cancel(); _state.update { it.copy(reaction = null, line = null) } }
+        val used = now.options.moments.filterValues { it.id == id }.keys
+        change { o -> o.copy(own = o.own.filter { it.id != id }, moments = o.moments - used) }
+        used.forEach { link?.send("MOMENT", it.id, it.default.id) }
     }
 
     // ---- things to do
@@ -222,14 +242,14 @@ class DotController(private val scope: CoroutineScope, private val store: Settin
         _state.update { it.copy(options = f(it.options)) }
         val o = now.options
         store.putInt("brightness", o.brightness); store.putInt("sleep", o.sleepAfter); store.putBoolean("quiet", o.quiet); store.putString("favourite", o.favourite)
-        store.putBoolean("white", o.white); store.putBoolean("light", o.light); store.putBoolean("notices", o.notices); store.putInt("focus", o.focus)
+        store.putBoolean("white", o.white); store.putBoolean("light", o.light); store.putBoolean("notices", o.notices); store.putInt("focus", o.focus); store.putString("faces", OwnFace.write(o.own))
         Moment.entries.forEach { m -> o.moments[m]?.let { store.putString("moment.${m.id}", it.id) } ?: store.remove("moment.${m.id}") }
     }
-    private fun load() = Options().let { d ->
+    private fun load() = Options(own = OwnFace.read(store.getString("faces", ""))).let { d ->
         Options(
             store.getInt("brightness", d.brightness).coerceIn(5, 100), store.getInt("sleep", d.sleepAfter).coerceIn(4, 60), store.getBoolean("quiet", false), store.getString("favourite", ""),
-            Moment.entries.mapNotNull { m -> Mood.of(store.getStringOrNull("moment.${m.id}"))?.let { m to it } }.toMap(),
-            store.getBoolean("white", false), store.getBoolean("light", false), store.getBoolean("notices", true), store.getInt("focus", d.focus).coerceIn(0, 180),
+            Moment.entries.mapNotNull { m -> d.find(store.getStringOrNull("moment.${m.id}"))?.let { m to it } }.toMap(),
+            store.getBoolean("white", false), store.getBoolean("light", false), store.getBoolean("notices", true), store.getInt("focus", d.focus).coerceIn(0, 180), d.own,
         )
     }
 

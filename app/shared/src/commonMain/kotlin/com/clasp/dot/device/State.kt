@@ -23,8 +23,8 @@ data class DotState(
     val name: String = "CLASP Dot",
     val demo: Boolean = false,
     val battery: Battery? = null,
-    val pinned: Mood? = null,
-    val reaction: Mood? = null,
+    val pinned: Face? = null,
+    val reaction: Face? = null,
     val line: String? = null, // the reaction's own second line
     val finding: Boolean = false,
     val ringing: Boolean = false, // Dot is looking for this phone
@@ -33,7 +33,7 @@ data class DotState(
 ) {
     val on get() = connection == Connection.On
     /** What Dot is showing, by the same order of importance as the device. */
-    val mood: Mood get() = when {
+    val mood: Face get() = when {
         connection == Connection.Lost -> options.face(Moment.LeftBehind)
         connection != Connection.On -> Mood.Sleepy
         finding -> Mood.Wow
@@ -64,9 +64,13 @@ data class Options(
     val sleepAfter: Int = 10,
     val quiet: Boolean = false,
     val favourite: String = "",
-    val moments: Map<Moment, Mood> = emptyMap(),
+    val moments: Map<Moment, Face> = emptyMap(),
     val white: Boolean = false,
     val light: Boolean = false,
     val notices: Boolean = true,
     val focus: Int = 25, // minutes of quiet when Dot lies face down, 0 = off
-) { fun face(m: Moment) = moments[m] ?: m.default }
+    val own: List<OwnFace> = emptyList(),
+) {
+    fun face(m: Moment): Face = moments[m] ?: m.default
+    fun find(id: String?): Face? = Mood.of(id) ?: own.firstOrNull { it.id == id }
+}

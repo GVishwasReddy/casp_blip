@@ -34,7 +34,7 @@ fun shapeOf(w: Dp, h: Dp, fold: Fold?) = when {
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
-@Composable fun App(dot: DotController, startTab: Tab = Tab.Dot) {
+@Composable fun App(dot: DotController, startTab: Tab = Tab.Dot, maker: Maker = remember { Maker() }) {
     val s by dot.state.collectAsState()
     var tab by rememberSaveable { mutableStateOf(startTab) }
     Theme(s.options.light) {
@@ -42,8 +42,8 @@ fun shapeOf(w: Dp, h: Dp, fold: Fold?) = when {
         BoxWithConstraints(Modifier.fillMaxSize().background(colors.bg)) {
             val fold = LocalFold.current; val shape = shapeOf(maxWidth, maxHeight, fold); val all = maxHeight; val wide = maxWidth
             val pet = { if (s.on) dot.poke(Mood.Petted) }; val shake = { if (s.on) dot.poke(Mood.Dizzy, 3_500) }
-            val stage: @Composable (Modifier) -> Unit = { Stage(s, it, onPet = pet, onShake = shake) }
-            val panel: @Composable (Modifier) -> Unit = { m -> if (s.connection == Connection.None) Connect(dot, m) else Panel(dot, s, tab, { tab = it }, m) }
+            val stage: @Composable (Modifier) -> Unit = { Stage(maker.face?.takeIf { tab == Tab.Faces && s.connection != Connection.None }?.let(s::trying) ?: s, it, onPet = pet, onShake = shake) }
+            val panel: @Composable (Modifier) -> Unit = { m -> if (s.connection == Connection.None) Connect(dot, m) else Panel(dot, s, tab, { tab = it }, maker, m) }
             val sides = WindowInsets.safeDrawing
             when (shape) {
                 Shape.Cover -> Cover(dot, s, Modifier.windowInsetsPadding(sides))
@@ -61,7 +61,7 @@ fun shapeOf(w: Dp, h: Dp, fold: Fold?) = when {
                 Shape.Stacked -> Column(Modifier.fillMaxSize().windowInsetsPadding(sides)) {
                     val typing = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
                     Header(s)
-                    val h by animateDpAsState(when { typing -> 0.dp; s.connection == Connection.None || tab == Tab.Dot -> all * .46f; tab == Tab.Faces -> all * .30f; else -> 0.dp })
+                    val h by animateDpAsState(when { typing -> if (tab == Tab.Faces && maker.draft != null) all * .2f else 0.dp; s.connection == Connection.None || tab == Tab.Dot -> all * .46f; tab == Tab.Faces -> all * .30f; else -> 0.dp })
                     if (h > 1.dp) stage(Modifier.height(h).fillMaxWidth())
                     panel(Modifier.weight(1f))
                 }
@@ -86,9 +86,9 @@ internal fun status(s: DotState) = when (s.connection) {
     Connection.None -> "Not connected"; Connection.Connecting -> "Connecting"; Connection.Lost -> "Out of range"; Connection.On -> if (s.demo) "Demo Dot" else "Connected"
 }
 
-@Composable private fun Panel(dot: DotController, s: DotState, tab: Tab, go: (Tab) -> Unit, modifier: Modifier) = Column(modifier) {
+@Composable private fun Panel(dot: DotController, s: DotState, tab: Tab, go: (Tab) -> Unit, maker: Maker, modifier: Modifier) = Column(modifier) {
     Crossfade(tab, Modifier.weight(1f)) { t ->
-        when (t) { Tab.Dot -> DotScreen(dot, s); Tab.Faces -> FacesScreen(dot, s); Tab.Music -> MusicScreen(dot, s); Tab.Settings -> SettingsScreen(dot, s) }
+        when (t) { Tab.Dot -> DotScreen(dot, s); Tab.Faces -> FacesScreen(dot, s, maker); Tab.Music -> MusicScreen(dot, s); Tab.Settings -> SettingsScreen(dot, s) }
     }
     val c = colors
     Row(Modifier.fillMaxWidth()) { // the website's rail, laid on its side: the ruled line is heavier over where you are
@@ -108,9 +108,9 @@ internal fun status(s: DotState) = when (s.connection) {
         Text("Connect your CLASP", Type.Title, align = TextAlign.Center); Text("Open your phone to search, or try the demo Dot here.", Type.Small, color = colors.fg2, align = TextAlign.Center)
         Pill("Try the demo", filled = true) { dot.connect(dot.demo) }
     }; return@BoxWithConstraints }
-    val choices = remember { listOf<Mood?>(null) + Mood.entries.drop(1) }
+    val choices = remember(s.options.own) { listOf<Face?>(null) + s.options.own + Mood.entries.drop(1) }
     val pages = rememberPagerState(choices.indexOf(s.pinned).coerceAtLeast(0)) { choices.size }
-    LaunchedEffect(pages) { var first = true; snapshotFlow { pages.settledPage }.collect { if (!first && choices[it] != dot.state.value.pinned) dot.pin(choices[it]); first = false } }
+    LaunchedEffect(pages, choices) { var first = true; snapshotFlow { pages.settledPage }.collect { if (!first && choices[it] != dot.state.value.pinned) dot.pin(choices[it]); first = false } }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Text(status(s), Type.Small, color = colors.fg2); Text(s.battery?.let { "${it.percent}%" + if (it.charging) " charging" else "" } ?: "", Type.Small) }
         HorizontalPager(pages, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 0) { i ->

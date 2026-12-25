@@ -88,29 +88,38 @@ private val Edge = 20.dp
 }
 
 // ---------------------------------------------------------------- 03 Faces
-@Composable fun FacesScreen(dot: DotController, s: DotState) {
+@Composable fun FacesScreen(dot: DotController, s: DotState, maker: Maker) {
     var moment by rememberSaveable { mutableStateOf<Moment?>(null) } // the one whose face is being chosen
-    var moments by rememberSaveable { mutableStateOf(false) }
-    val c = colors; val chosen = moment?.let { s.options.face(it) } ?: s.pinned
+    val c = colors; val chosen = moment?.let { s.options.face(it) } ?: s.pinned; val part = maker.part
     val whole: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
+    val top: @Composable () -> Unit = {
+        Chapter("03", "Faces")
+        Row(Modifier.fillMaxWidth().padding(bottom = 14.dp).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp)) {
+            FacePart.entries.forEach { p -> Text(p.name, Type.Title, Modifier.clickable(role = Role.Tab) { maker.part = p; moment = null }.semantics { selected = p == part }.padding(vertical = 6.dp), if (p == part) c.fg else c.fg2.copy(.55f), lines = 1) }
+        }
+    }
+    val draft = maker.draft
+    if (part == FacePart.Create && draft != null) { Page { top(); FaceEditor(dot, s, maker, draft) }; return }
     LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Edge, end = Edge, bottom = 24.dp)) {
         item(span = whole) { Column {
-            Chapter("03", "Faces")
-            Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), Arrangement.spacedBy(20.dp)) {
-                listOf("Faces" to false, "Moments" to true).forEach { (n, m) ->
-                    Text(n, Type.Title, Modifier.clickable(role = Role.Tab) { moments = m; moment = null }.semantics { selected = m == moments }.padding(vertical = 6.dp), if (m == moments) c.fg else c.fg2.copy(.55f))
+            top()
+            when {
+                part == FacePart.Create -> {
+                    Text(if (s.options.own.isEmpty()) "Make a face of your own, from ready pieces or what you type." else "Tap a face to change it. Yours are under Faces and Moments too.", color = c.fg2, modifier = Modifier.padding(bottom = 14.dp))
+                    Pill("New face", filled = true) { maker.draft = Draft() }
                 }
+                moment != null -> Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) { Text(moment!!.label, Type.Name, Modifier.weight(1f)); Pill("Done") { moment = null } }
+                part == FacePart.Moments -> Text("Choose the face Dot makes when something happens.", color = c.fg2, modifier = Modifier.padding(bottom = 8.dp))
+                else -> Line("Automatic", "Dot picks a face from what is going on", Modifier.selectable(s.pinned == null) { dot.pin(null) }.padding(bottom = 0.dp)) { Text(if (s.pinned == null) "On" else "Off", color = c.fg2) }
             }
-            if (moments && moment == null) Text("Choose the face Dot makes when something happens.", color = c.fg2, modifier = Modifier.padding(bottom = 8.dp))
-            else if (moment != null) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) { Text(moment!!.label, Type.Name, Modifier.weight(1f)); Pill("Done") { moment = null } }
-            else Line("Automatic", "Dot picks a face from what is going on", Modifier.selectable(s.pinned == null) { dot.pin(null) }.padding(bottom = 0.dp)) { Text(if (s.pinned == null) "On" else "Off", color = c.fg2) }
-            if (!moments) Spacer(Modifier.height(16.dp))
+            if (part != FacePart.Moments) Spacer(Modifier.height(16.dp))
         } }
-        if (moments && moment == null) Moment.entries.forEach { m ->
+        if (part == FacePart.Moments && moment == null) Moment.entries.forEach { m ->
             item(span = whole) { Line(m.label, s.options.face(m).label, Modifier.press { moment = m }) { KaoScreen(s.options.face(m), Modifier.size(56.dp), live = false, prompt = false) } }
-        } else items(Mood.entries.drop(1)) { f ->
-            val on = f == chosen
-            Column(Modifier.border(if (on) 2.dp else .5.dp, if (on) c.fg else c.line).selectable(on) { val m = moment; if (m == null) dot.pin(f) else dot.setMoment(m, f) }.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        } else items(if (part == FacePart.Create) s.options.own else s.options.own + Mood.entries.drop(1)) { f ->
+            val on = part != FacePart.Create && f == chosen
+            val pick = { val m = moment; if (part == FacePart.Create) maker.edit(f as OwnFace) else if (m == null) dot.pin(f) else dot.setMoment(m, f) }
+            Column(Modifier.border(if (on) 2.dp else .5.dp, if (on) c.fg else c.line).then(if (part == FacePart.Create) Modifier.press(onClick = pick) else Modifier.selectable(on, pick)).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 KaoScreen(f, Modifier.fillMaxWidth(), live = on)
                 Text(f.label, Type.Small, Modifier.padding(top = 8.dp), if (on) c.fg else c.fg2, lines = 1)
             }
