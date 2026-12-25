@@ -6,6 +6,7 @@ Whenever the user gives a new standing condition or preference, append it here i
 - Layout on `main`: the site lives in `website/`, Dot's behaviour and the PC simulator in `simulator/`. Only project-wide files stay at the top level. Paths and commands for the site below are inside `website/`.
 - Repos (both public for now, do not make either private unless asked): `origin` = https://github.com/meghmavani/CLASP and `parent` = https://github.com/GVishwasReddy/casp_blip.
 - Keep committing all new changes and push `main` to BOTH `origin` and `parent` after each batch of work, and keep both up to date. Never force-push.
+- Phone app work goes on the `phone-app` branch: commit it and push that branch to `GVishwasReddy/casp_blip` after each batch, without asking each time. Merging it into `main` is a separate decision.
 - Never add `Co-Authored-By: Claude` or any "Generated with Claude" line to commits or PRs.
 - Commit author email is the GitHub no-reply address (`219548227+GVishwasReddy@users.noreply.github.com`). Never publish the real email.
 - Never commit `node_modules`, `dist`, `tests/shots`, `.claude`, `.impeccable`, secrets or `.env` files (see `.gitignore`).

@@ -62,12 +62,13 @@ CLASP is a small round color screen that hangs on keys or a bag. The character o
 - Firmware on the real device (the behaviour exists in `simulator/`), hardware prototype, ship dates, warranty and returns: not started.
 
 <!-- BEGIN AUTO (written by website/tools/update-context.mjs; do not edit by hand) -->
-Generated on top of commit `2d218d3 Phone app: the device is now the website's 3D model` on `phone-app` (2026-12-25); refreshed automatically by the pre-commit hook, or run `npm run context`.
+Generated on top of commit `17dca42 Phone app: make your own faces, from pieces or typed, and use them anywhere` on `phone-app` (2026-12-25); refreshed automatically by the pre-commit hook, or run `npm run context`.
 
 **Remotes**
-- `origin` (github.com/GVishwasReddy/casp_blip): in sync as of the last fetch
+- `origin` (github.com/GVishwasReddy/casp_blip): ahead 1, behind 0 as of the last fetch
 
 **Last 10 commits**
+- `17dca42` 2026-12-25 Phone app: make your own faces, from pieces or typed, and use them anywhere
 - `2d218d3` 2026-12-25 Phone app: the device is now the website's 3D model
 - `4d7ff4b` 2026-12-25 Phone app: ring the phone from Dot, focus time, and how to use Dot's new toys; merge main
 - `d5a7c26` 2026-12-25 Simulator: the record comes up by itself when a song starts
@@ -77,7 +78,6 @@ Generated on top of commit `2d218d3 Phone app: the device is now the website's 3
 - `41b4796` 2026-12-25 README: new headline, pictures of the new model, and how to rebuild it
 - `cf6f708` 2026-12-25 Website: catchier headline, faster start on slow connections, safer model loading
 - `9698aa1` 2026-12-25 Website: realistic Blender device model with studio lighting, and its source files
-- `1b5f41d` 2026-12-24 Phone app for Android and iPhone: connect, battery, faces, moments, music, messages and settings, with a demo Dot
 
 **Page sections** (in `website/index.html`): `hero`, `pip`, `music`, `film`, `explode`, `colors`, `faq`, `preorder`
 
