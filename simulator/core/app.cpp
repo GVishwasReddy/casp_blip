@@ -70,6 +70,7 @@ void App::press() {
   if (ringUntil_) { ring(false); return; }
   if (noteUntil_) { dropNote(0); if (notes_) showNote(); else hideNote(); return; }
   if (noteAfter_) { reactUntil_ = 0; return; } // on to the messages
+  if (view_ == SONG && reactUntil_ && react_ == MUSIC) { reactUntil_ = 0; return; } // skip the dance
   if (view_ == SONG && song_[0]) { link_.send("MCMD", playing_ ? "pause" : "play"); return; }
   if (view_ == GAME && score_) { endGame(); return; } // stopping early still counts
   view_ = view_ == GAME ? TOYS : View((view_ + 1) % 4);
@@ -115,7 +116,7 @@ void App::message(const Msg& m) {
     if (!is(song_, title) || !is(artist_, who)) artGot_ = 0; // that cover was for another song
     copy(song_, title); copy(artist_, who);
     posMs_ = clampi(num(m.field(3)), 0, 86400) * 1000; durMs_ = clampi(num(m.field(4)), 0, 86400) * 1000; posAt_ = now_;
-    if (start && on_ && view_ == FACE && !reactUntil_) { touch(); react(MUSIC, 4000, song_); }
+    if (start && on_ && view_ == FACE) { touch(); view_ = SONG; if (!reactUntil_) react(MUSIC, 2500, song_); } // a short dance, then the record
     if (!song_[0] && view_ == SONG) view_ = FACE;
   } else if (is(m.type, "ART")) addArt(clampi(num(m.field(0)), 0, 1 << 20), m.field(1));
   else if (is(m.type, "BLE")) {

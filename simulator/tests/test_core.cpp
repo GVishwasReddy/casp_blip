@@ -75,8 +75,11 @@ static void notes() {
   r.press(2300); r.sleep(); r.radio.send("NOTIF", "30", "Mail", "Boss", "now"); r.run(200); CHECK(!r.app.screenOn() && r.app.unread() == 1 && !r.app.motor()); // do not disturb
 }
 static void music() {
-  Rig r; r.run(200); r.radio.send("MUSIC", "play", "Paper Lanterns", "The Slow Hours", "10", "200"); r.run(100); CHECK(r.app.mood() == MUSIC);
-  r.press(); r.press(); r.press(); CHECK(r.app.view() == App::SONG); r.press(); r.run(50); CHECK(r.sent("MCMD|pause") && r.app.view() == App::SONG);
+  Rig r; r.run(200); r.radio.send("MUSIC", "play", "Paper Lanterns", "The Slow Hours", "10", "200"); r.run(100); CHECK(r.app.mood() == MUSIC && r.app.line()[0]);
+  { Rig q; q.run(200); q.radio.send("MUSIC", "play", "A", "B", "0", "0"); q.run(3000); CHECK(q.app.view() == App::SONG && !q.app.line()[0]); // the record comes up by itself
+    q.shake(); q.run(4000); q.press(); q.press(); CHECK(q.app.view() == App::TOYS); q.radio.send("MUSIC", "play", "C", "D", "0", "0"); q.run(3000); CHECK(q.app.view() == App::TOYS); // but not over what you are doing
+    Rig n; n.radio.send("NOTIF", "1", "Mail", "Boss", "hi"); n.run(2000); n.radio.send("MUSIC", "play", "A", "B", "0", "0"); n.run(100); CHECK(n.app.showingNote()); n.press(); n.run(3000); CHECK(n.app.view() == App::SONG); }
+  r.press(); CHECK(r.app.view() == App::SONG && !r.sent("MCMD|pause")); r.press(); r.run(50); CHECK(r.sent("MCMD|pause") && r.app.view() == App::SONG);
   r.doubleTap(); r.run(50); CHECK(r.sent("MCMD|next"));
   r.press(2300); CHECK(r.sent("MCMD|prev") && !r.app.dnd());
   r.press(); r.radio.send("CFG", "timeout", "60"); // cover: the middle of the record takes its colour, and a new song drops it
@@ -92,7 +95,7 @@ static void music() {
   r.radio.send("CFG", "timeout", "10"); r.run(50); r.sleep(); r.nudge(); CHECK(r.app.view() == App::SONG); r.sleep(); r.press(); CHECK(r.app.view() == App::FACE); // the way out of the song view
 }
 static void record() { // one turn in 6 s, and it stops when paused
-  Rig r; r.radio.send("CFG", "timeout", "60"); r.radio.send("MUSIC", "play", "A", "B", "0", "0"); r.run(4300); r.press(); r.press(); r.press(); r.run(3000);
+  Rig r; r.radio.send("CFG", "timeout", "60"); r.radio.send("MUSIC", "play", "A", "B", "0", "0"); r.run(5000);
   static uint16_t a[W * H]; auto same = [&] { int n = 0; for (int i = 0; i < W * H; i++) n += a[i] == fb[i]; return n; };
   memcpy(a, fb, sizeof a); r.run(3000); const int half = same(); r.run(3000); CHECK(same() > half); r.radio.send("MUSIC", "pause", "A", "B", "0", "0"); r.run(6000); memcpy(a, fb, sizeof a); r.run(1500); CHECK(same() == W * H);
 }

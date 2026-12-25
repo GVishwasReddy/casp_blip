@@ -26,7 +26,8 @@ In `core/`: `app` (what Dot does), `kao` (the face), `motion` (pick up, shake, d
 - **Ring my phone.** Hold the button on the clock. It stops after 30 s, at a press, or when you pick the phone up.
 - **Dots say hi.** Near a friend's CLASP, both light up and greet each other by name, once each time you meet. Dot remembers the last eight it met.
 - **Friendship.** Picking it up each day, petting it, focusing and meeting others bring you closer, in five steps. The first pick up of the day gets a greeting, and Dot counts the days in a row. It all survives a power off.
-- With a song loaded, on the music screen a press plays or pauses, a double tap is next and a 2 s hold is previous. The icons show this; they are not touch buttons. To get back to the face, let it sleep and press.
+- When a song starts, Dot dances for a moment and then the record comes up by itself, unless you are looking at something else.
+- With a song loaded, on the music screen a press plays or pauses, a double tap is next and a 2 s hold is previous. The icons show this; they are not touch buttons. To get back to the face, shake it, or let it sleep and press.
 - The record's label is the song's album cover, sent over the same link in about 3 seconds. The sample songs have made-up covers; "Use my own cover" loads any picture from your PC.
 - Emoji are left out of messages, and letters its fonts do not have (Hindi, for example) show as `?`.
 
